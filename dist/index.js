@@ -87,7 +87,7 @@ var be = "::", xe = class {
 				r && (t ? t = !1 : e += ",", e += `${n}=${Ce(r)}`);
 			}
 		}
-		return e += `${be}${Se(this.message)}`, e;
+		return e += `${be}${Se(this.message)}`;
 	}
 };
 function Se(e) {
@@ -2090,7 +2090,7 @@ var ke = class extends URL {
 			});
 			return s;
 		}
-		return !Number.isNaN(s) && r?.clamp === !0 ? (s = Math.min(Math.max(s, a), i), s = Math.floor(s) % 2 == 0 ? Math.floor(s) : Math.ceil(s), s) : Number.isNaN(s) || s === 0 && Object.is(0, s) || s === 1e400 || s === -1e400 ? 0 : (s = o.util.IntegerPart(s), s %= 2 ** t, n === "signed" && s >= 2 ** t - 1 ? s - 2 ** t : s);
+		return !Number.isNaN(s) && r?.clamp === !0 ? (s = Math.min(Math.max(s, a), i), s = Math.floor(s) % 2 == 0 ? Math.floor(s) : Math.ceil(s)) : Number.isNaN(s) || s === 0 && Object.is(0, s) || s === 1e400 || s === -1e400 ? 0 : (s = o.util.IntegerPart(s), s %= 2 ** t, n === "signed" && s >= 2 ** t - 1 ? s - 2 ** t : s);
 	}, o.util.IntegerPart = function(e) {
 		let t = Math.floor(Math.abs(e));
 		return e < 0 ? -1 * t : t;
@@ -2684,7 +2684,7 @@ var ke = class extends URL {
 	}
 	function Ie(e, t, n) {
 		let r = "bytes ";
-		return r += je(`${e}`), r += "-", r += je(`${t}`), r += "/", r += je(`${n}`), r;
+		return r += je(`${e}`), r += "-", r += je(`${t}`), r += "/", r += je(`${n}`);
 	}
 	var Le = class extends n {
 		#e;
@@ -3027,7 +3027,7 @@ var ke = class extends URL {
 	function b(e, t) {
 		l(e[t.position - 1] === 34);
 		let n = x((e) => e !== 10 && e !== 13 && e !== 34, e, t);
-		return e[t.position] === 34 ? (t.position++, n = new TextDecoder().decode(n).replace(/%0A/gi, "\n").replace(/%0D/gi, "\r").replace(/%22/g, "\""), n) : null;
+		return e[t.position] === 34 ? (t.position++, n = new TextDecoder().decode(n).replace(/%0A/gi, "\n").replace(/%0D/gi, "\r").replace(/%22/g, "\"")) : null;
 	}
 	function x(e, t, n) {
 		let r = n.position;
@@ -7867,7 +7867,7 @@ ${e.format(t)}
 				r !== "failure" && (t += l(r)), t += ";base64,";
 				let i = new f("latin1");
 				for (let n of e) t += p(i.write(n));
-				return t += p(i.end()), t;
+				return t += p(i.end());
 			}
 			case "Text": {
 				let t = "failure";
@@ -7881,7 +7881,7 @@ ${e.format(t)}
 			case "BinaryString": {
 				let t = "", n = new f("latin1");
 				for (let r of e) t += n.write(r);
-				return t += n.end(), t;
+				return t += n.end();
 			}
 		}
 	}
@@ -17133,7 +17133,7 @@ function pp(e) {
 					response: r,
 					getAccessToken: o,
 					logger: i
-				}), c && ([r, s] = await lp(e, t)), dp(r) && (l = hp(r.headers.get("WWW-Authenticate")), l))) {
+				}), c && ([r, s] = await lp(e, t)), dp(r) && (l = hp(r.headers.get("WWW-Authenticate"))))) {
 					let a;
 					try {
 						a = atob(l);
@@ -17667,8 +17667,8 @@ function mm(e) {
 	return r && (t = n?.operationResponseGetter ? n?.operationResponseGetter(r, e) : r.responses[e.status]), t;
 }
 function hm(e) {
-	let t = lm(e.request)?.shouldDeserialize, n;
-	return n = t === void 0 ? !0 : typeof t == "boolean" ? t : t(e), n;
+	let t = lm(e.request)?.shouldDeserialize;
+	return t === void 0 ? !0 : typeof t == "boolean" ? t : t(e);
 }
 async function gm(e, t, n, r, i) {
 	let a = await ym(e, t, n, r, i);
@@ -17776,8 +17776,8 @@ function bm(e) {
 	return t;
 }
 function xm(e) {
-	let { parameterPath: t, mapper: n } = e, r;
-	return r = typeof t == "string" ? t : Array.isArray(t) ? t.join(".") : n.serializedName, r;
+	let { parameterPath: t, mapper: n } = e;
+	return typeof t == "string" ? t : Array.isArray(t) ? t.join(".") : n.serializedName;
 }
 var Sm = "serializationPolicy";
 function Cm(e = {}) {
@@ -17870,7 +17870,7 @@ function Om(e = {}) {
 }
 var km;
 function Am() {
-	return km ||= np(), km;
+	return km ||= np();
 }
 var jm = {
 	CSV: ",",
@@ -17886,7 +17886,7 @@ function Mm(e, t, n, r) {
 		t.path === "/{nextLink}" && e.startsWith("/") && (e = e.substring(1)), Fm(e) ? (o = e, a = !0) : o = Im(o, e);
 	}
 	let { queryParams: s, sequenceParams: c } = Lm(t, n, r);
-	return o = zm(o, s, c, a), o;
+	return o = zm(o, s, c, a);
 }
 function Nm(e, t) {
 	let n = e;
@@ -20427,7 +20427,7 @@ function g_(e, t, n) {
 	return this.entityDecoder.decode(e);
 }
 function __(e, t, n, r) {
-	return e &&= (r === void 0 && (r = t.child.length === 0), e = this.parseTextData(e, t.tagname, n, !1, t[":@"] ? Object.keys(t[":@"]).length !== 0 : !1, r), e !== void 0 && e !== "" && t.add(this.options.textNodeName, e), ""), e;
+	return e &&= (r === void 0 && (r = t.child.length === 0), e = this.parseTextData(e, t.tagname, n, !1, t[":@"] ? Object.keys(t[":@"]).length !== 0 : !1, r), e !== void 0 && e !== "" && t.add(this.options.textNodeName, e), "");
 }
 function v_() {
 	return this.stopNodeExpressionsSet.size !== 0 && this.matcher.matchesAny(this.stopNodeExpressionsSet);
@@ -20655,7 +20655,7 @@ function Z_(e, t, n, r, i, a) {
 	if (!Array.isArray(e)) {
 		if (e != null) {
 			let n = e.toString();
-			return n = i1(n, t), n;
+			return n = i1(n, t);
 		}
 		return "";
 	}
@@ -21206,7 +21206,7 @@ var b1 = Qd("storage-blob"), x1 = class extends w {
 	}
 }, T1;
 function E1() {
-	return T1 ||= np(), T1;
+	return T1 ||= np();
 }
 var D1 = class {
 	_nextPolicy;
@@ -32812,9 +32812,9 @@ function D8(e, t) {
 	return e.toLocaleLowerCase() === t.toLocaleLowerCase();
 }
 function O8(e) {
-	let t = new URL(e), n;
+	let t = new URL(e);
 	try {
-		return n = t.hostname.split(".")[1] === "blob" ? t.hostname.split(".")[0] : k8(t) ? t.pathname.split("/")[1] : "", n;
+		return t.hostname.split(".")[1] === "blob" ? t.hostname.split(".")[0] : k8(t) ? t.pathname.split("/")[1] : "";
 	} catch {
 		throw Error("Unable to extract accountName with provided information.");
 	}
@@ -40186,7 +40186,7 @@ function lw(e, t, n) {
 	return this.entityDecoder.decode(e);
 }
 function uw(e, t, n, r) {
-	return e &&= (r === void 0 && (r = t.child.length === 0), e = this.parseTextData(e, t.tagname, n, !1, t[":@"] ? Object.keys(t[":@"]).length !== 0 : !1, r), e !== void 0 && e !== "" && t.add(this.options.textNodeName, e), ""), e;
+	return e &&= (r === void 0 && (r = t.child.length === 0), e = this.parseTextData(e, t.tagname, n, !1, t[":@"] ? Object.keys(t[":@"]).length !== 0 : !1, r), e !== void 0 && e !== "" && t.add(this.options.textNodeName, e), "");
 }
 function dw() {
 	return this.stopNodeExpressionsSet.size !== 0 && this.matcher.matchesAny(this.stopNodeExpressionsSet);
