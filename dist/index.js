@@ -16412,11 +16412,148 @@ var rd = /* @__PURE__ */ P(((e, t) => {
 		var t = {};
 		if (e != null) for (var n in e) n !== "default" && Object.prototype.hasOwnProperty.call(e, n) && r(t, e, n);
 		return i(t, e), t;
+	};
+	Object.defineProperty(e, "__esModule", { value: !0 }), e.req = e.json = e.toBuffer = void 0;
+	var o = a(I("http")), s = a(I("https"));
+	async function c(e) {
+		let t = 0, n = [];
+		for await (let r of e) t += r.length, n.push(r);
+		return Buffer.concat(n, t);
+	}
+	e.toBuffer = c, e.json = async function(e) {
+		let t = (await c(e)).toString("utf8");
+		try {
+			return JSON.parse(t);
+		} catch (e) {
+			let n = e;
+			throw n.message += ` (input: ${t})`, n;
+		}
+	}, e.req = function(e, t = {}) {
+		let n = ((typeof e == "string" ? e : e.href).startsWith("https:") ? s : o).request(e, t), r = new Promise((e, t) => {
+			n.once("response", e).once("error", t).end();
+		});
+		return n.then = r.then.bind(r), n;
+	};
+})), dd = /* @__PURE__ */ P(((e, t, n) => {
+	var r = n && n.__createBinding || (Object.create ? (function(e, t, n, r) {
+		r === void 0 && (r = n);
+		var i = Object.getOwnPropertyDescriptor(t, n);
+		(!i || ("get" in i ? !t.__esModule : i.writable || i.configurable)) && (i = {
+			enumerable: !0,
+			get: function() {
+				return t[n];
+			}
+		}), Object.defineProperty(e, r, i);
+	}) : (function(e, t, n, r) {
+		r === void 0 && (r = n), e[r] = t[n];
+	})), i = n && n.__setModuleDefault || (Object.create ? (function(e, t) {
+		Object.defineProperty(e, "default", {
+			enumerable: !0,
+			value: t
+		});
+	}) : function(e, t) {
+		e.default = t;
+	}), a = n && n.__importStar || function(e) {
+		if (e && e.__esModule) return e;
+		var t = {};
+		if (e != null) for (var n in e) n !== "default" && Object.prototype.hasOwnProperty.call(e, n) && r(t, e, n);
+		return i(t, e), t;
+	}, o = n && n.__exportStar || function(e, t) {
+		for (var n in e) n !== "default" && !Object.prototype.hasOwnProperty.call(t, n) && r(t, e, n);
+	};
+	Object.defineProperty(e, "__esModule", { value: !0 }), e.Agent = void 0;
+	var s = a(I("net")), c = a(I("http")), l = I("https");
+	o(ud(), e);
+	var u = Symbol("AgentBaseInternalState");
+	e.Agent = class extends c.Agent {
+		constructor(e) {
+			super(e), this[u] = {};
+		}
+		isSecureEndpoint(e) {
+			if (e) {
+				if (typeof e.secureEndpoint == "boolean") return e.secureEndpoint;
+				if (typeof e.protocol == "string") return e.protocol === "https:";
+			}
+			let { stack: t } = /* @__PURE__ */ Error();
+			return typeof t == "string" && t.split("\n").some((e) => e.indexOf("(https.js:") !== -1 || e.indexOf("node:https:") !== -1);
+		}
+		incrementSockets(e) {
+			if (this.maxSockets === 1e400 && this.maxTotalSockets === 1e400) return null;
+			this.sockets[e] || (this.sockets[e] = []);
+			let t = new s.Socket({ writable: !1 });
+			return this.sockets[e].push(t), this.totalSocketCount++, t;
+		}
+		decrementSockets(e, t) {
+			if (!this.sockets[e] || t === null) return;
+			let n = this.sockets[e], r = n.indexOf(t);
+			r !== -1 && (n.splice(r, 1), this.totalSocketCount--, n.length === 0 && delete this.sockets[e]);
+		}
+		getName(e) {
+			return this.isSecureEndpoint(e) ? l.Agent.prototype.getName.call(this, e) : super.getName(e);
+		}
+		createSocket(e, t, n) {
+			let r = {
+				...t,
+				secureEndpoint: this.isSecureEndpoint(t)
+			}, i = this.getName(r), a = this.incrementSockets(i);
+			Promise.resolve().then(() => this.connect(e, r)).then((o) => {
+				if (this.decrementSockets(i, a), o instanceof c.Agent) try {
+					return o.addRequest(e, r);
+				} catch (e) {
+					return n(e);
+				}
+				this[u].currentSocket = o, super.createSocket(e, t, n);
+			}, (e) => {
+				this.decrementSockets(i, a), n(e);
+			});
+		}
+		createConnection() {
+			let e = this[u].currentSocket;
+			if (this[u].currentSocket = void 0, !e) throw Error("No socket was returned in the `connect()` function");
+			return e;
+		}
+		get defaultPort() {
+			return this[u].defaultPort ?? (this.protocol === "https:" ? 443 : 80);
+		}
+		set defaultPort(e) {
+			this[u] && (this[u].defaultPort = e);
+		}
+		get protocol() {
+			return this[u].protocol ?? (this.isSecureEndpoint() ? "https:" : "http:");
+		}
+		set protocol(e) {
+			this[u] && (this[u].protocol = e);
+		}
+	};
+})), fd = /* @__PURE__ */ P(((e, t, n) => {
+	var r = n && n.__createBinding || (Object.create ? (function(e, t, n, r) {
+		r === void 0 && (r = n);
+		var i = Object.getOwnPropertyDescriptor(t, n);
+		(!i || ("get" in i ? !t.__esModule : i.writable || i.configurable)) && (i = {
+			enumerable: !0,
+			get: function() {
+				return t[n];
+			}
+		}), Object.defineProperty(e, r, i);
+	}) : (function(e, t, n, r) {
+		r === void 0 && (r = n), e[r] = t[n];
+	})), i = n && n.__setModuleDefault || (Object.create ? (function(e, t) {
+		Object.defineProperty(e, "default", {
+			enumerable: !0,
+			value: t
+		});
+	}) : function(e, t) {
+		e.default = t;
+	}), a = n && n.__importStar || function(e) {
+		if (e && e.__esModule) return e;
+		var t = {};
+		if (e != null) for (var n in e) n !== "default" && Object.prototype.hasOwnProperty.call(e, n) && r(t, e, n);
+		return i(t, e), t;
 	}, o = n && n.__importDefault || function(e) {
 		return e && e.__esModule ? e : { default: e };
 	};
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.HttpProxyAgent = void 0;
-	var s = a(I("net")), c = a(I("tls")), l = o(ad()), u = I("events"), d = sd(), f = I("url"), p = (0, l.default)("http-proxy-agent"), m = class extends d.Agent {
+	var s = a(I("net")), c = a(I("tls")), l = o(ad()), u = I("events"), d = dd(), f = I("url"), p = (0, l.default)("http-proxy-agent"), m = class extends d.Agent {
 		constructor(e, t) {
 			super(t), this.proxy = typeof e == "string" ? new f.URL(e) : e, this.proxyHeaders = t?.headers ?? {}, p("Creating new HttpProxyAgent instance: %o", this.proxy.href);
 			let n = (this.proxy.hostname || this.proxy.host).replace(/^\[|\]$/g, ""), r = this.proxy.port ? parseInt(this.proxy.port, 10) : this.proxy.protocol === "https:" ? 443 : 80;
@@ -16457,17 +16594,17 @@ var rd = /* @__PURE__ */ P(((e, t) => {
 		for (r in e) t.includes(r) || (n[r] = e[r]);
 		return n;
 	}
-})), dd = ld(), fd = ud(), pd = "HTTPS_PROXY", md = "HTTP_PROXY", hd = "ALL_PROXY", gd = "NO_PROXY", _d = "proxyPolicy", vd = [], yd = !1, bd = /* @__PURE__ */ new Map();
-function xd(e) {
+})), pd = ld(), md = fd(), hd = "HTTPS_PROXY", gd = "HTTP_PROXY", _d = "ALL_PROXY", vd = "NO_PROXY", yd = "proxyPolicy", bd = [], xd = !1, Sd = /* @__PURE__ */ new Map();
+function Cd(e) {
 	if (process.env[e]) return process.env[e];
 	if (process.env[e.toLowerCase()]) return process.env[e.toLowerCase()];
 }
-function Sd() {
+function wd() {
 	if (!process) return;
-	let e = xd(pd), t = xd(hd), n = xd(md);
+	let e = Cd(hd), t = Cd(_d), n = Cd(gd);
 	return e || t || n;
 }
-function Cd(e, t, n) {
+function Td(e, t, n) {
 	if (t.length === 0) return !1;
 	let r = new URL(e).hostname;
 	if (n?.has(r)) return n.get(r);
@@ -16475,12 +16612,12 @@ function Cd(e, t, n) {
 	for (let e of t) e[0] === "." ? (r.endsWith(e) || r.length === e.length - 1 && r === e.slice(1)) && (i = !0) : r === e && (i = !0);
 	return n?.set(r, i), i;
 }
-function wd() {
-	let e = xd(gd);
-	return yd = !0, e ? e.split(",").map((e) => e.trim()).filter((e) => e.length) : [];
+function Ed() {
+	let e = Cd(vd);
+	return xd = !0, e ? e.split(",").map((e) => e.trim()).filter((e) => e.length) : [];
 }
-function Td(e) {
-	if (!e && (e = Sd(), !e)) return;
+function Dd(e) {
+	if (!e && (e = wd(), !e)) return;
 	let t = new URL(e);
 	return {
 		host: (t.protocol ? t.protocol + "//" : "") + t.hostname,
@@ -16489,11 +16626,11 @@ function Td(e) {
 		password: t.password
 	};
 }
-function Ed() {
-	let e = Sd();
+function Od() {
+	let e = wd();
 	return e ? new URL(e) : void 0;
 }
-function Dd(e) {
+function kd(e) {
 	let t;
 	try {
 		t = new URL(e.host);
@@ -16502,39 +16639,39 @@ function Dd(e) {
 	}
 	return t.port = String(e.port), e.username && (t.username = e.username), e.password && (t.password = e.password), t;
 }
-function Od(e, t, n) {
+function Ad(e, t, n) {
 	if (e.agent) return;
 	let r = new URL(e.url).protocol !== "https:";
-	e.tlsSettings && uu.warning("TLS settings are not supported in combination with custom Proxy, certificates provided to the client will be ignored."), r ? (t.httpProxyAgent ||= new fd.HttpProxyAgent(n), e.agent = t.httpProxyAgent) : (t.httpsProxyAgent ||= new dd.HttpsProxyAgent(n), e.agent = t.httpsProxyAgent);
+	e.tlsSettings && uu.warning("TLS settings are not supported in combination with custom Proxy, certificates provided to the client will be ignored."), r ? (t.httpProxyAgent ||= new md.HttpProxyAgent(n), e.agent = t.httpProxyAgent) : (t.httpsProxyAgent ||= new pd.HttpsProxyAgent(n), e.agent = t.httpsProxyAgent);
 }
-function kd(e, t) {
-	yd || vd.push(...wd());
-	let n = e ? Dd(e) : Ed(), r = {};
+function jd(e, t) {
+	xd || bd.push(...Ed());
+	let n = e ? kd(e) : Od(), r = {};
 	return {
-		name: _d,
+		name: yd,
 		async sendRequest(e, i) {
-			return !e.proxySettings && n && !Cd(e.url, t?.customNoProxyList ?? vd, t?.customNoProxyList ? void 0 : bd) ? Od(e, r, n) : e.proxySettings && Od(e, r, Dd(e.proxySettings)), i(e);
+			return !e.proxySettings && n && !Td(e.url, t?.customNoProxyList ?? bd, t?.customNoProxyList ? void 0 : Sd) ? Ad(e, r, n) : e.proxySettings && Ad(e, r, kd(e.proxySettings)), i(e);
 		}
 	};
 }
-var Ad = "agentPolicy";
-function jd(e) {
-	return {
-		name: Ad,
-		sendRequest: async (t, n) => (t.agent ||= e, n(t))
-	};
-}
-var Md = "tlsPolicy";
+var Md = "agentPolicy";
 function Nd(e) {
 	return {
 		name: Md,
+		sendRequest: async (t, n) => (t.agent ||= e, n(t))
+	};
+}
+var Pd = "tlsPolicy";
+function Fd(e) {
+	return {
+		name: Pd,
 		sendRequest: async (t, n) => (t.tlsSettings ||= e, n(t))
 	};
 }
-function Pd(e) {
+function Id(e) {
 	return typeof Blob < "u" && e instanceof Blob;
 }
-async function* Fd() {
+async function* Ld() {
 	let e = this.getReader();
 	try {
 		for (;;) {
@@ -16546,66 +16683,66 @@ async function* Fd() {
 		e.releaseLock();
 	}
 }
-function Id(e) {
-	e[Symbol.asyncIterator] || (e[Symbol.asyncIterator] = Fd.bind(e)), e.values ||= Fd.bind(e);
-}
-function Ld(e) {
-	return e instanceof ReadableStream ? (Id(e), te.fromWeb(e)) : e;
-}
 function Rd(e) {
-	return e instanceof Uint8Array ? te.from(Buffer.from(e)) : Pd(e) ? Ld(e.stream()) : Ld(e);
+	e[Symbol.asyncIterator] || (e[Symbol.asyncIterator] = Ld.bind(e)), e.values ||= Ld.bind(e);
 }
-async function zd(e) {
+function zd(e) {
+	return e instanceof ReadableStream ? (Rd(e), te.fromWeb(e)) : e;
+}
+function Bd(e) {
+	return e instanceof Uint8Array ? te.from(Buffer.from(e)) : Id(e) ? zd(e.stream()) : zd(e);
+}
+async function Vd(e) {
 	return function() {
-		let t = e.map((e) => typeof e == "function" ? e() : e).map(Rd);
+		let t = e.map((e) => typeof e == "function" ? e() : e).map(Bd);
 		return te.from((async function* () {
 			for (let e of t) for await (let t of e) yield t;
 		})());
 	};
 }
-function Bd() {
+function Hd() {
 	return `----AzSDKFormBoundary${ql()}`;
 }
-function Vd(e) {
+function Ud(e) {
 	let t = "";
 	for (let [n, r] of e) t += `${n}: ${r}\r\n`;
 	return t;
 }
-function Hd(e) {
+function Wd(e) {
 	if (e instanceof Uint8Array) return e.byteLength;
-	if (Pd(e)) return e.size === -1 ? void 0 : e.size;
+	if (Id(e)) return e.size === -1 ? void 0 : e.size;
 }
-function Ud(e) {
+function Gd(e) {
 	let t = 0;
 	for (let n of e) {
-		let e = Hd(n);
+		let e = Wd(n);
 		if (e === void 0) return;
 		t += e;
 	}
 	return t;
 }
-async function Wd(e, t, n) {
+async function Kd(e, t, n) {
 	let r = [
 		lu(`--${n}`, "utf-8"),
 		...t.flatMap((e) => [
 			lu("\r\n", "utf-8"),
-			lu(Vd(e.headers), "utf-8"),
+			lu(Ud(e.headers), "utf-8"),
 			lu("\r\n", "utf-8"),
 			e.body,
 			lu(`\r\n--${n}`, "utf-8")
 		]),
 		lu("--\r\n\r\n", "utf-8")
-	], i = Ud(r);
-	i && e.headers.set("Content-Length", i), e.body = await zd(r);
+	], i = Gd(r);
+	i && e.headers.set("Content-Length", i), e.body = await Vd(r);
 }
-var Gd = "multipartPolicy", Kd = 70, qd = /* @__PURE__ */ new Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'()+,-./:=?");
-function Jd(e) {
-	if (e.length > Kd) throw Error(`Multipart boundary "${e}" exceeds maximum length of 70 characters`);
-	if (Array.from(e).some((e) => !qd.has(e))) throw Error(`Multipart boundary "${e}" contains invalid characters`);
+var qd = "multipartPolicy", Jd = 70, Yd = /* @__PURE__ */ new Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'()+,-./:=?");
+function Xd(e) {
+	if (e.length > Jd) throw Error(`Multipart boundary "${e}" exceeds maximum length of 70 characters`);
+	if (Array.from(e).some((e) => !Yd.has(e))) throw Error(`Multipart boundary "${e}" contains invalid characters`);
 }
-function Yd() {
+function Zd() {
 	return {
-		name: Gd,
+		name: qd,
 		async sendRequest(e, t) {
 			if (!e.multipartBody) return t(e);
 			if (e.body) throw Error("multipartBody and regular body cannot be set at the same time");
@@ -16613,43 +16750,43 @@ function Yd() {
 			if (!i) throw Error(`Got multipart request body, but content-type header was not multipart: ${r}`);
 			let [, a, o] = i;
 			if (o && n && o !== n) throw Error(`Multipart boundary was specified as ${o} in the header, but got ${n} in the request body`);
-			return n ??= o, n ? Jd(n) : n = Bd(), e.headers.set("Content-Type", `${a}; boundary=${n}`), await Wd(e, e.multipartBody.parts, n), e.multipartBody = void 0, t(e);
+			return n ??= o, n ? Xd(n) : n = Hd(), e.headers.set("Content-Type", `${a}; boundary=${n}`), await Kd(e, e.multipartBody.parts, n), e.multipartBody = void 0, t(e);
 		}
 	};
 }
-function Xd() {
+function Qd() {
 	return Ql();
 }
-var Zd = Bl({
+var $d = Bl({
 	logLevelEnvVarName: "AZURE_LOG_LEVEL",
 	namespace: "azure"
 });
-Zd.logger;
-function Qd(e) {
-	return Zd.createClientLogger(e);
+$d.logger;
+function ef(e) {
+	return $d.createClientLogger(e);
 }
-var $d = Qd("core-rest-pipeline");
-function ef(e = {}) {
+var tf = ef("core-rest-pipeline");
+function nf(e = {}) {
 	return wu({
-		logger: $d.info,
+		logger: tf.info,
 		...e
 	});
 }
-var tf = Tu;
-function nf(e = {}) {
+var rf = Tu;
+function af(e = {}) {
 	return Du(e);
 }
-function rf() {
+function of() {
 	return "User-Agent";
 }
-async function af(e) {
+async function sf(e) {
 	if (C && C.versions) {
 		let t = `${y.type()} ${y.release()}; ${y.arch()}`, n = C.versions;
 		n.bun ? e.set("Bun", `${n.bun} (${t})`) : n.deno ? e.set("Deno", `${n.deno} (${t})`) : n.node && e.set("Node", `${n.node} (${t})`);
 	}
 }
-var of = "1.22.3";
-function sf(e) {
+var cf = "1.22.3";
+function lf(e) {
 	let t = [];
 	for (let [n, r] of e) {
 		let e = r ? `${n}/${r}` : n;
@@ -16657,35 +16794,35 @@ function sf(e) {
 	}
 	return t.join(" ");
 }
-function cf() {
-	return rf();
+function uf() {
+	return of();
 }
-async function lf(e) {
+async function df(e) {
 	let t = /* @__PURE__ */ new Map();
-	t.set("core-rest-pipeline", of), await af(t);
-	let n = sf(t);
+	t.set("core-rest-pipeline", cf), await sf(t);
+	let n = lf(t);
 	return e ? `${e} ${n}` : n;
 }
-var uf = cf(), df = "userAgentPolicy";
-function ff(e = {}) {
-	let t = lf(e.userAgentPrefix);
+var ff = uf(), pf = "userAgentPolicy";
+function mf(e = {}) {
+	let t = df(e.userAgentPrefix);
 	return {
-		name: df,
+		name: pf,
 		async sendRequest(e, n) {
-			return e.headers.has(uf) || e.headers.set(uf, await t), n(e);
+			return e.headers.has(ff) || e.headers.set(ff, await t), n(e);
 		}
 	};
 }
-var pf = class extends Error {
+var hf = class extends Error {
 	constructor(e) {
 		super(e), this.name = "AbortError";
 	}
 };
-function mf(e, t) {
+function gf(e, t) {
 	let { cleanupBeforeAbort: n, abortSignal: r, abortErrorMsg: i } = t ?? {};
 	return new Promise((t, a) => {
 		function o() {
-			a(new pf(i ?? "The operation was aborted."));
+			a(new hf(i ?? "The operation was aborted."));
 		}
 		function s() {
 			r?.removeEventListener("abort", c);
@@ -16706,18 +16843,18 @@ function mf(e, t) {
 		r?.addEventListener("abort", c);
 	});
 }
-var hf = "The delay was aborted.";
-function gf(e, t) {
+var _f = "The delay was aborted.";
+function vf(e, t) {
 	let n, { abortSignal: r, abortErrorMsg: i } = t ?? {};
-	return mf((t) => {
+	return gf((t) => {
 		n = setTimeout(t, e);
 	}, {
 		cleanupBeforeAbort: () => clearTimeout(n),
 		abortSignal: r,
-		abortErrorMsg: i ?? hf
+		abortErrorMsg: i ?? _f
 	});
 }
-function _f(e) {
+function yf(e) {
 	if (eu(e)) return e.message;
 	{
 		let t;
@@ -16729,70 +16866,70 @@ function _f(e) {
 		return `Unknown error ${t}`;
 	}
 }
-function vf(e) {
+function bf(e) {
 	return eu(e);
 }
-function yf() {
+function xf() {
 	return ql();
 }
-var bf = Zu, xf = Symbol("rawContent");
-function Sf(e) {
-	return typeof e[xf] == "function";
+var Sf = Zu, Cf = Symbol("rawContent");
+function wf(e) {
+	return typeof e[Cf] == "function";
 }
-function Cf(e) {
-	return Sf(e) ? e[xf]() : e;
+function Tf(e) {
+	return wf(e) ? e[Cf]() : e;
 }
-var wf = Gd;
-function Tf() {
-	let e = Yd();
+var Ef = qd;
+function Df() {
+	let e = Zd();
 	return {
-		name: wf,
+		name: Ef,
 		sendRequest: async (t, n) => {
-			if (t.multipartBody) for (let e of t.multipartBody.parts) Sf(e.body) && (e.body = Cf(e.body));
+			if (t.multipartBody) for (let e of t.multipartBody.parts) wf(e.body) && (e.body = Tf(e.body));
 			return e.sendRequest(t, n);
 		}
 	};
 }
-var Ef = ku;
-function Df() {
+var Of = ku;
+function kf() {
 	return Au();
 }
-function Of(e = {}) {
+function Af(e = {}) {
 	return Xu(e);
 }
-function kf() {
+function jf() {
 	return ed();
 }
-function Af(e) {
-	return Td(e);
+function Mf(e) {
+	return Dd(e);
 }
-function jf(e, t) {
-	return kd(e, t);
+function Nf(e, t) {
+	return jd(e, t);
 }
-var Mf = "setClientRequestIdPolicy";
-function Nf(e = "x-ms-client-request-id") {
+var Pf = "setClientRequestIdPolicy";
+function Ff(e = "x-ms-client-request-id") {
 	return {
-		name: Mf,
+		name: Pf,
 		async sendRequest(t, n) {
 			return t.headers.has(e) || t.headers.set(e, t.requestId), n(t);
 		}
 	};
 }
-function Pf(e) {
-	return jd(e);
-}
-function Ff(e) {
+function If(e) {
 	return Nd(e);
 }
-var If = {
+function Lf(e) {
+	return Fd(e);
+}
+var Rf = {
 	span: Symbol.for("@azure/core-tracing span"),
 	namespace: Symbol.for("@azure/core-tracing namespace")
 };
-function Lf(e = {}) {
-	let t = new Rf(e.parentContext);
-	return e.span && (t = t.setValue(If.span, e.span)), e.namespace && (t = t.setValue(If.namespace, e.namespace)), t;
+function zf(e = {}) {
+	let t = new Bf(e.parentContext);
+	return e.span && (t = t.setValue(Rf.span, e.span)), e.namespace && (t = t.setValue(Rf.namespace, e.namespace)), t;
 }
-var Rf = class e {
+var Bf = class e {
 	_contextMap;
 	constructor(t) {
 		this._contextMap = t instanceof e ? new Map(t._contextMap) : /* @__PURE__ */ new Map();
@@ -16808,10 +16945,10 @@ var Rf = class e {
 		let n = new e(this);
 		return n._contextMap.delete(t), n;
 	}
-}, zf = (/* @__PURE__ */ P(((e) => {
+}, Vf = (/* @__PURE__ */ P(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.state = void 0, e.state = { instrumenterImplementation: void 0 };
 })))().state;
-function Bf() {
+function Hf() {
 	return {
 		end: () => {},
 		isRecording: () => !1,
@@ -16821,32 +16958,32 @@ function Bf() {
 		addEvent: () => {}
 	};
 }
-function Vf() {
+function Uf() {
 	return {
 		createRequestHeaders: () => ({}),
 		parseTraceparentHeader: () => {},
 		startSpan: (e, t) => ({
-			span: Bf(),
-			tracingContext: Lf({ parentContext: t.tracingContext })
+			span: Hf(),
+			tracingContext: zf({ parentContext: t.tracingContext })
 		}),
 		withContext(e, t, ...n) {
 			return t(...n);
 		}
 	};
 }
-function Hf() {
-	return zf.instrumenterImplementation ||= Vf(), zf.instrumenterImplementation;
+function Wf() {
+	return Vf.instrumenterImplementation ||= Uf(), Vf.instrumenterImplementation;
 }
-function Uf(e) {
+function Gf(e) {
 	let { namespace: t, packageName: n, packageVersion: r } = e;
 	function i(e, i, a) {
-		let o = Hf().startSpan(e, {
+		let o = Wf().startSpan(e, {
 			...a,
 			packageName: n,
 			packageVersion: r,
 			tracingContext: i?.tracingOptions?.tracingContext
 		}), s = o.tracingContext, c = o.span;
-		return s.getValue(If.namespace) || (s = s.setValue(If.namespace, t)), c.setAttribute("az.namespace", s.getValue(If.namespace)), {
+		return s.getValue(Rf.namespace) || (s = s.setValue(Rf.namespace, t)), c.setAttribute("az.namespace", s.getValue(Rf.namespace)), {
 			span: c,
 			updatedOptions: Object.assign({}, i, { tracingOptions: {
 				...i?.tracingOptions,
@@ -16869,13 +17006,13 @@ function Uf(e) {
 		}
 	}
 	function o(e, t, ...n) {
-		return Hf().withContext(e, t, ...n);
+		return Wf().withContext(e, t, ...n);
 	}
 	function s(e) {
-		return Hf().parseTraceparentHeader(e);
+		return Wf().parseTraceparentHeader(e);
 	}
 	function c(e) {
-		return Hf().createRequestHeaders(e);
+		return Wf().createRequestHeaders(e);
 	}
 	return {
 		startSpan: i,
@@ -16885,15 +17022,15 @@ function Uf(e) {
 		createRequestHeaders: c
 	};
 }
-var Wf = su;
-function Gf(e) {
+var Kf = su;
+function qf(e) {
 	return cu(e);
 }
-var Kf = "tracingPolicy";
-function qf(e = {}) {
-	let t = lf(e.userAgentPrefix), n = new au({ additionalAllowedQueryParameters: e.additionalAllowedQueryParameters }), r = Jf();
+var Jf = "tracingPolicy";
+function Yf(e = {}) {
+	let t = df(e.userAgentPrefix), n = new au({ additionalAllowedQueryParameters: e.additionalAllowedQueryParameters }), r = Xf();
 	return {
-		name: Kf,
+		name: Jf,
 		async sendRequest(e, i) {
 			if (!r) return i(e);
 			let a = await t, o = {
@@ -16903,30 +17040,30 @@ function qf(e = {}) {
 				requestId: e.requestId
 			};
 			a && (o["http.user_agent"] = a);
-			let { span: s, tracingContext: c } = Yf(r, e, o) ?? {};
+			let { span: s, tracingContext: c } = Zf(r, e, o) ?? {};
 			if (!s || !c) return i(e);
 			try {
 				let t = await r.withContext(c, i, e);
-				return Zf(s, t), t;
+				return $f(s, t), t;
 			} catch (e) {
-				throw Xf(s, e), e;
+				throw Qf(s, e), e;
 			}
 		}
 	};
 }
-function Jf() {
+function Xf() {
 	try {
-		return Uf({
+		return Gf({
 			namespace: "",
 			packageName: "@azure/core-rest-pipeline",
-			packageVersion: of
+			packageVersion: cf
 		});
 	} catch (e) {
-		$d.warning(`Error when creating the TracingClient: ${_f(e)}`);
+		tf.warning(`Error when creating the TracingClient: ${yf(e)}`);
 		return;
 	}
 }
-function Yf(e, t, n) {
+function Zf(e, t, n) {
 	try {
 		let { span: r, updatedOptions: i } = e.startSpan(`HTTP ${t.method}`, { tracingOptions: t.tracingOptions }, {
 			spanKind: "client",
@@ -16943,30 +17080,30 @@ function Yf(e, t, n) {
 			tracingContext: i.tracingOptions.tracingContext
 		};
 	} catch (e) {
-		$d.warning(`Skipping creating a tracing span due to an error: ${_f(e)}`);
+		tf.warning(`Skipping creating a tracing span due to an error: ${yf(e)}`);
 		return;
 	}
 }
-function Xf(e, t) {
+function Qf(e, t) {
 	try {
 		e.setStatus({
 			status: "error",
-			error: vf(t) ? t : void 0
-		}), Gf(t) && t.statusCode && e.setAttribute("http.status_code", t.statusCode), e.end();
+			error: bf(t) ? t : void 0
+		}), qf(t) && t.statusCode && e.setAttribute("http.status_code", t.statusCode), e.end();
 	} catch (e) {
-		$d.warning(`Skipping tracing span processing due to an error: ${_f(e)}`);
+		tf.warning(`Skipping tracing span processing due to an error: ${yf(e)}`);
 	}
 }
-function Zf(e, t) {
+function $f(e, t) {
 	try {
 		e.setAttribute("http.status_code", t.status);
 		let n = t.headers.get("x-ms-request-id");
 		n && e.setAttribute("serviceRequestId", n), t.status >= 400 && e.setStatus({ status: "error" }), e.end();
 	} catch (e) {
-		$d.warning(`Skipping tracing span processing due to an error: ${_f(e)}`);
+		tf.warning(`Skipping tracing span processing due to an error: ${yf(e)}`);
 	}
 }
-function Qf(e) {
+function ep(e) {
 	if (e instanceof AbortSignal) return { abortSignal: e };
 	if (e.aborted) return { abortSignal: AbortSignal.abort(e.reason) };
 	let t = new AbortController(), n = !0;
@@ -16981,13 +17118,13 @@ function Qf(e) {
 		cleanup: r
 	};
 }
-var $f = "wrapAbortSignalLikePolicy";
-function ep() {
+var tp = "wrapAbortSignalLikePolicy";
+function np() {
 	return {
-		name: $f,
+		name: tp,
 		sendRequest: async (e, t) => {
 			if (!e.abortSignal) return t(e);
-			let { abortSignal: n, cleanup: r } = Qf(e.abortSignal);
+			let { abortSignal: n, cleanup: r } = ep(e.abortSignal);
 			e.abortSignal = n;
 			try {
 				return await t(e);
@@ -16997,17 +17134,17 @@ function ep() {
 		}
 	};
 }
-function tp(e) {
-	let t = Xd();
-	return bf && (e.agent && t.addPolicy(Pf(e.agent)), e.tlsOptions && t.addPolicy(Ff(e.tlsOptions)), t.addPolicy(jf(e.proxyOptions)), t.addPolicy(Df())), t.addPolicy(ep()), t.addPolicy(kf(), { beforePolicies: [wf] }), t.addPolicy(ff(e.userAgentOptions)), t.addPolicy(Nf(e.telemetryOptions?.clientRequestIdHeaderName)), t.addPolicy(Tf(), { afterPhase: "Deserialize" }), t.addPolicy(Of(e.retryOptions), { phase: "Retry" }), t.addPolicy(qf({
+function rp(e) {
+	let t = Qd();
+	return Sf && (e.agent && t.addPolicy(If(e.agent)), e.tlsOptions && t.addPolicy(Lf(e.tlsOptions)), t.addPolicy(Nf(e.proxyOptions)), t.addPolicy(kf())), t.addPolicy(np()), t.addPolicy(jf(), { beforePolicies: [Ef] }), t.addPolicy(mf(e.userAgentOptions)), t.addPolicy(Ff(e.telemetryOptions?.clientRequestIdHeaderName)), t.addPolicy(Df(), { afterPhase: "Deserialize" }), t.addPolicy(Af(e.retryOptions), { phase: "Retry" }), t.addPolicy(Yf({
 		...e.userAgentOptions,
 		...e.loggingOptions
-	}), { afterPhase: "Retry" }), bf && t.addPolicy(nf(e.redirectOptions), { afterPhase: "Retry" }), t.addPolicy(ef(e.loggingOptions), { afterPhase: "Sign" }), t;
+	}), { afterPhase: "Retry" }), Sf && t.addPolicy(af(e.redirectOptions), { afterPhase: "Retry" }), t.addPolicy(nf(e.loggingOptions), { afterPhase: "Sign" }), t;
 }
-function np() {
+function ip() {
 	let e = Su();
 	return { async sendRequest(t) {
-		let { abortSignal: n, cleanup: r } = t.abortSignal ? Qf(t.abortSignal) : {};
+		let { abortSignal: n, cleanup: r } = t.abortSignal ? ep(t.abortSignal) : {};
 		try {
 			return t.abortSignal = n, await e.sendRequest(t);
 		} finally {
@@ -17015,18 +17152,18 @@ function np() {
 		}
 	} };
 }
-function rp(e) {
+function ap(e) {
 	return Kl(e);
 }
-function ip(e) {
+function op(e) {
 	return Yl(e);
 }
-var ap = {
+var sp = {
 	forcedRefreshWindowInMs: 1e3,
 	retryIntervalInMs: 3e3,
 	refreshWindowInMs: 12e4
 };
-async function op(e, t, n) {
+async function cp(e, t, n) {
 	async function r() {
 		if (Date.now() < n) try {
 			return await e();
@@ -17040,12 +17177,12 @@ async function op(e, t, n) {
 		}
 	}
 	let i = await r();
-	for (; i === null;) await gf(t), i = await r();
+	for (; i === null;) await vf(t), i = await r();
 	return i;
 }
-function sp(e, t) {
+function lp(e, t) {
 	let n = null, r = null, i, a = {
-		...ap,
+		...sp,
 		...t
 	}, o = {
 		get isRefreshing() {
@@ -17059,7 +17196,7 @@ function sp(e, t) {
 		}
 	};
 	function s(t, s) {
-		return o.isRefreshing || (n = op(() => e.getToken(t, s), a.retryIntervalInMs, r?.expiresOnTimestamp ?? Date.now()).then((e) => (n = null, r = e, i = s.tenantId, r)).catch((e) => {
+		return o.isRefreshing || (n = cp(() => e.getToken(t, s), a.retryIntervalInMs, r?.expiresOnTimestamp ?? Date.now()).then((e) => (n = null, r = e, i = s.tenantId, r)).catch((e) => {
 			throw n = null, r = null, i = void 0, e;
 		})), n;
 	}
@@ -17068,16 +17205,16 @@ function sp(e, t) {
 		return n && (r = null), a || n || o.mustRefresh ? s(e, t) : (o.shouldRefresh && s(e, t), r);
 	};
 }
-var cp = "bearerTokenAuthenticationPolicy";
-async function lp(e, t) {
+var up = "bearerTokenAuthenticationPolicy";
+async function dp(e, t) {
 	try {
 		return [await t(e), void 0];
 	} catch (e) {
-		if (Gf(e) && e.response) return [e.response, e];
+		if (qf(e) && e.response) return [e.response, e];
 		throw e;
 	}
 }
-async function up(e) {
+async function fp(e) {
 	let { scopes: t, getAccessToken: n, request: r } = e, i = await n(t, {
 		abortSignal: r.abortSignal,
 		tracingOptions: r.tracingOptions,
@@ -17085,23 +17222,23 @@ async function up(e) {
 	});
 	i && e.request.headers.set("Authorization", `Bearer ${i.token}`);
 }
-function dp(e) {
+function pp(e) {
 	return e.status === 401 && e.headers.has("WWW-Authenticate");
 }
-async function fp(e, t) {
+async function mp(e, t) {
 	let { scopes: n } = e, r = await e.getAccessToken(n, {
 		enableCae: !0,
 		claims: t
 	});
 	return r ? (e.request.headers.set("Authorization", `${r.tokenType ?? "Bearer"} ${r.token}`), !0) : !1;
 }
-function pp(e) {
-	let { credential: t, scopes: n, challengeCallbacks: r } = e, i = e.logger || $d, a = {
-		authorizeRequest: r?.authorizeRequest?.bind(r) ?? up,
+function hp(e) {
+	let { credential: t, scopes: n, challengeCallbacks: r } = e, i = e.logger || tf, a = {
+		authorizeRequest: r?.authorizeRequest?.bind(r) ?? fp,
 		authorizeRequestOnChallenge: r?.authorizeRequestOnChallenge?.bind(r)
-	}, o = t ? sp(t) : () => Promise.resolve(null);
+	}, o = t ? lp(t) : () => Promise.resolve(null);
 	return {
-		name: cp,
+		name: up,
 		async sendRequest(e, t) {
 			if (!e.url.toLowerCase().startsWith("https://")) throw Error("Bearer token authentication is not permitted for non-TLS protected (non-https) URLs.");
 			await a.authorizeRequest({
@@ -17111,8 +17248,8 @@ function pp(e) {
 				logger: i
 			});
 			let r, s, c;
-			if ([r, s] = await lp(e, t), dp(r)) {
-				let l = hp(r.headers.get("WWW-Authenticate"));
+			if ([r, s] = await dp(e, t), pp(r)) {
+				let l = _p(r.headers.get("WWW-Authenticate"));
 				if (l) {
 					let a;
 					try {
@@ -17120,33 +17257,33 @@ function pp(e) {
 					} catch {
 						return i.warning(`The WWW-Authenticate header contains "claims" that cannot be parsed. Unable to perform the Continuous Access Evaluation authentication flow. Unparsable claims: ${l}`), r;
 					}
-					c = await fp({
+					c = await mp({
 						scopes: Array.isArray(n) ? n : [n],
 						response: r,
 						request: e,
 						getAccessToken: o,
 						logger: i
-					}, a), c && ([r, s] = await lp(e, t));
+					}, a), c && ([r, s] = await dp(e, t));
 				} else if (a.authorizeRequestOnChallenge && (c = await a.authorizeRequestOnChallenge({
 					scopes: Array.isArray(n) ? n : [n],
 					request: e,
 					response: r,
 					getAccessToken: o,
 					logger: i
-				}), c && ([r, s] = await lp(e, t)), dp(r) && (l = hp(r.headers.get("WWW-Authenticate"))))) {
+				}), c && ([r, s] = await dp(e, t)), pp(r) && (l = _p(r.headers.get("WWW-Authenticate"))))) {
 					let a;
 					try {
 						a = atob(l);
 					} catch {
 						return i.warning(`The WWW-Authenticate header contains "claims" that cannot be parsed. Unable to perform the Continuous Access Evaluation authentication flow. Unparsable claims: ${l}`), r;
 					}
-					c = await fp({
+					c = await mp({
 						scopes: Array.isArray(n) ? n : [n],
 						response: r,
 						request: e,
 						getAccessToken: o,
 						logger: i
-					}, a), c && ([r, s] = await lp(e, t));
+					}, a), c && ([r, s] = await dp(e, t));
 				}
 			}
 			if (s) throw s;
@@ -17154,7 +17291,7 @@ function pp(e) {
 		}
 	};
 }
-function mp(e) {
+function gp(e) {
 	let t = /(\w+)\s+((?:\w+=(?:"[^"]*"|[^,]*),?\s*)+)/g, n = /(\w+)="([^"]*)"/g, r = [], i;
 	for (; (i = t.exec(e)) !== null;) {
 		let e = i[1], t = i[2], a = {}, o;
@@ -17166,43 +17303,43 @@ function mp(e) {
 	}
 	return r;
 }
-function hp(e) {
-	if (e) return mp(e).find((e) => e.scheme === "Bearer" && e.params.claims && e.params.error === "insufficient_claims")?.params.claims;
+function _p(e) {
+	if (e) return gp(e).find((e) => e.scheme === "Bearer" && e.params.claims && e.params.error === "insufficient_claims")?.params.claims;
 }
-function gp(e) {
+function vp(e) {
 	let t = e;
 	return t && typeof t.getToken == "function" && (t.signRequest === void 0 || t.getToken.length > 0);
 }
-var _p = "DisableKeepAlivePolicy";
-function vp() {
+var yp = "DisableKeepAlivePolicy";
+function bp() {
 	return {
-		name: _p,
+		name: yp,
 		async sendRequest(e, t) {
 			return e.disableKeepAlive = !0, t(e);
 		}
 	};
 }
-function yp(e) {
-	return e.getOrderedPolicies().some((e) => e.name === _p);
+function xp(e) {
+	return e.getOrderedPolicies().some((e) => e.name === yp);
 }
-function bp(e) {
+function Sp(e) {
 	return (e instanceof Buffer ? e : Buffer.from(e.buffer)).toString("base64");
 }
-function xp(e) {
+function Cp(e) {
 	return Buffer.from(e, "base64");
 }
-function Sp(e, t) {
+function wp(e, t) {
 	return t !== "Composite" && t !== "Dictionary" && (typeof e == "string" || typeof e == "number" || typeof e == "boolean" || t?.match(/^(Date|DateTime|DateTimeRfc1123|UnixTime|ByteArray|Base64Url)$/i) !== null || e == null);
 }
-var Cp = /^(-|\+)?P(?:([-+]?[0-9,.]*)Y)?(?:([-+]?[0-9,.]*)M)?(?:([-+]?[0-9,.]*)W)?(?:([-+]?[0-9,.]*)D)?(?:T(?:([-+]?[0-9,.]*)H)?(?:([-+]?[0-9,.]*)M)?(?:([-+]?[0-9,.]*)S)?)?$/;
-function wp(e) {
-	return Cp.test(e);
-}
-var Tp = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/i;
+var Tp = /^(-|\+)?P(?:([-+]?[0-9,.]*)Y)?(?:([-+]?[0-9,.]*)M)?(?:([-+]?[0-9,.]*)W)?(?:([-+]?[0-9,.]*)D)?(?:T(?:([-+]?[0-9,.]*)H)?(?:([-+]?[0-9,.]*)M)?(?:([-+]?[0-9,.]*)S)?)?$/;
 function Ep(e) {
 	return Tp.test(e);
 }
-function Dp(e) {
+var Dp = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/i;
+function Op(e) {
+	return Dp.test(e);
+}
+function kp(e) {
 	let t = {
 		...e.headers,
 		...e.body
@@ -17212,7 +17349,7 @@ function Dp(e) {
 		body: e.body
 	} : t;
 }
-function Op(e, t) {
+function Ap(e, t) {
 	let n = e.parsedHeaders;
 	if (e.request.method === "HEAD") return {
 		...n,
@@ -17231,14 +17368,14 @@ function Op(e, t) {
 		if (n) for (let e of Object.keys(n)) t[e] = n[e];
 		return i && !e.parsedBody && !n && Object.getOwnPropertyNames(o).length === 0 ? null : t;
 	}
-	return Dp({
+	return kp({
 		body: e.parsedBody,
 		headers: n,
 		hasNullableType: i,
-		shouldWrapBody: Sp(e.parsedBody, a)
+		shouldWrapBody: wp(e.parsedBody, a)
 	});
 }
-var kp = class {
+var jp = class {
 	modelMappers;
 	isXML;
 	constructor(e = {}, t = !1) {
@@ -17268,7 +17405,7 @@ var kp = class {
 		if (s && c && t === void 0) throw Error(`${n} cannot be undefined.`);
 		if (s && !c && t == null) throw Error(`${n} cannot be null or undefined.`);
 		if (!s && c === !1 && t === null) throw Error(`${n} cannot be null.`);
-		return t == null ? a = t : o.match(/^any$/i) === null ? o.match(/^(Number|String|Boolean|Object|Stream|Uuid)$/i) === null ? o.match(/^Enum$/i) === null ? o.match(/^(Date|DateTime|TimeSpan|DateTimeRfc1123|UnixTime)$/i) === null ? o.match(/^ByteArray$/i) === null ? o.match(/^Base64Url$/i) === null ? o.match(/^Sequence$/i) === null ? o.match(/^Dictionary$/i) === null ? o.match(/^Composite$/i) !== null && (a = qp(this, e, t, n, !!this.isXML, i)) : a = Up(this, e, t, n, !!this.isXML, i) : a = Hp(this, e, t, n, !!this.isXML, i) : a = Bp(n, t) : a = zp(n, t) : a = Vp(o, t, n) : a = Rp(n, e.type.allowedValues, t) : a = Lp(o, n, t) : a = t, a;
+		return t == null ? a = t : o.match(/^any$/i) === null ? o.match(/^(Number|String|Boolean|Object|Stream|Uuid)$/i) === null ? o.match(/^Enum$/i) === null ? o.match(/^(Date|DateTime|TimeSpan|DateTimeRfc1123|UnixTime)$/i) === null ? o.match(/^ByteArray$/i) === null ? o.match(/^Base64Url$/i) === null ? o.match(/^Sequence$/i) === null ? o.match(/^Dictionary$/i) === null ? o.match(/^Composite$/i) !== null && (a = Yp(this, e, t, n, !!this.isXML, i)) : a = Gp(this, e, t, n, !!this.isXML, i) : a = Wp(this, e, t, n, !!this.isXML, i) : a = Hp(n, t) : a = Vp(n, t) : a = Up(o, t, n) : a = Bp(n, e.type.allowedValues, t) : a = zp(o, n, t) : a = t, a;
 	}
 	deserialize(e, t, n, r = { xml: {} }) {
 		let i = {
@@ -17281,38 +17418,38 @@ var kp = class {
 		};
 		if (t == null) return this.isXML && e.type.name === "Sequence" && !e.xmlIsWrapped && (t = []), e.defaultValue !== void 0 && (t = e.defaultValue), t;
 		let a, o = e.type.name;
-		if (n ||= e.serializedName, o.match(/^Composite$/i) !== null) a = Xp(this, e, t, n, i);
+		if (n ||= e.serializedName, o.match(/^Composite$/i) !== null) a = Qp(this, e, t, n, i);
 		else {
 			if (this.isXML) {
 				let e = i.xml.xmlCharKey;
 				t.$ !== void 0 && t[e] !== void 0 && (t = t[e]);
 			}
-			o.match(/^Number$/i) === null ? o.match(/^Boolean$/i) === null ? o.match(/^(String|Enum|Object|Stream|Uuid|TimeSpan|any)$/i) === null ? o.match(/^(Date|DateTime|DateTimeRfc1123)$/i) === null ? o.match(/^UnixTime$/i) === null ? o.match(/^ByteArray$/i) === null ? o.match(/^Base64Url$/i) === null ? o.match(/^Sequence$/i) === null ? o.match(/^Dictionary$/i) !== null && (a = Zp(this, e, t, n, i)) : a = Qp(this, e, t, n, i) : a = Np(t) : a = xp(t) : a = Ip(t) : a = new Date(t) : a = t : a = t === "true" || t !== "false" && t : (a = parseFloat(t), isNaN(a) && (a = t));
+			o.match(/^Number$/i) === null ? o.match(/^Boolean$/i) === null ? o.match(/^(String|Enum|Object|Stream|Uuid|TimeSpan|any)$/i) === null ? o.match(/^(Date|DateTime|DateTimeRfc1123)$/i) === null ? o.match(/^UnixTime$/i) === null ? o.match(/^ByteArray$/i) === null ? o.match(/^Base64Url$/i) === null ? o.match(/^Sequence$/i) === null ? o.match(/^Dictionary$/i) !== null && (a = $p(this, e, t, n, i)) : a = em(this, e, t, n, i) : a = Fp(t) : a = Cp(t) : a = Rp(t) : a = new Date(t) : a = t : a = t === "true" || t !== "false" && t : (a = parseFloat(t), isNaN(a) && (a = t));
 		}
 		return e.isConstant && (a = e.defaultValue), a;
 	}
 };
-function Ap(e = {}, t = !1) {
-	return new kp(e, t);
+function Mp(e = {}, t = !1) {
+	return new jp(e, t);
 }
-function jp(e, t) {
+function Np(e, t) {
 	let n = e.length;
 	for (; n - 1 >= 0 && e[n - 1] === t;) --n;
 	return e.substr(0, n);
 }
-function Mp(e) {
+function Pp(e) {
 	if (e) {
 		if (!(e instanceof Uint8Array)) throw Error("Please provide an input of type Uint8Array for converting to Base64Url.");
-		return jp(bp(e), "=").replace(/\+/g, "-").replace(/\//g, "_");
+		return Np(Sp(e), "=").replace(/\+/g, "-").replace(/\//g, "_");
 	}
 }
-function Np(e) {
+function Fp(e) {
 	if (e) {
 		if (e && typeof e.valueOf() != "string") throw Error("Please provide an input of type string for converting to Uint8Array");
-		return e = e.replace(/-/g, "+").replace(/_/g, "/"), xp(e);
+		return e = e.replace(/-/g, "+").replace(/_/g, "/"), Cp(e);
 	}
 }
-function Pp(e) {
+function Ip(e) {
 	let t = [], n = "";
 	if (e) {
 		let r = e.split(".");
@@ -17320,20 +17457,20 @@ function Pp(e) {
 	}
 	return t;
 }
-function Fp(e) {
+function Lp(e) {
 	if (e) return typeof e.valueOf() == "string" && (e = new Date(e)), Math.floor(e.getTime() / 1e3);
 }
-function Ip(e) {
+function Rp(e) {
 	if (e) return /* @__PURE__ */ new Date(e * 1e3);
 }
-function Lp(e, t, n) {
+function zp(e, t, n) {
 	if (n != null) {
 		if (e.match(/^Number$/i) !== null) {
 			if (typeof n != "number") throw Error(`${t} with value ${n} must be of type number.`);
 		} else if (e.match(/^String$/i) !== null) {
 			if (typeof n.valueOf() != "string") throw Error(`${t} with value "${n}" must be of type string.`);
 		} else if (e.match(/^Uuid$/i) !== null) {
-			if (!(typeof n.valueOf() == "string" && Ep(n))) throw Error(`${t} with value "${n}" must be of type string and a valid uuid.`);
+			if (!(typeof n.valueOf() == "string" && Op(n))) throw Error(`${t} with value "${n}" must be of type string and a valid uuid.`);
 		} else if (e.match(/^Boolean$/i) !== null) {
 			if (typeof n != "boolean") throw Error(`${t} with value ${n} must be of type boolean.`);
 		} else if (e.match(/^Stream$/i) !== null) {
@@ -17343,26 +17480,26 @@ function Lp(e, t, n) {
 	}
 	return n;
 }
-function Rp(e, t, n) {
+function Bp(e, t, n) {
 	if (!t) throw Error(`Please provide a set of allowedValues to validate ${e} as an Enum Type.`);
 	if (!t.some((e) => typeof e.valueOf() == "string" ? e.toLowerCase() === n.toLowerCase() : e === n)) throw Error(`${n} is not a valid value for ${e}. The valid values are: ${JSON.stringify(t)}.`);
 	return n;
 }
-function zp(e, t) {
+function Vp(e, t) {
 	if (t != null) {
 		if (!(t instanceof Uint8Array)) throw Error(`${e} must be of type Uint8Array.`);
-		t = bp(t);
+		t = Sp(t);
 	}
 	return t;
 }
-function Bp(e, t) {
+function Hp(e, t) {
 	if (t != null) {
 		if (!(t instanceof Uint8Array)) throw Error(`${e} must be of type Uint8Array.`);
-		t = Mp(t);
+		t = Pp(t);
 	}
 	return t;
 }
-function Vp(e, t, n) {
+function Up(e, t, n) {
 	if (t != null) {
 		if (e.match(/^Date$/i) !== null) {
 			if (!(t instanceof Date || typeof t.valueOf() == "string" && !isNaN(Date.parse(t)))) throw Error(`${n} must be an instanceof Date or a string in ISO8601 format.`);
@@ -17375,12 +17512,12 @@ function Vp(e, t, n) {
 			t = t instanceof Date ? t.toUTCString() : new Date(t).toUTCString();
 		} else if (e.match(/^UnixTime$/i) !== null) {
 			if (!(t instanceof Date || typeof t.valueOf() == "string" && !isNaN(Date.parse(t)))) throw Error(`${n} must be an instanceof Date or a string in RFC-1123/ISO8601 format for it to be serialized in UnixTime/Epoch format.`);
-			t = Fp(t);
-		} else if (e.match(/^TimeSpan$/i) !== null && !wp(t)) throw Error(`${n} must be a string in ISO 8601 format. Instead was "${t}".`);
+			t = Lp(t);
+		} else if (e.match(/^TimeSpan$/i) !== null && !Ep(t)) throw Error(`${n} must be a string in ISO 8601 format. Instead was "${t}".`);
 	}
 	return t;
 }
-function Hp(e, t, n, r, i, a) {
+function Wp(e, t, n, r, i, a) {
 	if (!Array.isArray(n)) throw Error(`${r} must be of type Array.`);
 	let o = t.type.element;
 	if (!o || typeof o != "object") throw Error(`element" metadata for an Array must be defined in the mapper and it must of type "object" in ${r}.`);
@@ -17395,46 +17532,46 @@ function Hp(e, t, n, r, i, a) {
 	}
 	return s;
 }
-function Up(e, t, n, r, i, a) {
+function Gp(e, t, n, r, i, a) {
 	if (typeof n != "object") throw Error(`${r} must be of type object.`);
 	let o = t.type.value;
 	if (!o || typeof o != "object") throw Error(`"value" metadata for a Dictionary must be defined in the mapper and it must of type "object" in ${r}.`);
 	let s = {};
-	for (let t of Object.keys(n)) s[t] = Jp(o, e.serialize(o, n[t], r, a), i, a);
+	for (let t of Object.keys(n)) s[t] = Xp(o, e.serialize(o, n[t], r, a), i, a);
 	if (i && t.xmlNamespace) {
 		let e = t.xmlNamespacePrefix ? `xmlns:${t.xmlNamespacePrefix}` : "xmlns", n = s;
 		return n.$ = { [e]: t.xmlNamespace }, n;
 	}
 	return s;
 }
-function Wp(e, t, n) {
+function Kp(e, t, n) {
 	let r = t.type.additionalProperties;
-	return !r && t.type.className ? Gp(e, t, n)?.type.additionalProperties : r;
+	return !r && t.type.className ? qp(e, t, n)?.type.additionalProperties : r;
 }
-function Gp(e, t, n) {
+function qp(e, t, n) {
 	let r = t.type.className;
 	if (!r) throw Error(`Class name for model "${n}" is not provided in the mapper "${JSON.stringify(t, void 0, 2)}".`);
 	return e.modelMappers[r];
 }
-function Kp(e, t, n) {
+function Jp(e, t, n) {
 	let r = t.type.modelProperties;
 	if (!r) {
-		let i = Gp(e, t, n);
+		let i = qp(e, t, n);
 		if (!i) throw Error(`mapper() cannot be null or undefined for model "${t.type.className}".`);
 		if (r = i?.type.modelProperties, !r) throw Error(`modelProperties cannot be null or undefined in the mapper "${JSON.stringify(i)}" of type "${t.type.className}" for object "${n}".`);
 	}
 	return r;
 }
-function qp(e, t, n, r, i, a) {
-	if (tm(e, t) && (t = em(e, t, n, "clientName")), n != null) {
-		let o = {}, s = Kp(e, t, r);
+function Yp(e, t, n, r, i, a) {
+	if (rm(e, t) && (t = nm(e, t, n, "clientName")), n != null) {
+		let o = {}, s = Jp(e, t, r);
 		for (let c of Object.keys(s)) {
 			let l = s[c];
 			if (l.readOnly) continue;
 			let u, d = o;
 			if (e.isXML) u = l.xmlIsWrapped ? l.xmlName : l.xmlElementName || l.xmlName;
 			else {
-				let e = Pp(l.serializedName);
+				let e = Ip(l.serializedName);
 				u = e.pop();
 				for (let t of e) d[t] == null && (n[c] !== void 0 && n[c] !== null || l.defaultValue !== void 0) && (d[t] = {}), d = d[t];
 			}
@@ -17446,16 +17583,16 @@ function qp(e, t, n, r, i, a) {
 						[e]: t.xmlNamespace
 					};
 				}
-				let o = l.serializedName === "" ? r : r + "." + l.serializedName, s = n[c], f = tm(e, t);
+				let o = l.serializedName === "" ? r : r + "." + l.serializedName, s = n[c], f = rm(e, t);
 				f && f.clientName === c && s == null && (s = t.serializedName);
 				let p = e.serialize(l, s, o, a);
 				if (p !== void 0 && u != null) {
-					let e = Jp(l, p, i, a);
+					let e = Xp(l, p, i, a);
 					i && l.xmlIsAttribute ? (d.$ = d.$ || {}, d.$[u] = p) : i && l.xmlIsWrapped ? d[u] = { [l.xmlElementName]: e } : d[u] = e;
 				}
 			}
 		}
-		let c = Wp(e, t, r);
+		let c = Kp(e, t, r);
 		if (c) {
 			let t = Object.keys(s);
 			for (let i in n) t.every((e) => e !== i) && (o[i] = e.serialize(c, n[i], r + "[\"" + i + "\"]", a));
@@ -17464,7 +17601,7 @@ function qp(e, t, n, r, i, a) {
 	}
 	return n;
 }
-function Jp(e, t, n, r) {
+function Xp(e, t, n, r) {
 	if (!n || !e.xmlNamespace) return t;
 	let i = { [e.xmlNamespacePrefix ? `xmlns:${e.xmlNamespacePrefix}` : "xmlns"]: e.xmlNamespace };
 	if (["Composite"].includes(e.type.name)) {
@@ -17477,15 +17614,15 @@ function Jp(e, t, n, r) {
 	let a = {};
 	return a[r.xml.xmlCharKey] = t, a.$ = i, a;
 }
-function Yp(e, t) {
+function Zp(e, t) {
 	return ["$", t.xml.xmlCharKey].includes(e);
 }
-function Xp(e, t, n, r, i) {
+function Qp(e, t, n, r, i) {
 	let a = i.xml.xmlCharKey ?? "_";
-	tm(e, t) && (t = em(e, t, n, "serializedName"));
-	let o = Kp(e, t, r), s = {}, c = [];
+	rm(e, t) && (t = nm(e, t, n, "serializedName"));
+	let o = Jp(e, t, r), s = {}, c = [];
 	for (let l of Object.keys(o)) {
-		let u = o[l], d = Pp(o[l].serializedName);
+		let u = o[l], d = Ip(o[l].serializedName);
 		c.push(d[0]);
 		let { serializedName: f, xmlName: p, xmlElementName: m } = u, h = r;
 		f !== "" && f !== void 0 && (h = r + "." + f);
@@ -17528,14 +17665,14 @@ function Xp(e, t, n, r, i) {
 	let l = t.type.additionalProperties;
 	if (l) {
 		let t = (e) => {
-			for (let t in o) if (Pp(o[t].serializedName)[0] === e) return !1;
+			for (let t in o) if (Ip(o[t].serializedName)[0] === e) return !1;
 			return !0;
 		};
 		for (let a in n) t(a) && (s[a] = e.deserialize(l, n[a], r + "[\"" + a + "\"]", i));
-	} else if (n && !i.ignoreUnknownProperties) for (let e of Object.keys(n)) s[e] === void 0 && !c.includes(e) && !Yp(e, i) && (s[e] = n[e]);
+	} else if (n && !i.ignoreUnknownProperties) for (let e of Object.keys(n)) s[e] === void 0 && !c.includes(e) && !Zp(e, i) && (s[e] = n[e]);
 	return s;
 }
-function Zp(e, t, n, r, i) {
+function $p(e, t, n, r, i) {
 	let a = t.type.value;
 	if (!a || typeof a != "object") throw Error(`"value" metadata for a Dictionary must be defined in the mapper and it must of type "object" in ${r}`);
 	if (n) {
@@ -17545,7 +17682,7 @@ function Zp(e, t, n, r, i) {
 	}
 	return n;
 }
-function Qp(e, t, n, r, i) {
+function em(e, t, n, r, i) {
 	let a = t.type.element;
 	if (!a || typeof a != "object") throw Error(`element" metadata for an Array must be defined in the mapper and it must of type "object" in ${r}`);
 	if (n) {
@@ -17556,7 +17693,7 @@ function Qp(e, t, n, r, i) {
 	}
 	return n;
 }
-function $p(e, t, n) {
+function tm(e, t, n) {
 	let r = [n];
 	for (; r.length;) {
 		let n = r.shift(), i = t === n ? t : n + "." + t;
@@ -17564,28 +17701,28 @@ function $p(e, t, n) {
 		for (let [t, i] of Object.entries(e)) t.startsWith(n + ".") && i.type.uberParent === n && i.type.className && r.push(i.type.className);
 	}
 }
-function em(e, t, n, r) {
-	let i = tm(e, t);
+function nm(e, t, n, r) {
+	let i = rm(e, t);
 	if (i) {
 		let a = i[r];
 		if (a) {
 			r === "serializedName" && (a = a.replace(/\\/gi, ""));
 			let i = n[a], o = t.type.uberParent ?? t.type.className;
 			if (typeof i == "string" && o) {
-				let n = $p(e.modelMappers.discriminators, i, o);
+				let n = tm(e.modelMappers.discriminators, i, o);
 				n && (t = n);
 			}
 		}
 	}
 	return t;
 }
-function tm(e, t) {
-	return t.type.polymorphicDiscriminator || nm(e, t.type.uberParent) || nm(e, t.type.className);
+function rm(e, t) {
+	return t.type.polymorphicDiscriminator || im(e, t.type.uberParent) || im(e, t.type.className);
 }
-function nm(e, t) {
+function im(e, t) {
 	return t && e.modelMappers[t] && e.modelMappers[t].type.polymorphicDiscriminator;
 }
-var rm = {
+var am = {
 	Base64Url: "Base64Url",
 	Boolean: "Boolean",
 	ByteArray: "ByteArray",
@@ -17602,17 +17739,17 @@ var rm = {
 	Stream: "Stream",
 	TimeSpan: "TimeSpan",
 	UnixTime: "UnixTime"
-}, im = (/* @__PURE__ */ P(((e) => {
+}, om = (/* @__PURE__ */ P(((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.state = void 0, e.state = { operationRequestMap: /* @__PURE__ */ new WeakMap() };
 })))().state;
-function am(e, t, n) {
+function sm(e, t, n) {
 	let r = t.parameterPath, i = t.mapper, a;
 	if (typeof r == "string" && (r = [r]), Array.isArray(r)) {
 		if (r.length > 0) {
 			if (i.isConstant) a = i.defaultValue;
 			else {
-				let t = om(e, r);
-				!t.propertyFound && n && (t = om(n, r));
+				let t = cm(e, r);
+				!t.propertyFound && n && (t = cm(n, r));
 				let o = !1;
 				t.propertyFound || (o = i.required || r[0] === "options" && r.length === 2), a = o ? i.defaultValue : t.propertyValue;
 			}
@@ -17620,7 +17757,7 @@ function am(e, t, n) {
 	} else {
 		i.required && (a = {});
 		for (let t in r) {
-			let o = i.type.modelProperties[t], s = am(e, {
+			let o = i.type.modelProperties[t], s = sm(e, {
 				parameterPath: r[t],
 				mapper: o
 			}, n);
@@ -17629,7 +17766,7 @@ function am(e, t, n) {
 	}
 	return a;
 }
-function om(e, t) {
+function cm(e, t) {
 	let n = { propertyFound: !1 }, r = 0;
 	for (; r < t.length; ++r) {
 		let n = t[r];
@@ -17638,54 +17775,54 @@ function om(e, t) {
 	}
 	return r === t.length && (n.propertyValue = e, n.propertyFound = !0), n;
 }
-var sm = Symbol.for("@azure/core-client original request");
-function cm(e) {
-	return sm in e;
+var lm = Symbol.for("@azure/core-client original request");
+function um(e) {
+	return lm in e;
 }
-function lm(e) {
-	if (cm(e)) return lm(e[sm]);
-	let t = im.operationRequestMap.get(e);
-	return t || (t = {}, im.operationRequestMap.set(e, t)), t;
+function dm(e) {
+	if (um(e)) return dm(e[lm]);
+	let t = om.operationRequestMap.get(e);
+	return t || (t = {}, om.operationRequestMap.set(e, t)), t;
 }
-var um = ["application/json", "text/json"], dm = ["application/xml", "application/atom+xml"], fm = "deserializationPolicy";
-function pm(e = {}) {
-	let t = e.expectedContentTypes?.json ?? um, n = e.expectedContentTypes?.xml ?? dm, r = e.parseXML, i = e.serializerOptions, a = { xml: {
+var fm = ["application/json", "text/json"], pm = ["application/xml", "application/atom+xml"], mm = "deserializationPolicy";
+function hm(e = {}) {
+	let t = e.expectedContentTypes?.json ?? fm, n = e.expectedContentTypes?.xml ?? pm, r = e.parseXML, i = e.serializerOptions, a = { xml: {
 		rootName: i?.xml.rootName ?? "",
 		includeRoot: i?.xml.includeRoot ?? !1,
 		xmlCharKey: i?.xml.xmlCharKey ?? "_"
 	} };
 	return {
-		name: fm,
+		name: mm,
 		async sendRequest(e, i) {
 			let o = await i(e);
-			return gm(t, n, o, a, r);
+			return vm(t, n, o, a, r);
 		}
 	};
 }
-function mm(e) {
-	let t, n = lm(e.request), r = n?.operationSpec;
+function gm(e) {
+	let t, n = dm(e.request), r = n?.operationSpec;
 	return r && (t = n?.operationResponseGetter ? n?.operationResponseGetter(r, e) : r.responses[e.status]), t;
 }
-function hm(e) {
-	let t = lm(e.request)?.shouldDeserialize;
+function _m(e) {
+	let t = dm(e.request)?.shouldDeserialize;
 	return t === void 0 ? !0 : typeof t == "boolean" ? t : t(e);
 }
-async function gm(e, t, n, r, i) {
-	let a = await ym(e, t, n, r, i);
-	if (!hm(a)) return a;
-	let o = lm(a.request)?.operationSpec;
+async function vm(e, t, n, r, i) {
+	let a = await xm(e, t, n, r, i);
+	if (!_m(a)) return a;
+	let o = dm(a.request)?.operationSpec;
 	if (!o || !o.responses) return a;
-	let s = mm(a), { error: c, shouldReturnResponse: l } = vm(a, o, s, r);
+	let s = gm(a), { error: c, shouldReturnResponse: l } = bm(a, o, s, r);
 	if (c) throw c;
 	if (l) return a;
 	if (s) {
 		if (s.bodyMapper) {
 			let e = a.parsedBody;
-			o.isXML && s.bodyMapper.type.name === rm.Sequence && (e = typeof e == "object" ? e[s.bodyMapper.xmlElementName] : []);
+			o.isXML && s.bodyMapper.type.name === am.Sequence && (e = typeof e == "object" ? e[s.bodyMapper.xmlElementName] : []);
 			try {
 				a.parsedBody = o.serializer.deserialize(s.bodyMapper, e, "operationRes.parsedBody", r);
 			} catch (e) {
-				throw new Wf(`Error ${e} occurred in deserializing the responseBody - ${a.bodyAsText}`, {
+				throw new Kf(`Error ${e} occurred in deserializing the responseBody - ${a.bodyAsText}`, {
 					statusCode: a.status,
 					request: a.request,
 					response: a
@@ -17699,13 +17836,13 @@ async function gm(e, t, n, r, i) {
 	}
 	return a;
 }
-function _m(e) {
+function ym(e) {
 	let t = Object.keys(e.responses);
 	return t.length === 0 || t.length === 1 && t[0] === "default";
 }
-function vm(e, t, n, r) {
+function bm(e, t, n, r) {
 	let i = 200 <= e.status && e.status < 300;
-	if (_m(t) ? i : n) {
+	if (ym(t) ? i : n) {
 		if (n) {
 			if (!n.isError) return {
 				error: null,
@@ -17716,7 +17853,7 @@ function vm(e, t, n, r) {
 			shouldReturnResponse: !1
 		};
 	}
-	let a = n ?? t.responses.default, o = new Wf(e.request.streamResponseStatusCodes?.has(e.status) ? `Unexpected status code: ${e.status}` : e.bodyAsText, {
+	let a = n ?? t.responses.default, o = new Kf(e.request.streamResponseStatusCodes?.has(e.status) ? `Unexpected status code: ${e.status}` : e.bodyAsText, {
 		statusCode: e.status,
 		request: e.request,
 		response: e
@@ -17728,7 +17865,7 @@ function vm(e, t, n, r) {
 			let n = e.parsedBody, i;
 			if (s) {
 				let e = n;
-				if (t.isXML && s.type.name === rm.Sequence) {
+				if (t.isXML && s.type.name === am.Sequence) {
 					e = [];
 					let t = s.xmlElementName;
 					typeof n == "object" && t && (e = n[t]);
@@ -17747,7 +17884,7 @@ function vm(e, t, n, r) {
 		shouldReturnResponse: !1
 	};
 }
-async function ym(e, t, n, r, i) {
+async function xm(e, t, n, r, i) {
 	if (!n.request.streamResponseStatusCodes?.has(n.status) && n.bodyAsText) {
 		let a = n.bodyAsText, o = n.headers.get("Content-Type") || "", s = o ? o.split(";").map((e) => e.toLowerCase()) : [];
 		try {
@@ -17757,8 +17894,8 @@ async function ym(e, t, n, r, i) {
 				return n.parsedBody = await i(a, r.xml), n;
 			}
 		} catch (e) {
-			throw new Wf(`Error "${e}" occurred while parsing the response body - ${n.bodyAsText}.`, {
-				code: e.code || Wf.PARSE_ERROR,
+			throw new Kf(`Error "${e}" occurred while parsing the response body - ${n.bodyAsText}.`, {
+				code: e.code || Kf.PARSE_ERROR,
 				statusCode: n.status,
 				request: n.request,
 				response: n
@@ -17767,43 +17904,43 @@ async function ym(e, t, n, r, i) {
 	}
 	return n;
 }
-function bm(e) {
+function Sm(e) {
 	let t = /* @__PURE__ */ new Set();
 	for (let n in e.responses) {
 		let r = e.responses[n];
-		r.bodyMapper && r.bodyMapper.type.name === rm.Stream && t.add(Number(n));
+		r.bodyMapper && r.bodyMapper.type.name === am.Stream && t.add(Number(n));
 	}
 	return t;
 }
-function xm(e) {
+function Cm(e) {
 	let { parameterPath: t, mapper: n } = e;
 	return typeof t == "string" ? t : Array.isArray(t) ? t.join(".") : n.serializedName;
 }
-var Sm = "serializationPolicy";
-function Cm(e = {}) {
+var wm = "serializationPolicy";
+function Tm(e = {}) {
 	let t = e.stringifyXML;
 	return {
-		name: Sm,
+		name: wm,
 		async sendRequest(e, n) {
-			let r = lm(e), i = r?.operationSpec, a = r?.operationArguments;
-			return i && a && (wm(e, a, i), Tm(e, a, i, t)), n(e);
+			let r = dm(e), i = r?.operationSpec, a = r?.operationArguments;
+			return i && a && (Em(e, a, i), Dm(e, a, i, t)), n(e);
 		}
 	};
 }
-function wm(e, t, n) {
+function Em(e, t, n) {
 	if (n.headerParameters) for (let r of n.headerParameters) {
-		let i = am(t, r);
+		let i = sm(t, r);
 		if (i != null || r.mapper.required) {
-			i = n.serializer.serialize(r.mapper, i, xm(r));
+			i = n.serializer.serialize(r.mapper, i, Cm(r));
 			let t = r.mapper.headerCollectionPrefix;
 			if (t) for (let n of Object.keys(i)) e.headers.set(t + n, i[n]);
-			else e.headers.set(r.mapper.serializedName || xm(r), i);
+			else e.headers.set(r.mapper.serializedName || Cm(r), i);
 		}
 	}
 	let r = t.options?.requestOptions?.customHeaders;
 	if (r) for (let t of Object.keys(r)) e.headers.set(t, r[t]);
 }
-function Tm(e, t, n, r = function() {
+function Dm(e, t, n, r = function() {
 	throw Error("XML serialization unsupported!");
 }) {
 	let i = t.options?.serializerOptions, a = { xml: {
@@ -17812,23 +17949,23 @@ function Tm(e, t, n, r = function() {
 		xmlCharKey: i?.xml.xmlCharKey ?? "_"
 	} }, o = a.xml.xmlCharKey;
 	if (n.requestBody && n.requestBody.mapper) {
-		e.body = am(t, n.requestBody);
+		e.body = sm(t, n.requestBody);
 		let i = n.requestBody.mapper, { required: s, serializedName: c, xmlName: l, xmlElementName: u, xmlNamespace: d, xmlNamespacePrefix: f, nullable: p } = i, m = i.type.name;
 		try {
 			if (e.body !== void 0 && e.body !== null || p && e.body === null || s) {
-				let t = xm(n.requestBody);
+				let t = Cm(n.requestBody);
 				e.body = n.serializer.serialize(i, e.body, t, a);
-				let s = m === rm.Stream;
+				let s = m === am.Stream;
 				if (n.isXML) {
-					let t = f ? `xmlns:${f}` : "xmlns", n = Em(d, t, m, e.body, a);
-					m === rm.Sequence ? e.body = r(Dm(n, u || l || c, t, d), {
+					let t = f ? `xmlns:${f}` : "xmlns", n = Om(d, t, m, e.body, a);
+					m === am.Sequence ? e.body = r(km(n, u || l || c, t, d), {
 						rootName: l || c,
 						xmlCharKey: o
 					}) : s || (e.body = r(n, {
 						rootName: l || c,
 						xmlCharKey: o
 					}));
-				} else if (m === rm.String && (n.contentType?.match("text/plain") || n.mediaType === "text")) return;
+				} else if (m === am.String && (n.contentType?.match("text/plain") || n.mediaType === "text")) return;
 				else s || (e.body = JSON.stringify(e.body));
 			}
 		} catch (e) {
@@ -17837,15 +17974,15 @@ function Tm(e, t, n, r = function() {
 	} else if (n.formDataParameters && n.formDataParameters.length > 0) {
 		e.formData = {};
 		for (let r of n.formDataParameters) {
-			let i = am(t, r);
+			let i = sm(t, r);
 			if (i != null) {
-				let t = r.mapper.serializedName || xm(r);
-				e.formData[t] = n.serializer.serialize(r.mapper, i, xm(r), a);
+				let t = r.mapper.serializedName || Cm(r);
+				e.formData[t] = n.serializer.serialize(r.mapper, i, Cm(r), a);
 			}
 		}
 	}
 }
-function Em(e, t, n, r, i) {
+function Om(e, t, n, r, i) {
 	if (e && ![
 		"Composite",
 		"Sequence",
@@ -17856,55 +17993,55 @@ function Em(e, t, n, r, i) {
 	}
 	return r;
 }
-function Dm(e, t, n, r) {
+function km(e, t, n, r) {
 	if (Array.isArray(e) || (e = [e]), !n || !r) return { [t]: e };
 	let i = { [t]: e };
 	return i.$ = { [n]: r }, i;
 }
-function Om(e = {}) {
-	let t = tp(e ?? {});
-	return e.credentialOptions && t.addPolicy(pp({
+function Am(e = {}) {
+	let t = rp(e ?? {});
+	return e.credentialOptions && t.addPolicy(hp({
 		credential: e.credentialOptions.credential,
 		scopes: e.credentialOptions.credentialScopes
-	})), t.addPolicy(Cm(e.serializationOptions), { phase: "Serialize" }), t.addPolicy(pm(e.deserializationOptions), { phase: "Deserialize" }), t;
+	})), t.addPolicy(Tm(e.serializationOptions), { phase: "Serialize" }), t.addPolicy(hm(e.deserializationOptions), { phase: "Deserialize" }), t;
 }
-var km;
-function Am() {
-	return km ||= np();
+var jm;
+function Mm() {
+	return jm ||= ip();
 }
-var jm = {
+var Nm = {
 	CSV: ",",
 	SSV: " ",
 	Multi: "Multi",
 	TSV: "	",
 	Pipes: "|"
 };
-function Mm(e, t, n, r) {
-	let i = Pm(t, n, r), a = !1, o = Nm(e, i);
+function Pm(e, t, n, r) {
+	let i = Im(t, n, r), a = !1, o = Fm(e, i);
 	if (t.path) {
-		let e = Nm(t.path, i);
-		t.path === "/{nextLink}" && e.startsWith("/") && (e = e.substring(1)), Fm(e) ? (o = e, a = !0) : o = Im(o, e);
+		let e = Fm(t.path, i);
+		t.path === "/{nextLink}" && e.startsWith("/") && (e = e.substring(1)), Lm(e) ? (o = e, a = !0) : o = Rm(o, e);
 	}
-	let { queryParams: s, sequenceParams: c } = Lm(t, n, r);
-	return o = zm(o, s, c, a);
+	let { queryParams: s, sequenceParams: c } = zm(t, n, r);
+	return o = Vm(o, s, c, a);
 }
-function Nm(e, t) {
+function Fm(e, t) {
 	let n = e;
 	for (let [e, r] of t) n = n.split(e).join(r);
 	return n;
 }
-function Pm(e, t, n) {
+function Im(e, t, n) {
 	let r = /* @__PURE__ */ new Map();
 	if (e.urlParameters?.length) for (let i of e.urlParameters) {
-		let a = am(t, i, n), o = xm(i);
+		let a = sm(t, i, n), o = Cm(i);
 		a = e.serializer.serialize(i.mapper, a, o), i.skipEncoding || (a = encodeURIComponent(a)), r.set(`{${i.mapper.serializedName || o}}`, a);
 	}
 	return r;
 }
-function Fm(e) {
+function Lm(e) {
 	return e.includes("://");
 }
-function Im(e, t) {
+function Rm(e, t) {
 	if (!t) return e;
 	let n = new URL(e), r = n.pathname;
 	r.endsWith("/") || (r = `${r}/`), t.startsWith("/") && (t = t.substring(1));
@@ -17915,16 +18052,16 @@ function Im(e, t) {
 	} else r += t;
 	return n.pathname = r, n.toString();
 }
-function Lm(e, t, n) {
+function zm(e, t, n) {
 	let r = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Set();
 	if (e.queryParameters?.length) for (let a of e.queryParameters) {
 		a.mapper.type.name === "Sequence" && a.mapper.serializedName && i.add(a.mapper.serializedName);
-		let o = am(t, a, n);
+		let o = sm(t, a, n);
 		if (o != null || a.mapper.required) {
-			o = e.serializer.serialize(a.mapper, o, xm(a));
-			let t = a.collectionFormat ? jm[a.collectionFormat] : "";
+			o = e.serializer.serialize(a.mapper, o, Cm(a));
+			let t = a.collectionFormat ? Nm[a.collectionFormat] : "";
 			if (Array.isArray(o) && (o = o.map((e) => e ?? "")), a.collectionFormat === "Multi" && o.length === 0) continue;
-			Array.isArray(o) && (a.collectionFormat === "SSV" || a.collectionFormat === "TSV") && (o = o.join(t)), a.skipEncoding || (o = Array.isArray(o) ? o.map((e) => encodeURIComponent(e)) : encodeURIComponent(o)), Array.isArray(o) && (a.collectionFormat === "CSV" || a.collectionFormat === "Pipes") && (o = o.join(t)), r.set(a.mapper.serializedName || xm(a), o);
+			Array.isArray(o) && (a.collectionFormat === "SSV" || a.collectionFormat === "TSV") && (o = o.join(t)), a.skipEncoding || (o = Array.isArray(o) ? o.map((e) => encodeURIComponent(e)) : encodeURIComponent(o)), Array.isArray(o) && (a.collectionFormat === "CSV" || a.collectionFormat === "Pipes") && (o = o.join(t)), r.set(a.mapper.serializedName || Cm(a), o);
 		}
 	}
 	return {
@@ -17932,7 +18069,7 @@ function Lm(e, t, n) {
 		sequenceParams: i
 	};
 }
-function Rm(e) {
+function Bm(e) {
 	let t = /* @__PURE__ */ new Map();
 	if (!e || e[0] !== "?") return t;
 	e = e.slice(1);
@@ -17943,9 +18080,9 @@ function Rm(e) {
 	}
 	return t;
 }
-function zm(e, t, n, r = !1) {
+function Vm(e, t, n, r = !1) {
 	if (t.size === 0) return e;
-	let i = new URL(e), a = Rm(i.search);
+	let i = new URL(e), a = Bm(i.search);
 	for (let [e, i] of t) {
 		let t = a.get(e);
 		if (Array.isArray(t)) {
@@ -17962,14 +18099,14 @@ function zm(e, t, n, r = !1) {
 	else o.push(`${e}=${t}`);
 	return i.search = o.length ? `?${o.join("&")}` : "", i.toString();
 }
-var Bm = Qd("core-client"), Vm = class {
+var Hm = ef("core-client"), Um = class {
 	_endpoint;
 	_requestContentType;
 	_allowInsecureConnection;
 	_httpClient;
 	pipeline;
 	constructor(e = {}) {
-		if (this._requestContentType = e.requestContentType, this._endpoint = e.endpoint ?? e.baseUri, e.baseUri && Bm.warning("The baseUri option for SDK Clients has been deprecated, please use endpoint instead."), this._allowInsecureConnection = e.allowInsecureConnection, this._httpClient = e.httpClient || Am(), this.pipeline = e.pipeline || Hm(e), e.additionalPolicies?.length) for (let { policy: t, position: n } of e.additionalPolicies) {
+		if (this._requestContentType = e.requestContentType, this._endpoint = e.endpoint ?? e.baseUri, e.baseUri && Hm.warning("The baseUri option for SDK Clients has been deprecated, please use endpoint instead."), this._allowInsecureConnection = e.allowInsecureConnection, this._httpClient = e.httpClient || Mm(), this.pipeline = e.pipeline || Wm(e), e.additionalPolicies?.length) for (let { policy: t, position: n } of e.additionalPolicies) {
 			let e = n === "perRetry" ? "Sign" : void 0;
 			this.pipeline.addPolicy(t, { afterPhase: e });
 		}
@@ -17980,9 +18117,9 @@ var Bm = Qd("core-client"), Vm = class {
 	async sendOperationRequest(e, t) {
 		let n = t.baseUrl || this._endpoint;
 		if (!n) throw Error("If operationSpec.baseUrl is not specified, then the ServiceClient must have a endpoint string property that contains the base URL to use.");
-		let r = ip({ url: Mm(n, t, e, this) });
+		let r = op({ url: Pm(n, t, e, this) });
 		r.method = t.httpMethod;
-		let i = lm(r);
+		let i = dm(r);
 		i.operationSpec = t, i.operationArguments = e;
 		let a = t.contentType || this._requestContentType;
 		a && t.requestBody && r.headers.set("Content-Type", a);
@@ -17991,89 +18128,89 @@ var Bm = Qd("core-client"), Vm = class {
 			let e = o.requestOptions;
 			e && (e.timeout && (r.timeout = e.timeout), e.onUploadProgress && (r.onUploadProgress = e.onUploadProgress), e.onDownloadProgress && (r.onDownloadProgress = e.onDownloadProgress), e.shouldDeserialize !== void 0 && (i.shouldDeserialize = e.shouldDeserialize), e.allowInsecureConnection && (r.allowInsecureConnection = !0)), o.abortSignal && (r.abortSignal = o.abortSignal), o.tracingOptions && (r.tracingOptions = o.tracingOptions);
 		}
-		this._allowInsecureConnection && (r.allowInsecureConnection = !0), r.streamResponseStatusCodes === void 0 && (r.streamResponseStatusCodes = bm(t));
+		this._allowInsecureConnection && (r.allowInsecureConnection = !0), r.streamResponseStatusCodes === void 0 && (r.streamResponseStatusCodes = Sm(t));
 		try {
-			let e = await this.sendRequest(r), n = Op(e, t.responses[e.status]);
+			let e = await this.sendRequest(r), n = Ap(e, t.responses[e.status]);
 			return o?.onResponse && o.onResponse(e, n), n;
 		} catch (e) {
 			if (typeof e == "object" && e?.response) {
-				let n = e.response, r = Op(n, t.responses[e.statusCode] || t.responses.default);
+				let n = e.response, r = Ap(n, t.responses[e.statusCode] || t.responses.default);
 				e.details = r, o?.onResponse && o.onResponse(n, r, e);
 			}
 			throw e;
 		}
 	}
 };
-function Hm(e) {
-	let t = Um(e), n = e.credential && t ? {
+function Wm(e) {
+	let t = Gm(e), n = e.credential && t ? {
 		credentialScopes: t,
 		credential: e.credential
 	} : void 0;
-	return Om({
+	return Am({
 		...e,
 		credentialOptions: n
 	});
 }
-function Um(e) {
+function Gm(e) {
 	if (e.credentialScopes) return e.credentialScopes;
 	if (e.endpoint) return `${e.endpoint}/.default`;
 	if (e.baseUri) return `${e.baseUri}/.default`;
 	if (e.credential && !e.credentialScopes) throw Error("When using credentials, the ServiceClientOptions must contain either a endpoint or a credentialScopes. Unable to create a bearerTokenAuthenticationPolicy");
 }
-var Wm = {
+var Km = {
 	DefaultScope: "/.default",
 	HeaderConstants: { AUTHORIZATION: "authorization" }
 };
-function Gm(e) {
+function qm(e) {
 	return /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/.test(e);
 }
-var Km = async (e) => {
-	let t = Zm(e.request), n = Ym(e.response);
+var Jm = async (e) => {
+	let t = $m(e.request), n = Zm(e.response);
 	if (n) {
-		let r = Xm(n), i = Jm(e, r), a = qm(r);
+		let r = Qm(n), i = Xm(e, r), a = Ym(r);
 		if (!a) return !1;
 		let o = await e.getAccessToken(i, {
 			...t,
 			tenantId: a
 		});
-		return o ? (e.request.headers.set(Wm.HeaderConstants.AUTHORIZATION, `${o.tokenType ?? "Bearer"} ${o.token}`), !0) : !1;
+		return o ? (e.request.headers.set(Km.HeaderConstants.AUTHORIZATION, `${o.tokenType ?? "Bearer"} ${o.token}`), !0) : !1;
 	}
 	return !1;
 };
-function qm(e) {
+function Ym(e) {
 	let t = new URL(e.authorization_uri).pathname.split("/")[1];
-	if (t && Gm(t)) return t;
+	if (t && qm(t)) return t;
 }
-function Jm(e, t) {
+function Xm(e, t) {
 	if (!t.resource_id) return e.scopes;
 	let n = new URL(t.resource_id);
-	n.pathname = Wm.DefaultScope;
+	n.pathname = Km.DefaultScope;
 	let r = n.toString();
 	return r === "https://disk.azure.com/.default" && (r = "https://disk.azure.com//.default"), [r];
 }
-function Ym(e) {
+function Zm(e) {
 	let t = e.headers.get("WWW-Authenticate");
 	if (e.status === 401 && t) return t;
 }
-function Xm(e) {
+function Qm(e) {
 	return `${e.slice(7).trim()} `.split(" ").filter((e) => e).map((e) => (([e, t]) => ({ [e]: t }))(e.trim().split("="))).reduce((e, t) => ({
 		...e,
 		...t
 	}), {});
 }
-function Zm(e) {
+function $m(e) {
 	return {
 		abortSignal: e.abortSignal,
 		requestOptions: { timeout: e.timeout },
 		tracingOptions: e.tracingOptions
 	};
 }
-var Qm = Symbol("Original PipelineRequest"), $m = Symbol.for("@azure/core-client original request");
-function eh(e, t = {}) {
-	let n = e[Qm], r = rp(e.headers.toJson({ preserveCase: !0 }));
+var eh = Symbol("Original PipelineRequest"), th = Symbol.for("@azure/core-client original request");
+function nh(e, t = {}) {
+	let n = e[eh], r = ap(e.headers.toJson({ preserveCase: !0 }));
 	if (n) return n.headers = r, n;
 	{
-		let n = ip({
+		let n = op({
 			url: e.url,
 			method: e.method,
 			headers: r,
@@ -18091,14 +18228,14 @@ function eh(e, t = {}) {
 			agent: e.agent,
 			requestOverrides: e.requestOverrides
 		});
-		return t.originalRequest && (n[$m] = t.originalRequest), n;
+		return t.originalRequest && (n[th] = t.originalRequest), n;
 	}
 }
-function th(e, t) {
+function rh(e, t) {
 	let n = t?.originalRequest ?? e, r = {
 		url: e.url,
 		method: e.method,
-		headers: nh(e.headers),
+		headers: ih(e.headers),
 		withCredentials: e.withCredentials,
 		timeout: e.timeout,
 		requestId: e.headers.get("x-ms-client-request-id") || e.requestId,
@@ -18122,7 +18259,7 @@ function th(e, t) {
 	};
 	return t?.createProxy ? new Proxy(r, {
 		get(t, i, a) {
-			return i === Qm ? e : i === "clone" ? () => th(eh(r, { originalRequest: n }), {
+			return i === eh ? e : i === "clone" ? () => rh(nh(r, { originalRequest: n }), {
 				createProxy: !0,
 				originalRequest: n
 			}) : Reflect.get(t, i, a);
@@ -18147,33 +18284,33 @@ function th(e, t) {
 		}
 	}) : r;
 }
-function nh(e) {
-	return new ih(e.toJSON({ preserveCase: !0 }));
+function ih(e) {
+	return new oh(e.toJSON({ preserveCase: !0 }));
 }
-function rh(e) {
+function ah(e) {
 	return e.toLowerCase();
 }
-var ih = class e {
+var oh = class e {
 	_headersMap;
 	constructor(e) {
 		if (this._headersMap = {}, e) for (let t in e) this.set(t, e[t]);
 	}
 	set(e, t) {
-		this._headersMap[rh(e)] = {
+		this._headersMap[ah(e)] = {
 			name: e,
 			value: t.toString()
 		};
 	}
 	get(e) {
-		let t = this._headersMap[rh(e)];
+		let t = this._headersMap[ah(e)];
 		return t ? t.value : void 0;
 	}
 	contains(e) {
-		return !!this._headersMap[rh(e)];
+		return !!this._headersMap[ah(e)];
 	}
 	remove(e) {
 		let t = this.contains(e);
-		return delete this._headersMap[rh(e)], t;
+		return delete this._headersMap[ah(e)], t;
 	}
 	rawHeaders() {
 		return this.toJson({ preserveCase: !0 });
@@ -18201,7 +18338,7 @@ var ih = class e {
 		}
 		else for (let e in this._headersMap) {
 			let n = this._headersMap[e];
-			t[rh(n.name)] = n.value;
+			t[ah(n.name)] = n.value;
 		}
 		return t;
 	}
@@ -18216,12 +18353,12 @@ var ih = class e {
 		}
 		return new e(t);
 	}
-}, ah = Symbol("Original FullOperationResponse");
-function oh(e, t) {
-	let n = th(e.request), r = nh(e.headers);
+}, sh = Symbol("Original FullOperationResponse");
+function ch(e, t) {
+	let n = rh(e.request), r = ih(e.headers);
 	return t?.createProxy ? new Proxy(e, {
 		get(t, i, a) {
-			return i === "headers" ? r : i === "request" ? n : i === ah ? e : Reflect.get(t, i, a);
+			return i === "headers" ? r : i === "request" ? n : i === sh ? e : Reflect.get(t, i, a);
 		},
 		set(e, t, i, a) {
 			return t === "headers" ? r = i : t === "request" && (n = i), Reflect.set(e, t, i, a);
@@ -18232,17 +18369,17 @@ function oh(e, t) {
 		headers: r
 	};
 }
-function sh(e) {
-	let t = e[ah], n = rp(e.headers.toJson({ preserveCase: !0 }));
+function lh(e) {
+	let t = e[sh], n = ap(e.headers.toJson({ preserveCase: !0 }));
 	return t ? (t.headers = n, t) : {
 		...e,
 		headers: n,
-		request: eh(e.request)
+		request: nh(e.request)
 	};
 }
-var ch = class extends Vm {
+var uh = class extends Um {
 	constructor(e) {
-		super(e), e.keepAliveOptions?.enable === !1 && !yp(this.pipeline) && this.pipeline.addPolicy(vp()), e.redirectOptions?.handleRedirects === !1 && this.pipeline.removePolicy({ name: tf });
+		super(e), e.keepAliveOptions?.enable === !1 && !xp(this.pipeline) && this.pipeline.addPolicy(bp()), e.redirectOptions?.handleRedirects === !1 && this.pipeline.removePolicy({ name: rf });
 	}
 	async sendOperationRequest(e, t) {
 		let n = e?.options?.onResponse, r;
@@ -18254,37 +18391,37 @@ var ch = class extends Vm {
 			onResponse: i
 		};
 		let a = await super.sendOperationRequest(e, t);
-		return r && Object.defineProperty(a, "_response", { value: oh(r) }), a;
+		return r && Object.defineProperty(a, "_response", { value: ch(r) }), a;
 	}
-}, lh;
+}, dh;
 (function(e) {
 	e[e.ERROR = 1] = "ERROR", e[e.INFO = 3] = "INFO", e[e.OFF = 0] = "OFF", e[e.WARNING = 2] = "WARNING";
-})(lh ||= {});
-var uh = {
+})(dh ||= {});
+var fh = {
 	log(e, t) {},
 	shouldLog(e) {
 		return !1;
 	}
-}, dh = "RequestPolicyFactoryPolicy";
-function fh(e) {
+}, ph = "RequestPolicyFactoryPolicy";
+function mh(e) {
 	let t = e.slice().reverse();
 	return {
-		name: dh,
+		name: ph,
 		async sendRequest(e, n) {
 			let r = { async sendRequest(e) {
-				return oh(await n(eh(e)), { createProxy: !0 });
+				return ch(await n(nh(e)), { createProxy: !0 });
 			} };
-			for (let e of t) r = e.create(r, uh);
-			let i = th(e, { createProxy: !0 });
-			return sh(await r.sendRequest(i));
+			for (let e of t) r = e.create(r, fh);
+			let i = rh(e, { createProxy: !0 });
+			return lh(await r.sendRequest(i));
 		}
 	};
 }
-function ph(e) {
-	return { sendRequest: async (t) => sh(await e.sendRequest(th(t, { createProxy: !0 }))) };
+function hh(e) {
+	return { sendRequest: async (t) => lh(await e.sendRequest(rh(t, { createProxy: !0 }))) };
 }
-var mh = /* @__PURE__ */ RegExp("^[:A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD][:A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040]*$");
-function hh(e, t) {
+var gh = /* @__PURE__ */ RegExp("^[:A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD][:A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040]*$");
+function _h(e, t) {
 	let n = [], r = t.exec(e);
 	for (; r;) {
 		let i = [];
@@ -18295,13 +18432,13 @@ function hh(e, t) {
 	}
 	return n;
 }
-var gh = function(e) {
-	return mh.exec(e) != null;
+var vh = function(e) {
+	return gh.exec(e) != null;
 };
-function _h(e) {
+function yh(e) {
 	return e !== void 0;
 }
-var vh = [
+var bh = [
 	"hasOwnProperty",
 	"toString",
 	"valueOf",
@@ -18309,24 +18446,24 @@ var vh = [
 	"__defineSetter__",
 	"__lookupGetter__",
 	"__lookupSetter__"
-], yh = [
+], xh = [
 	"__proto__",
 	"constructor",
 	"prototype"
-], bh = {
+], Sh = {
 	allowBooleanAttributes: !1,
 	unpairedTags: []
 };
-function xh(e, t) {
-	t = Object.assign({}, bh, t);
+function Ch(e, t) {
+	t = Object.assign({}, Sh, t);
 	let n = [], r = !1, i = !1;
 	e[0] === "﻿" && (e = e.substr(1));
 	for (let a = 0; a < e.length; a++) if (e[a] === "<" && e[a + 1] === "?") {
-		if (a += 2, a = Ch(e, a), a.err) return a;
+		if (a += 2, a = Th(e, a), a.err) return a;
 	} else if (e[a] === "<") {
 		let o = a;
 		if (a++, e[a] === "!") {
-			a = wh(e, a);
+			a = Eh(e, a);
 			continue;
 		}
 		{
@@ -18334,35 +18471,35 @@ function xh(e, t) {
 			e[a] === "/" && (s = !0, a++);
 			let c = "";
 			for (; a < e.length && e[a] !== ">" && e[a] !== " " && e[a] !== "	" && e[a] !== "\n" && e[a] !== "\r"; a++) c += e[a];
-			if (c = c.trim(), c[c.length - 1] === "/" && (c = c.substring(0, c.length - 1), a--), !Ph(c)) {
+			if (c = c.trim(), c[c.length - 1] === "/" && (c = c.substring(0, c.length - 1), a--), !Ih(c)) {
 				let t;
-				return t = c.trim().length === 0 ? "Invalid space after '<'." : "Tag '" + c + "' is an invalid name.", Mh("InvalidTag", t, Fh(e, a));
+				return t = c.trim().length === 0 ? "Invalid space after '<'." : "Tag '" + c + "' is an invalid name.", Ph("InvalidTag", t, Lh(e, a));
 			}
-			let l = Dh(e, a);
-			if (l === !1) return Mh("InvalidAttr", "Attributes for '" + c + "' have open quote.", Fh(e, a));
+			let l = kh(e, a);
+			if (l === !1) return Ph("InvalidAttr", "Attributes for '" + c + "' have open quote.", Lh(e, a));
 			let u = l.value;
 			if (a = l.index, u[u.length - 1] === "/") {
 				let n = a - u.length;
 				u = u.substring(0, u.length - 1);
-				let i = kh(u, t);
+				let i = jh(u, t);
 				if (i === !0) r = !0;
-				else return Mh(i.err.code, i.err.msg, Fh(e, n + i.err.line));
+				else return Ph(i.err.code, i.err.msg, Lh(e, n + i.err.line));
 			} else if (s) {
-				if (!l.tagClosed) return Mh("InvalidTag", "Closing tag '" + c + "' doesn't have proper closing.", Fh(e, a));
-				if (u.trim().length > 0) return Mh("InvalidTag", "Closing tag '" + c + "' can't have attributes or invalid starting.", Fh(e, o));
-				if (n.length === 0) return Mh("InvalidTag", "Closing tag '" + c + "' has not been opened.", Fh(e, o));
+				if (!l.tagClosed) return Ph("InvalidTag", "Closing tag '" + c + "' doesn't have proper closing.", Lh(e, a));
+				if (u.trim().length > 0) return Ph("InvalidTag", "Closing tag '" + c + "' can't have attributes or invalid starting.", Lh(e, o));
+				if (n.length === 0) return Ph("InvalidTag", "Closing tag '" + c + "' has not been opened.", Lh(e, o));
 				{
 					let t = n.pop();
 					if (c !== t.tagName) {
-						let n = Fh(e, t.tagStartPos);
-						return Mh("InvalidTag", "Expected closing tag '" + t.tagName + "' (opened in line " + n.line + ", col " + n.col + ") instead of closing tag '" + c + "'.", Fh(e, o));
+						let n = Lh(e, t.tagStartPos);
+						return Ph("InvalidTag", "Expected closing tag '" + t.tagName + "' (opened in line " + n.line + ", col " + n.col + ") instead of closing tag '" + c + "'.", Lh(e, o));
 					}
 					n.length == 0 && (i = !0);
 				}
 			} else {
-				let s = kh(u, t);
-				if (s !== !0) return Mh(s.err.code, s.err.msg, Fh(e, a - u.length + s.err.line));
-				if (i === !0) return Mh("InvalidXml", "Multiple possible root nodes found.", Fh(e, a));
+				let s = jh(u, t);
+				if (s !== !0) return Ph(s.err.code, s.err.msg, Lh(e, a - u.length + s.err.line));
+				if (i === !0) return Ph("InvalidXml", "Multiple possible root nodes found.", Lh(e, a));
 				t.unpairedTags.indexOf(c) !== -1 || n.push({
 					tagName: c,
 					tagStartPos: o
@@ -18370,36 +18507,36 @@ function xh(e, t) {
 			}
 			for (a++; a < e.length; a++) if (e[a] === "<") {
 				if (e[a + 1] === "!") {
-					a++, a = wh(e, a);
+					a++, a = Eh(e, a);
 					continue;
 				}
 				if (e[a + 1] === "?") {
-					if (a = Ch(e, ++a), a.err) return a;
+					if (a = Th(e, ++a), a.err) return a;
 				} else break;
 			} else if (e[a] === "&") {
-				let t = jh(e, a);
-				if (t == -1) return Mh("InvalidChar", "char '&' is not expected.", Fh(e, a));
+				let t = Nh(e, a);
+				if (t == -1) return Ph("InvalidChar", "char '&' is not expected.", Lh(e, a));
 				a = t;
-			} else if (i === !0 && !Sh(e[a])) return Mh("InvalidXml", "Extra text at the end", Fh(e, a));
+			} else if (i === !0 && !wh(e[a])) return Ph("InvalidXml", "Extra text at the end", Lh(e, a));
 			e[a] === "<" && a--;
 		}
 	} else {
-		if (Sh(e[a])) continue;
-		return Mh("InvalidChar", "char '" + e[a] + "' is not expected.", Fh(e, a));
+		if (wh(e[a])) continue;
+		return Ph("InvalidChar", "char '" + e[a] + "' is not expected.", Lh(e, a));
 	}
-	return r ? n.length == 1 ? Mh("InvalidTag", "Unclosed tag '" + n[0].tagName + "'.", Fh(e, n[0].tagStartPos)) : n.length > 0 ? Mh("InvalidXml", "Invalid '" + JSON.stringify(n.map((e) => e.tagName), null, 4).replace(/\r?\n/g, "") + "' found.", {
+	return r ? n.length == 1 ? Ph("InvalidTag", "Unclosed tag '" + n[0].tagName + "'.", Lh(e, n[0].tagStartPos)) : n.length > 0 ? Ph("InvalidXml", "Invalid '" + JSON.stringify(n.map((e) => e.tagName), null, 4).replace(/\r?\n/g, "") + "' found.", {
 		line: 1,
 		col: 1
-	}) : !0 : Mh("InvalidXml", "Start tag expected.", 1);
+	}) : !0 : Ph("InvalidXml", "Start tag expected.", 1);
 }
-function Sh(e) {
+function wh(e) {
 	return e === " " || e === "	" || e === "\n" || e === "\r";
 }
-function Ch(e, t) {
+function Th(e, t) {
 	let n = t;
 	for (; t < e.length; t++) if (e[t] == "?" || e[t] == " ") {
 		let r = e.substr(n, t - n);
-		if (t > 5 && r === "xml") return Mh("InvalidXml", "XML declaration allowed only at the start of the document.", Fh(e, t));
+		if (t > 5 && r === "xml") return Ph("InvalidXml", "XML declaration allowed only at the start of the document.", Lh(e, t));
 		if (e[t] == "?" && e[t + 1] == ">") {
 			t++;
 			break;
@@ -18408,7 +18545,7 @@ function Ch(e, t) {
 	}
 	return t;
 }
-function wh(e, t) {
+function Eh(e, t) {
 	if (e.length > t + 5 && e[t + 1] === "-" && e[t + 2] === "-") {
 		for (t += 3; t < e.length; t++) if (e[t] === "-" && e[t + 1] === "-" && e[t + 2] === ">") {
 			t += 2;
@@ -18426,11 +18563,11 @@ function wh(e, t) {
 	}
 	return t;
 }
-var Th = "\"", Eh = "'";
-function Dh(e, t) {
+var Dh = "\"", Oh = "'";
+function kh(e, t) {
 	let n = "", r = "", i = !1;
 	for (; t < e.length; t++) {
-		if (e[t] === Th || e[t] === Eh) r === "" ? r = e[t] : r !== e[t] || (r = "");
+		if (e[t] === Dh || e[t] === Oh) r === "" ? r = e[t] : r !== e[t] || (r = "");
 		else if (e[t] === ">" && r === "") {
 			i = !0;
 			break;
@@ -18443,23 +18580,23 @@ function Dh(e, t) {
 		tagClosed: i
 	};
 }
-function Oh(e) {
+function Ah(e) {
 	let t = [], n = e.length, r = 0;
 	for (; r < n;) {
 		let i = r;
-		for (; r < n && Sh(e[r]);) r++;
+		for (; r < n && wh(e[r]);) r++;
 		if (r >= n) break;
 		if (e[r] === "=") {
 			r = i + 1;
 			continue;
 		}
 		let a = e.slice(i, r), o = r;
-		for (; r < n && !Sh(e[r]) && e[r] !== "=";) r++;
+		for (; r < n && !wh(e[r]) && e[r] !== "=";) r++;
 		let s = e.slice(o, r), c, l = r;
-		for (; l < n && Sh(e[l]);) l++;
+		for (; l < n && wh(e[l]);) l++;
 		l < n && e[l] === "=" && (c = e.slice(r, l + 1), r = l + 1);
 		let u, d, f = r;
-		for (; f < n && Sh(e[f]);) f++;
+		for (; f < n && wh(e[f]);) f++;
 		if (f < n && (e[f] === "\"" || e[f] === "'")) {
 			let t = f + 1, n = e.indexOf(e[f], t);
 			n !== -1 && (u = e[f], d = e.slice(t, n), r = n + 1);
@@ -18469,20 +18606,20 @@ function Oh(e) {
 	}
 	return t;
 }
-function kh(e, t) {
-	let n = Oh(e), r = {};
+function jh(e, t) {
+	let n = Ah(e), r = {};
 	for (let e = 0; e < n.length; e++) {
-		if (n[e][1].length === 0) return Mh("InvalidAttr", "Attribute '" + n[e][2] + "' has no space in starting.", Ih(n[e]));
-		if (n[e][3] !== void 0 && n[e][4] === void 0) return Mh("InvalidAttr", "Attribute '" + n[e][2] + "' is without value.", Ih(n[e]));
-		if (n[e][3] === void 0 && !t.allowBooleanAttributes) return Mh("InvalidAttr", "boolean attribute '" + n[e][2] + "' is not allowed.", Ih(n[e]));
+		if (n[e][1].length === 0) return Ph("InvalidAttr", "Attribute '" + n[e][2] + "' has no space in starting.", Rh(n[e]));
+		if (n[e][3] !== void 0 && n[e][4] === void 0) return Ph("InvalidAttr", "Attribute '" + n[e][2] + "' is without value.", Rh(n[e]));
+		if (n[e][3] === void 0 && !t.allowBooleanAttributes) return Ph("InvalidAttr", "boolean attribute '" + n[e][2] + "' is not allowed.", Rh(n[e]));
 		let i = n[e][2];
-		if (!Nh(i)) return Mh("InvalidAttr", "Attribute '" + i + "' is an invalid name.", Ih(n[e]));
+		if (!Fh(i)) return Ph("InvalidAttr", "Attribute '" + i + "' is an invalid name.", Rh(n[e]));
 		if (!Object.prototype.hasOwnProperty.call(r, i)) r[i] = 1;
-		else return Mh("InvalidAttr", "Attribute '" + i + "' is repeated.", Ih(n[e]));
+		else return Ph("InvalidAttr", "Attribute '" + i + "' is repeated.", Rh(n[e]));
 	}
 	return !0;
 }
-function Ah(e, t) {
+function Mh(e, t) {
 	let n = /\d/;
 	for (e[t] === "x" && (t++, n = /[\da-fA-F]/); t < e.length; t++) {
 		if (e[t] === ";") return t;
@@ -18490,9 +18627,9 @@ function Ah(e, t) {
 	}
 	return -1;
 }
-function jh(e, t) {
+function Nh(e, t) {
 	if (t++, e[t] === ";") return -1;
-	if (e[t] === "#") return t++, Ah(e, t);
+	if (e[t] === "#") return t++, Mh(e, t);
 	let n = 0;
 	for (; t < e.length; t++, n++) if (!(e[t].match(/\w/) && n < 20)) {
 		if (e[t] === ";") break;
@@ -18500,7 +18637,7 @@ function jh(e, t) {
 	}
 	return t;
 }
-function Mh(e, t, n) {
+function Ph(e, t, n) {
 	return { err: {
 		code: e,
 		msg: t,
@@ -18508,23 +18645,23 @@ function Mh(e, t, n) {
 		col: n.col
 	} };
 }
-function Nh(e) {
-	return gh(e);
+function Fh(e) {
+	return vh(e);
 }
-function Ph(e) {
-	return gh(e);
+function Ih(e) {
+	return vh(e);
 }
-function Fh(e, t) {
+function Lh(e, t) {
 	let n = e.substring(0, t).split(/\r?\n/);
 	return {
 		line: n.length,
 		col: n[n.length - 1].length + 1
 	};
 }
-function Ih(e) {
+function Rh(e) {
 	return e.startIndex + e[1].length;
 }
-var Lh = {
+var zh = {
 	cent: "¢",
 	pound: "£",
 	curren: "¤",
@@ -18540,13 +18677,13 @@ var Lh = {
 	won: "₩",
 	yuan: "¥",
 	cedil: "¸"
-}, Rh = {
+}, Bh = {
 	amp: "&",
 	apos: "'",
 	gt: ">",
 	lt: "<",
 	quot: "\""
-}, zh = {
+}, Vh = {
 	nbsp: "\xA0",
 	copy: "©",
 	reg: "®",
@@ -18567,17 +18704,17 @@ var Lh = {
 	frac12: "½",
 	frac14: "¼",
 	frac34: "¾"
-}, Bh = Object.freeze({
+}, Hh = Object.freeze({
 	ALLOW: "allow",
 	BLOCK: "block",
 	THROW: "throw"
-}), Vh = /* @__PURE__ */ new Set("!?\\\\/[]$%{}^&*()<>|+");
-function Hh(e) {
+}), Uh = /* @__PURE__ */ new Set("!?\\\\/[]$%{}^&*()<>|+");
+function Wh(e) {
 	if (e[0] === "#") throw Error(`[EntityReplacer] Invalid character '#' in entity name: "${e}"`);
-	for (let t of e) if (Vh.has(t)) throw Error(`[EntityReplacer] Invalid character '${t}' in entity name: "${e}"`);
+	for (let t of e) if (Uh.has(t)) throw Error(`[EntityReplacer] Invalid character '${t}' in entity name: "${e}"`);
 	return e;
 }
-function Uh(...e) {
+function Gh(...e) {
 	let t = Object.create(null);
 	for (let n of e) if (n) for (let e of Object.keys(n)) {
 		let r = n[e];
@@ -18589,65 +18726,65 @@ function Uh(...e) {
 	}
 	return t;
 }
-var Wh = "external", Gh = "base", Kh = "all";
-function qh(e) {
-	return !e || e === Wh ? /* @__PURE__ */ new Set([Wh]) : e === Kh ? /* @__PURE__ */ new Set([Kh]) : e === Gh ? /* @__PURE__ */ new Set([Gh]) : Array.isArray(e) ? new Set(e) : /* @__PURE__ */ new Set([Wh]);
+var Kh = "external", qh = "base", Jh = "all";
+function Yh(e) {
+	return !e || e === Kh ? /* @__PURE__ */ new Set([Kh]) : e === Jh ? /* @__PURE__ */ new Set([Jh]) : e === qh ? /* @__PURE__ */ new Set([qh]) : Array.isArray(e) ? new Set(e) : /* @__PURE__ */ new Set([Kh]);
 }
-var Jh = Object.freeze({
+var Xh = Object.freeze({
 	allow: 0,
 	leave: 1,
 	remove: 2,
 	throw: 3
-}), Yh = /* @__PURE__ */ new Set([
+}), Zh = /* @__PURE__ */ new Set([
 	9,
 	10,
 	13
 ]);
-function Xh(e) {
+function Qh(e) {
 	if (!e) return {
 		xmlVersion: 1,
-		onLevel: Jh.allow,
-		nullLevel: Jh.remove
+		onLevel: Xh.allow,
+		nullLevel: Xh.remove
 	};
-	let t = e.xmlVersion === 1.1 ? 1.1 : 1, n = Jh[e.onNCR] ?? Jh.allow, r = Jh[e.nullNCR] ?? Jh.remove;
+	let t = e.xmlVersion === 1.1 ? 1.1 : 1, n = Xh[e.onNCR] ?? Xh.allow, r = Xh[e.nullNCR] ?? Xh.remove;
 	return {
 		xmlVersion: t,
 		onLevel: n,
-		nullLevel: Math.max(r, Jh.remove)
+		nullLevel: Math.max(r, Xh.remove)
 	};
 }
-var Zh = class {
+var $h = class {
 	constructor(e = {}) {
-		this._limit = e.limit || {}, this._maxTotalExpansions = this._limit.maxTotalExpansions || 0, this._maxExpandedLength = this._limit.maxExpandedLength || 0, this._postCheck = typeof e.postCheck == "function" ? e.postCheck : (e) => e, this._limitTiers = qh(this._limit.applyLimitsTo ?? Wh), this._numericAllowed = e.numericAllowed ?? !0, this._baseMap = Uh(Rh, e.namedEntities || null), this._externalMap = Object.create(null), this._inputMap = Object.create(null), this._totalExpansions = 0, this._expandedLength = 0, this._removeSet = new Set(e.remove && Array.isArray(e.remove) ? e.remove : []), this._leaveSet = new Set(e.leave && Array.isArray(e.leave) ? e.leave : []);
-		let t = Xh(e.ncr);
+		this._limit = e.limit || {}, this._maxTotalExpansions = this._limit.maxTotalExpansions || 0, this._maxExpandedLength = this._limit.maxExpandedLength || 0, this._postCheck = typeof e.postCheck == "function" ? e.postCheck : (e) => e, this._limitTiers = Yh(this._limit.applyLimitsTo ?? Kh), this._numericAllowed = e.numericAllowed ?? !0, this._baseMap = Gh(Bh, e.namedEntities || null), this._externalMap = Object.create(null), this._inputMap = Object.create(null), this._totalExpansions = 0, this._expandedLength = 0, this._removeSet = new Set(e.remove && Array.isArray(e.remove) ? e.remove : []), this._leaveSet = new Set(e.leave && Array.isArray(e.leave) ? e.leave : []);
+		let t = Qh(e.ncr);
 		this._ncrXmlVersion = t.xmlVersion, this._ncrOnLevel = t.onLevel, this._ncrNullLevel = t.nullLevel, this._onExternalEntity = typeof e.onExternalEntity == "function" ? e.onExternalEntity : null, this._onInputEntity = typeof e.onInputEntity == "function" ? e.onInputEntity : null;
 	}
 	_applyRegistrationHook(e, t, n, r) {
 		if (!e) return !0;
 		let i = e(t, n);
-		if (i === Bh.BLOCK) return !1;
-		if (i === Bh.THROW) throw Error(`[EntityDecoder] Registration of ${r} entity "&${t};" was rejected by hook`);
+		if (i === Hh.BLOCK) return !1;
+		if (i === Hh.THROW) throw Error(`[EntityDecoder] Registration of ${r} entity "&${t};" was rejected by hook`);
 		return !0;
 	}
 	setExternalEntities(e) {
-		if (e) for (let t of Object.keys(e)) Hh(t);
+		if (e) for (let t of Object.keys(e)) Wh(t);
 		if (!this._onExternalEntity) {
-			this._externalMap = Uh(e);
+			this._externalMap = Gh(e);
 			return;
 		}
-		let t = Uh(e), n = Object.create(null);
+		let t = Gh(e), n = Object.create(null);
 		for (let [e, r] of Object.entries(t)) this._applyRegistrationHook(this._onExternalEntity, e, r, "external") && (n[e] = r);
 		this._externalMap = n;
 	}
 	addExternalEntity(e, t) {
-		Hh(e), typeof t == "string" && t.indexOf("&") === -1 && this._applyRegistrationHook(this._onExternalEntity, e, t, "external") && (this._externalMap[e] = t);
+		Wh(e), typeof t == "string" && t.indexOf("&") === -1 && this._applyRegistrationHook(this._onExternalEntity, e, t, "external") && (this._externalMap[e] = t);
 	}
 	addInputEntities(e) {
 		if (this._totalExpansions = 0, this._expandedLength = 0, !this._onInputEntity) {
-			this._inputMap = Uh(e);
+			this._inputMap = Gh(e);
 			return;
 		}
-		let t = Uh(e), n = Object.create(null);
+		let t = Gh(e), n = Object.create(null);
 		for (let [e, r] of Object.entries(t)) this._applyRegistrationHook(this._onInputEntity, e, r, "input") && (n[e] = r);
 		this._inputMap = n;
 	}
@@ -18677,7 +18814,7 @@ var Zh = class {
 				continue;
 			}
 			let u, d;
-			if (this._removeSet.has(l)) u = "", d === void 0 && (d = Wh);
+			if (this._removeSet.has(l)) u = "", d === void 0 && (d = Kh);
 			else if (this._leaveSet.has(l)) {
 				a++;
 				continue;
@@ -18687,7 +18824,7 @@ var Zh = class {
 					a++;
 					continue;
 				}
-				u = e, d = Gh;
+				u = e, d = qh;
 			} else {
 				let e = this._resolveName(l);
 				u = e?.value, d = e?.tier;
@@ -18706,31 +18843,31 @@ var Zh = class {
 		return this._postCheck(l, t);
 	}
 	_tierCounts(e) {
-		return this._limitTiers.has(Kh) ? !0 : this._limitTiers.has(e);
+		return this._limitTiers.has(Jh) ? !0 : this._limitTiers.has(e);
 	}
 	_resolveName(e) {
 		if (e in this._inputMap) return {
 			value: this._inputMap[e],
-			tier: Wh
+			tier: Kh
 		};
 		if (e in this._externalMap) return {
 			value: this._externalMap[e],
-			tier: Wh
+			tier: Kh
 		};
 		if (e in this._baseMap) return {
 			value: this._baseMap[e],
-			tier: Gh
+			tier: qh
 		};
 	}
 	_classifyNCR(e) {
-		return e === 0 ? this._ncrNullLevel : e >= 55296 && e <= 57343 || this._ncrXmlVersion === 1 && e >= 1 && e <= 31 && !Yh.has(e) ? Jh.remove : -1;
+		return e === 0 ? this._ncrNullLevel : e >= 55296 && e <= 57343 || this._ncrXmlVersion === 1 && e >= 1 && e <= 31 && !Zh.has(e) ? Xh.remove : -1;
 	}
 	_applyNCRAction(e, t, n) {
 		switch (e) {
-			case Jh.allow: return String.fromCodePoint(n);
-			case Jh.remove: return "";
-			case Jh.leave: return;
-			case Jh.throw: throw Error(`[EntityDecoder] Prohibited numeric character reference &${t}; (U+${n.toString(16).toUpperCase().padStart(4, "0")})`);
+			case Xh.allow: return String.fromCodePoint(n);
+			case Xh.remove: return "";
+			case Xh.leave: return;
+			case Xh.throw: throw Error(`[EntityDecoder] Prohibited numeric character reference &${t}; (U+${n.toString(16).toUpperCase().padStart(4, "0")})`);
 			default: return String.fromCodePoint(n);
 		}
 	}
@@ -18738,11 +18875,11 @@ var Zh = class {
 		let t = e.charCodeAt(1), n;
 		if (n = t === 120 || t === 88 ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10), Number.isNaN(n) || n < 0 || n > 1114111) return;
 		let r = this._classifyNCR(n);
-		if (!this._numericAllowed && r < Jh.remove) return;
+		if (!this._numericAllowed && r < Xh.remove) return;
 		let i = r === -1 ? this._ncrOnLevel : Math.max(this._ncrOnLevel, r);
 		return this._applyNCRAction(i, e, n);
 	}
-}, Qh = (e) => vh.includes(e) ? "__" + e : e, $h = {
+}, eg = (e) => bh.includes(e) ? "__" + e : e, tg = {
 	preserveOrder: !1,
 	attributeNamePrefix: "@_",
 	attributesGroupName: !1,
@@ -18785,14 +18922,14 @@ var Zh = class {
 	maxNestedTags: 100,
 	strictReservedNames: !0,
 	jPath: !0,
-	onDangerousProperty: Qh
+	onDangerousProperty: eg
 };
-function eg(e, t) {
+function ng(e, t) {
 	if (typeof e != "string") return;
 	let n = e.toLowerCase();
-	if (vh.some((e) => n === e.toLowerCase()) || yh.some((e) => n === e.toLowerCase())) throw Error(`[SECURITY] Invalid ${t}: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`);
+	if (bh.some((e) => n === e.toLowerCase()) || xh.some((e) => n === e.toLowerCase())) throw Error(`[SECURITY] Invalid ${t}: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`);
 }
-function tg(e, t) {
+function rg(e, t) {
 	return typeof e == "boolean" ? {
 		enabled: e,
 		maxEntitySize: 1e4,
@@ -18813,10 +18950,10 @@ function tg(e, t) {
 		allowedTags: e.allowedTags ?? null,
 		tagFilter: e.tagFilter ?? null,
 		appliesTo: e.appliesTo ?? "all"
-	} : tg(!0);
+	} : rg(!0);
 }
-var ng = function(e) {
-	let t = Object.assign({}, $h, e), n = [
+var ig = function(e) {
+	let t = Object.assign({}, tg, e), n = [
 		{
 			value: t.attributeNamePrefix,
 			name: "attributeNamePrefix"
@@ -18838,9 +18975,9 @@ var ng = function(e) {
 			name: "commentPropName"
 		}
 	];
-	for (let { value: e, name: t } of n) e && eg(e, t);
-	return t.onDangerousProperty === null && (t.onDangerousProperty = Qh), t.processEntities = tg(t.processEntities, t.htmlEntities), t.unpairedTagsSet = new Set(t.unpairedTags), t.stopNodes && Array.isArray(t.stopNodes) && (t.stopNodes = t.stopNodes.map((e) => typeof e == "string" && e.startsWith("*.") ? ".." + e.substring(2) : e)), t;
-}, rg = typeof Symbol == "function" ? Symbol("XML Node Metadata") : "@@xmlMetadata", ig = class {
+	for (let { value: e, name: t } of n) e && ng(e, t);
+	return t.onDangerousProperty === null && (t.onDangerousProperty = eg), t.processEntities = rg(t.processEntities, t.htmlEntities), t.unpairedTagsSet = new Set(t.unpairedTags), t.stopNodes && Array.isArray(t.stopNodes) && (t.stopNodes = t.stopNodes.map((e) => typeof e == "string" && e.startsWith("*.") ? ".." + e.substring(2) : e)), t;
+}, ag = typeof Symbol == "function" ? Symbol("XML Node Metadata") : "@@xmlMetadata", og = class {
 	constructor(e) {
 		this.tagname = e, this.child = [], this[":@"] = Object.create(null);
 	}
@@ -18854,16 +18991,16 @@ var ng = function(e) {
 		}) : this.child.push({ [e.tagname]: e.child }), this.addStartIndex(t);
 	}
 	addStartIndex(e) {
-		e !== void 0 && (this.child[this.child.length - 1][rg] = { startIndex: e });
+		e !== void 0 && (this.child[this.child.length - 1][ag] = { startIndex: e });
 	}
 	addEndIndex(e) {
 		let t = this.child[this.child.length - 1];
-		t !== void 0 && t[rg] !== void 0 && t[rg].endIndex === void 0 && (t[rg].endIndex = e);
+		t !== void 0 && t[ag] !== void 0 && t[ag].endIndex === void 0 && (t[ag].endIndex = e);
 	}
 	static getMetaDataSymbol() {
-		return rg;
+		return ag;
 	}
-}, ag = ":A-Za-z_À-ÖØ-öø-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�", og = ag + "\\-\\.\\d·̀-ͯ‿-⁀", sg = ":A-Za-z_À-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�𐀀-󯿿", cg = sg + "\\-\\.\\d·̀-ͯ҇‿-⁀", lg = (e, t, n = "") => {
+}, sg = ":A-Za-z_À-ÖØ-öø-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�", cg = sg + "\\-\\.\\d·̀-ͯ‿-⁀", lg = ":A-Za-z_À-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�𐀀-󯿿", ug = lg + "\\-\\.\\d·̀-ͯ҇‿-⁀", dg = (e, t, n = "") => {
 	let r = `[${e.replace(":", "")}][${t.replace(":", "")}]*`;
 	return {
 		name: RegExp(`^[${e}][${t}]*$`, n),
@@ -18872,7 +19009,7 @@ var ng = function(e) {
 		nmToken: RegExp(`^[${t}]+$`, n),
 		nmTokens: RegExp(`^[${t}]+(?:\\s+[${t}]+)*$`, n)
 	};
-}, ug = lg(ag, og), dg = lg(sg, cg, "u"), fg = lg(":A-Za-z_", ":A-Za-z_\\-\\.\\d"), pg = (e = "1.0", t = !1) => t ? fg : e === "1.1" ? dg : ug, mg = (e, { xmlVersion: t = "1.0", asciiOnly: n = !1 } = {}) => pg(t, n).qName.test(e), hg = class {
+}, fg = dg(sg, cg), pg = dg(lg, ug, "u"), mg = dg(":A-Za-z_", ":A-Za-z_\\-\\.\\d"), hg = (e = "1.0", t = !1) => t ? mg : e === "1.1" ? pg : fg, gg = (e, { xmlVersion: t = "1.0", asciiOnly: n = !1 } = {}) => hg(t, n).qName.test(e), _g = class {
 	constructor(e, t) {
 		this.suppressValidationErr = !e, this.options = e, this.xmlVersion = t || 1;
 	}
@@ -18887,23 +19024,23 @@ var ng = function(e) {
 			for (; t < e.length; t++) if (s !== null) e[t] === s && (s = null), c += e[t];
 			else if (!a && !o && (e[t] === "\"" || e[t] === "'")) s = e[t], c += e[t];
 			else if (e[t] === "<" && !o) {
-				if (a && _g(e, "!ENTITY", t)) {
+				if (a && yg(e, "!ENTITY", t)) {
 					t += 7;
 					let i, a;
 					if ([i, a, t] = this.readEntityExp(e, t + 1, this.suppressValidationErr), a.indexOf("&") === -1) {
 						if (this.options.enabled !== !1 && this.options.maxEntityCount != null && r >= this.options.maxEntityCount) throw Error(`Entity count (${r + 1}) exceeds maximum allowed (${this.options.maxEntityCount})`);
 						n[i] = a, r++;
 					}
-				} else if (a && _g(e, "!ELEMENT", t)) {
+				} else if (a && yg(e, "!ELEMENT", t)) {
 					t += 8;
 					let { index: n } = this.readElementExp(e, t + 1);
 					t = n;
-				} else if (a && _g(e, "!ATTLIST", t)) t += 8;
-				else if (a && _g(e, "!NOTATION", t)) {
+				} else if (a && yg(e, "!ATTLIST", t)) t += 8;
+				else if (a && yg(e, "!NOTATION", t)) {
 					t += 9;
 					let { index: n } = this.readNotationExp(e, t + 1, this.suppressValidationErr);
 					t = n;
-				} else if (_g(e, "!--", t)) o = !0;
+				} else if (yg(e, "!--", t)) o = !0;
 				else throw Error("Invalid DOCTYPE");
 				i++, c = "";
 			} else if (e[t] === ">") {
@@ -18917,11 +19054,11 @@ var ng = function(e) {
 		};
 	}
 	readEntityExp(e, t) {
-		t = gg(e, t);
+		t = vg(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]) && e[t] !== "\"" && e[t] !== "'";) t++;
 		let r = e.substring(n, t);
-		if (vg(r, { xmlVersion: this.xmlVersion }), t = gg(e, t), !this.suppressValidationErr) {
+		if (bg(r, { xmlVersion: this.xmlVersion }), t = vg(e, t), !this.suppressValidationErr) {
 			if (e.substring(t, t + 6).toUpperCase() === "SYSTEM") throw Error("External entities are not supported");
 			if (e[t] === "%") throw Error("Parameter entities are not supported");
 		}
@@ -18934,16 +19071,16 @@ var ng = function(e) {
 		];
 	}
 	readNotationExp(e, t) {
-		t = gg(e, t);
+		t = vg(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]);) t++;
 		let r = e.substring(n, t);
-		!this.suppressValidationErr && vg(r, { xmlVersion: this.xmlVersion }), t = gg(e, t);
+		!this.suppressValidationErr && bg(r, { xmlVersion: this.xmlVersion }), t = vg(e, t);
 		let i = e.substring(t, t + 6).toUpperCase();
 		if (!this.suppressValidationErr && i !== "SYSTEM" && i !== "PUBLIC") throw Error(`Expected SYSTEM or PUBLIC, found "${i}"`);
-		t += i.length, t = gg(e, t);
+		t += i.length, t = vg(e, t);
 		let a = null, o = null;
-		if (i === "PUBLIC") [t, a] = this.readIdentifierVal(e, t, "publicIdentifier"), t = gg(e, t), (e[t] === "\"" || e[t] === "'") && ([t, o] = this.readIdentifierVal(e, t, "systemIdentifier"));
+		if (i === "PUBLIC") [t, a] = this.readIdentifierVal(e, t, "publicIdentifier"), t = vg(e, t), (e[t] === "\"" || e[t] === "'") && ([t, o] = this.readIdentifierVal(e, t, "systemIdentifier"));
 		else if (i === "SYSTEM" && ([t, o] = this.readIdentifierVal(e, t, "systemIdentifier"), !this.suppressValidationErr && !o)) throw Error("Missing mandatory system identifier for SYSTEM notation");
 		return {
 			notationName: r,
@@ -18962,15 +19099,15 @@ var ng = function(e) {
 		return t++, [t, r];
 	}
 	readElementExp(e, t) {
-		t = gg(e, t);
+		t = vg(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]);) t++;
 		let r = e.substring(n, t);
-		if (!this.suppressValidationErr && !mg(r, { xmlVersion: this.xmlVersion })) throw Error(`Invalid element name: "${r}"`);
-		t = gg(e, t);
+		if (!this.suppressValidationErr && !gg(r, { xmlVersion: this.xmlVersion })) throw Error(`Invalid element name: "${r}"`);
+		t = vg(e, t);
 		let i = "";
-		if (e[t] === "E" && _g(e, "MPTY", t)) t += 4;
-		else if (e[t] === "A" && _g(e, "NY", t)) t += 2;
+		if (e[t] === "E" && yg(e, "MPTY", t)) t += 4;
+		else if (e[t] === "A" && yg(e, "NY", t)) t += 2;
 		else if (e[t] === "(") {
 			t++;
 			let n = t;
@@ -18984,25 +19121,25 @@ var ng = function(e) {
 		};
 	}
 	readAttlistExp(e, t) {
-		t = gg(e, t);
+		t = vg(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]);) t++;
 		let r = e.substring(n, t);
-		for (vg(r, { xmlVersion: this.xmlVersion }), t = gg(e, t), n = t; t < e.length && !/\s/.test(e[t]);) t++;
+		for (bg(r, { xmlVersion: this.xmlVersion }), t = vg(e, t), n = t; t < e.length && !/\s/.test(e[t]);) t++;
 		let i = e.substring(n, t);
-		if (!vg(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid attribute name: "${i}"`);
-		t = gg(e, t);
+		if (!bg(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid attribute name: "${i}"`);
+		t = vg(e, t);
 		let a = "";
 		if (e.substring(t, t + 8).toUpperCase() === "NOTATION") {
-			if (a = "NOTATION", t += 8, t = gg(e, t), e[t] !== "(") throw Error(`Expected '(', found "${e[t]}"`);
+			if (a = "NOTATION", t += 8, t = vg(e, t), e[t] !== "(") throw Error(`Expected '(', found "${e[t]}"`);
 			t++;
 			let n = [];
 			for (; t < e.length && e[t] !== ")";) {
 				let r = t;
 				for (; t < e.length && e[t] !== "|" && e[t] !== ")";) t++;
 				let i = e.substring(r, t);
-				if (i = i.trim(), !vg(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid notation name: "${i}"`);
-				n.push(i), e[t] === "|" && (t++, t = gg(e, t));
+				if (i = i.trim(), !bg(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid notation name: "${i}"`);
+				n.push(i), e[t] === "|" && (t++, t = vg(e, t));
 			}
 			if (e[t] !== ")") throw Error("Unterminated list of notations");
 			t++, a += " (" + n.join("|") + ")";
@@ -19020,7 +19157,7 @@ var ng = function(e) {
 				"NMTOKENS"
 			].includes(a.toUpperCase())) throw Error(`Invalid attribute type: "${a}"`);
 		}
-		t = gg(e, t);
+		t = vg(e, t);
 		let o = "";
 		return e.substring(t, t + 8).toUpperCase() === "#REQUIRED" ? (o = "#REQUIRED", t += 8) : e.substring(t, t + 7).toUpperCase() === "#IMPLIED" ? (o = "#IMPLIED", t += 7) : [t, o] = this.readIdentifierVal(e, t, "ATTLIST"), {
 			elementName: r,
@@ -19030,19 +19167,19 @@ var ng = function(e) {
 			index: t
 		};
 	}
-}, gg = (e, t) => {
+}, vg = (e, t) => {
 	for (; t < e.length && /\s/.test(e[t]);) t++;
 	return t;
 };
-function _g(e, t, n) {
+function yg(e, t, n) {
 	for (let r = 0; r < t.length; r++) if (t[r] !== e[n + r + 1]) return !1;
 	return !0;
 }
-function vg(e, t) {
-	if (mg(e, { xmlVersion: t })) return e;
+function bg(e, t) {
+	if (gg(e, { xmlVersion: t })) return e;
 	throw Error(`Invalid entity name ${e}`);
 }
-var yg = [
+var xg = [
 	48,
 	1632,
 	1776,
@@ -19104,26 +19241,26 @@ var yg = [
 	124144,
 	125264,
 	130032
-], bg = /* @__PURE__ */ new Map(), xg = 65535, Sg = 1632, Cg = (/* @__PURE__ */ new Uint8Array(63904)).fill(255);
-for (let e of yg) for (let t = 0; t < 10; t++) {
+], Sg = /* @__PURE__ */ new Map(), Cg = 65535, wg = 1632, Tg = (/* @__PURE__ */ new Uint8Array(63904)).fill(255);
+for (let e of xg) for (let t = 0; t < 10; t++) {
 	let n = e + t;
-	n <= xg ? Cg[n - Sg] = t : bg.set(n, t);
+	n <= Cg ? Tg[n - wg] = t : Sg.set(n, t);
 }
-var wg = 48, Tg = 57, Eg = 45, Dg = /* @__PURE__ */ new Set([
+var Eg = 48, Dg = 57, Og = 45, kg = /* @__PURE__ */ new Set([
 	8722,
 	65293,
 	65123
 ]);
-function Og(e) {
+function Ag(e) {
 	if (typeof e != "string") return e;
 	let t = e.length;
 	if (t === 0) return e;
 	let n = -1;
 	for (let r = 0; r < t; r++) {
 		let i = e.charCodeAt(r);
-		if (!(i >= wg && i <= Tg || i === Eg)) {
+		if (!(i >= Eg && i <= Dg || i === Og)) {
 			if (i < 1632) {
-				if (Dg.has(i)) {
+				if (kg.has(i)) {
 					n = r;
 					break;
 				}
@@ -19132,13 +19269,13 @@ function Og(e) {
 					let t = e.charCodeAt(r + 1);
 					if (t >= 56320 && t <= 57343) {
 						let e = 65536 + (i - 55296 << 10) + (t - 56320);
-						if (bg.has(e)) {
+						if (Sg.has(e)) {
 							n = r;
 							break;
 						}
 					}
 				}
-			} else if (Cg[i - 1632] !== 255 || Dg.has(i)) {
+			} else if (Tg[i - 1632] !== 255 || kg.has(i)) {
 				n = r;
 				break;
 			}
@@ -19149,19 +19286,19 @@ function Og(e) {
 	n > 0 && r.push(e.slice(0, n));
 	for (let i = n; i < t; i++) {
 		let n = e.charCodeAt(i);
-		if (n >= wg && n <= Tg || n === Eg) {
+		if (n >= Eg && n <= Dg || n === Og) {
 			r.push(e[i]);
 			continue;
 		}
 		if (n < 1632) {
-			r.push(Dg.has(n) ? "-" : e[i]);
+			r.push(kg.has(n) ? "-" : e[i]);
 			continue;
 		}
 		if (n >= 55296 && n <= 56319) {
 			if (i + 1 < t) {
 				let t = e.charCodeAt(i + 1);
 				if (t >= 56320 && t <= 57343) {
-					let e = 65536 + (n - 55296 << 10) + (t - 56320), a = bg.get(e);
+					let e = 65536 + (n - 55296 << 10) + (t - 56320), a = Sg.get(e);
 					if (a !== void 0) {
 						r.push(String.fromCharCode(a + 48)), i++;
 						continue;
@@ -19171,16 +19308,16 @@ function Og(e) {
 			r.push(e[i]);
 			continue;
 		}
-		if (Dg.has(n)) {
+		if (kg.has(n)) {
 			r.push("-");
 			continue;
 		}
-		let a = Cg[n - Sg];
+		let a = Tg[n - wg];
 		r.push(a === 255 ? e[i] : String.fromCharCode(a + 48));
 	}
 	return r.join("");
 }
-var kg = /^[-+]?0x[a-fA-F0-9]+$/, Ag = /^0b[01]+$/, jg = /^0o[0-7]+$/, Mg = /^([\-\+])?(0*)([0-9]*(\.[0-9]*)?)$/, Ng = {
+var jg = /^[-+]?0x[a-fA-F0-9]+$/, Mg = /^0b[01]+$/, Ng = /^0o[0-7]+$/, Pg = /^([\-\+])?(0*)([0-9]*(\.[0-9]*)?)$/, Fg = {
 	hex: !0,
 	binary: !1,
 	octal: !1,
@@ -19190,20 +19327,20 @@ var kg = /^[-+]?0x[a-fA-F0-9]+$/, Ag = /^0b[01]+$/, jg = /^0o[0-7]+$/, Mg = /^([
 	infinity: "original",
 	unicode: !1
 };
-function Pg(e, t = {}) {
-	if (t = Object.assign({}, Ng, t), !e || typeof e != "string") return e;
+function Ig(e, t = {}) {
+	if (t = Object.assign({}, Fg, t), !e || typeof e != "string") return e;
 	let n = e.trim();
 	if (n.length === 0 || t.skipLike !== void 0 && t.skipLike.test(n)) return e;
-	if (n === "0" || t.unicode && (n = Og(n), n === "0")) return 0;
-	if (t.hex && kg.test(n)) return Rg(n, 16);
-	if (t.binary && Ag.test(n)) return Rg(n, 2);
-	if (t.octal && jg.test(n)) return Rg(n, 8);
-	if (!isFinite(n)) return zg(e, Number(n), t);
-	if (n.includes("e") || n.includes("E")) return Ig(e, n, t);
+	if (n === "0" || t.unicode && (n = Ag(n), n === "0")) return 0;
+	if (t.hex && jg.test(n)) return Bg(n, 16);
+	if (t.binary && Mg.test(n)) return Bg(n, 2);
+	if (t.octal && Ng.test(n)) return Bg(n, 8);
+	if (!isFinite(n)) return Vg(e, Number(n), t);
+	if (n.includes("e") || n.includes("E")) return Rg(e, n, t);
 	{
-		let r = Mg.exec(n);
+		let r = Pg.exec(n);
 		if (r) {
-			let i = r[1] || "", a = r[2], o = Lg(r[3]), s = i ? e[a.length + 1] === "." : e[a.length] === ".";
+			let i = r[1] || "", a = r[2], o = zg(r[3]), s = i ? e[a.length + 1] === "." : e[a.length] === ".";
 			if (!t.leadingZeros && (a.length > 1 || a.length === 1 && !s)) return e;
 			{
 				let r = Number(n), s = String(r);
@@ -19217,17 +19354,17 @@ function Pg(e, t = {}) {
 		return e;
 	}
 }
-var Fg = /^([-+])?(0*)(\d*(\.\d*)?[eE][-\+]?\d+)$/;
-function Ig(e, t, n) {
+var Lg = /^([-+])?(0*)(\d*(\.\d*)?[eE][-\+]?\d+)$/;
+function Rg(e, t, n) {
 	if (!n.eNotation) return e;
-	let r = t.match(Fg);
+	let r = t.match(Lg);
 	if (r) {
 		let i = r[1] || "", a = r[3].indexOf("e") === -1 ? "E" : "e", o = r[2], s = i ? e[o.length + 1] === a : e[o.length] === a;
 		return o.length > 1 && s ? e : o.length === 1 && (r[3].startsWith(`.${a}`) || r[3][0] === a) ? Number(t) : o.length > 0 ? n.leadingZeros && !s ? (t = (r[1] || "") + r[3], Number(t)) : e : Number(t);
 	}
 	return e;
 }
-function Lg(e) {
+function zg(e) {
 	if (e && e.indexOf(".") !== -1) {
 		let t = e.length;
 		for (; t > 0 && e.charCodeAt(t - 1) === 48;) t--;
@@ -19235,14 +19372,14 @@ function Lg(e) {
 	}
 	return e;
 }
-function Rg(e, t) {
+function Bg(e, t) {
 	let n = e.trim();
 	if ((t === 2 || t === 8) && (e = n.substring(2)), parseInt) return parseInt(e, t);
 	if (Number.parseInt) return Number.parseInt(e, t);
 	if (window && window.parseInt) return window.parseInt(e, t);
 	throw Error("parseInt, Number.parseInt, window.parseInt are not supported");
 }
-function zg(e, t, n) {
+function Vg(e, t, n) {
 	let r = t === 1e400;
 	switch (n.infinity.toLowerCase()) {
 		case "null": return null;
@@ -19251,12 +19388,12 @@ function zg(e, t, n) {
 		default: return e;
 	}
 }
-function Bg(e) {
+function Hg(e) {
 	return typeof e == "function" ? e : Array.isArray(e) ? (t) => {
 		for (let n of e) if (typeof n == "string" && t === n || n instanceof RegExp && n.test(t)) return !0;
 	} : () => !1;
 }
-var Vg = class {
+var Ug = class {
 	constructor(e, t = {}, n) {
 		this.pattern = e, this.separator = t.separator || ".", this.segments = this._parse(e), this.data = n, this._hasDeepWildcard = this.segments.some((e) => e.type === "deep-wildcard"), this._hasAttributeCondition = this.segments.some((e) => e.attrName !== void 0), this._hasPositionSelector = this.segments.some((e) => e.position !== void 0);
 	}
@@ -19314,7 +19451,7 @@ var Vg = class {
 	toString() {
 		return this.pattern;
 	}
-}, Hg = class {
+}, Wg = class {
 	constructor() {
 		this._byDepthAndTag = /* @__PURE__ */ new Map(), this._wildcardByDepth = /* @__PURE__ */ new Map(), this._deepWildcards = [], this._deepByTerminalTag = /* @__PURE__ */ new Map(), this._patterns = /* @__PURE__ */ new Set(), this._sealed = !1;
 	}
@@ -19372,7 +19509,7 @@ var Vg = class {
 		for (let t = 0; t < this._deepWildcards.length; t++) if (e.matches(this._deepWildcards[t])) return this._deepWildcards[t];
 		return null;
 	}
-}, Ug = class {
+}, Gg = class {
 	constructor(e) {
 		this._matcher = e;
 	}
@@ -19429,9 +19566,9 @@ var Vg = class {
 	matchesAny(e) {
 		return e.matchesAny(this._matcher);
 	}
-}, Wg = class {
+}, Kg = class {
 	constructor(e = {}) {
-		this.separator = e.separator || ".", this.path = [], this.siblingStacks = [], this._pathStringCache = null, this._view = new Ug(this), this._keptAttrs = [];
+		this.separator = e.separator || ".", this.path = [], this.siblingStacks = [], this._pathStringCache = null, this._view = new Gg(this), this._keptAttrs = [];
 	}
 	push(e, t = null, n = null, r = null) {
 		this._pathStringCache = null, this.path.length > 0 && (this.path[this.path.length - 1].values = void 0);
@@ -19582,7 +19719,7 @@ var Vg = class {
 	readOnly() {
 		return this._view;
 	}
-}, Gg = [
+}, qg = [
 	{
 		id: "html-script-open",
 		description: "<script opening tag",
@@ -19668,7 +19805,7 @@ var Vg = class {
 		description: "<form tag — can be used for phishing / credential harvesting injection",
 		pattern: /<form[\s>/]/i
 	}
-], Kg = [
+], Jg = [
 	{
 		id: "xml-cdata-injection",
 		description: "CDATA section injection: <![CDATA[ breaks out of text node context",
@@ -19729,7 +19866,7 @@ var Vg = class {
 		description: "?> closes an enclosing processing instruction",
 		pattern: /\?>/
 	}
-], qg = [
+], Yg = [
 	{
 		id: "svg-script-element",
 		description: "<script element inside SVG executes JavaScript",
@@ -19795,7 +19932,7 @@ var Vg = class {
 		description: "style= attribute containing javascript: (e.g. background:url(javascript:...))",
 		pattern: /style\s*=[\s\S]{0,60}javascript\s*:/i
 	}
-], Jg = [
+], Xg = [
 	{
 		id: "sql-block-comment-open",
 		description: "SQL block comment open: /* ... */ — unusual in legitimate user text",
@@ -19871,7 +20008,7 @@ var Vg = class {
 		description: "INFORMATION_SCHEMA — reconnaissance query for table/column enumeration",
 		pattern: /\bINFORMATION_SCHEMA\b/i
 	}
-], Yg = [
+], Zg = [
 	{
 		id: "shell-path-traversal-unix",
 		description: "Unix path traversal: ../  — climbing the directory tree",
@@ -19962,7 +20099,7 @@ var Vg = class {
 		description: "curl/wget with URL or flags — can exfiltrate data or download payloads",
 		pattern: /\b(?:curl|wget)\s+(?:https?:\/\/|ftp:\/\/|-)/i
 	}
-], Xg = [
+], Qg = [
 	{
 		id: "redos-nested-quantifier-plus",
 		description: "Nested + quantifier inside a group with outer quantifier: (a+)+, (.+b)*, etc.",
@@ -20003,71 +20140,71 @@ var Vg = class {
 		description: "Long alternation with many similar branches — polynomial backtracking risk",
 		pattern: /\([^)]{0,200}(?:\|[^|)]{0,50}){9,}\)/
 	}
-], Zg = "[\"'\\s]*:", Qg = [
+], $g = "[\"'\\s]*:", e_ = [
 	{
 		id: "nosql-where-operator",
 		description: "$where — executes arbitrary JavaScript server-side in MongoDB",
-		pattern: RegExp(`\\$where${Zg}`, "i")
+		pattern: RegExp(`\\$where${$g}`, "i")
 	},
 	{
 		id: "nosql-ne-operator",
 		description: "$ne — \"not equal\" operator used to bypass equality checks",
-		pattern: RegExp(`\\$ne${Zg}`, "i")
+		pattern: RegExp(`\\$ne${$g}`, "i")
 	},
 	{
 		id: "nosql-gt-operator",
 		description: "$gt — \"greater than\" used to bypass password/value checks",
-		pattern: RegExp(`\\$gte?${Zg}`, "i")
+		pattern: RegExp(`\\$gte?${$g}`, "i")
 	},
 	{
 		id: "nosql-lt-operator",
 		description: "$lt / $lte — \"less than\" bypass variants",
-		pattern: RegExp(`\\$lte?${Zg}`, "i")
+		pattern: RegExp(`\\$lte?${$g}`, "i")
 	},
 	{
 		id: "nosql-regex-operator",
 		description: "$regex — can be used to extract data character by character (blind injection)",
-		pattern: RegExp(`\\$regex${Zg}`, "i")
+		pattern: RegExp(`\\$regex${$g}`, "i")
 	},
 	{
 		id: "nosql-or-operator",
 		description: "$or — logical OR; used to create always-true conditions",
-		pattern: RegExp(`\\$or${Zg}\\s*\\[`, "i")
+		pattern: RegExp(`\\$or${$g}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-and-operator",
 		description: "$and — logical AND operator injection",
-		pattern: RegExp(`\\$and${Zg}\\s*\\[`, "i")
+		pattern: RegExp(`\\$and${$g}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-nor-operator",
 		description: "$nor — logical NOR operator injection",
-		pattern: RegExp(`\\$nor${Zg}\\s*\\[`, "i")
+		pattern: RegExp(`\\$nor${$g}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-exists-operator",
 		description: "$exists — can enumerate fields to determine schema",
-		pattern: RegExp(`\\$exists${Zg}`, "i")
+		pattern: RegExp(`\\$exists${$g}`, "i")
 	},
 	{
 		id: "nosql-in-operator",
 		description: "$in — matches any value in a list; can enumerate values",
-		pattern: RegExp(`\\$in${Zg}\\s*\\[`, "i")
+		pattern: RegExp(`\\$in${$g}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-expr-operator",
 		description: "$expr — allows aggregation expressions in queries (MongoDB 3.6+)",
-		pattern: RegExp(`\\$expr${Zg}`, "i")
+		pattern: RegExp(`\\$expr${$g}`, "i")
 	},
 	{
 		id: "nosql-function-operator",
 		description: "$function — executes arbitrary JavaScript in MongoDB 4.4+",
-		pattern: RegExp(`\\$function${Zg}`, "i")
+		pattern: RegExp(`\\$function${$g}`, "i")
 	},
 	{
 		id: "nosql-accumulator-operator",
 		description: "$accumulator — custom aggregation with arbitrary JS execution",
-		pattern: RegExp(`\\$accumulator${Zg}`, "i")
+		pattern: RegExp(`\\$accumulator${$g}`, "i")
 	},
 	{
 		id: "nosql-proto-pollution",
@@ -20084,7 +20221,7 @@ var Vg = class {
 		description: "[\"__proto__\"] — bracket-notation prototype pollution",
 		pattern: /\[["']__proto__["']\]/
 	}
-], $g = [
+], t_ = [
 	{
 		id: "log-crlf-injection",
 		description: "CRLF injection: literal \\r or \\n embeds fake log lines",
@@ -20145,7 +20282,7 @@ var Vg = class {
 		description: "ANSI escape sequence: ESC[ — can manipulate terminal output when logs are tailed",
 		pattern: /\x1b\[/
 	}
-], e_ = [
+], n_ = [
 	{
 		id: "sql-line-comment",
 		description: "SQL line comment: -- followed by whitespace or end of string",
@@ -20161,22 +20298,22 @@ var Vg = class {
 		description: "Hex-encoded string injection: 0x41414141 style (MySQL)",
 		pattern: /\b0x[0-9a-f]{4,}/i
 	}
-], t_ = [...Jg, ...e_];
-Gg.label = "HTML", Kg.label = "XML", qg.label = "SVG", Jg.label = "SQL", t_.label = "SQL-STRICT", Yg.label = "SHELL", Xg.label = "REDOS", Qg.label = "NOSQL", $g.label = "LOG", Object.freeze({
-	HTML: Gg,
-	XML: Kg,
-	SVG: qg,
-	SQL: Jg,
-	"SQL-STRICT": t_,
-	SHELL: Yg,
-	REDOS: Xg,
-	NOSQL: Qg,
-	LOG: $g
+], r_ = [...Xg, ...n_];
+qg.label = "HTML", Jg.label = "XML", Yg.label = "SVG", Xg.label = "SQL", r_.label = "SQL-STRICT", Zg.label = "SHELL", Qg.label = "REDOS", e_.label = "NOSQL", t_.label = "LOG", Object.freeze({
+	HTML: qg,
+	XML: Jg,
+	SVG: Yg,
+	SQL: Xg,
+	"SQL-STRICT": r_,
+	SHELL: Zg,
+	REDOS: Qg,
+	NOSQL: e_,
+	LOG: t_
 });
-function n_(e) {
+function i_(e) {
 	if (typeof e != "string") throw TypeError(`is-unsafe: first argument must be a string, got ${typeof e}`);
 }
-function r_(e) {
+function a_(e) {
 	if (!(e instanceof RegExp)) {
 		if (Array.isArray(e)) {
 			if (e.length === 0) throw TypeError("is-unsafe: context must not be an empty array");
@@ -20186,7 +20323,7 @@ function r_(e) {
 		} else throw TypeError(`is-unsafe: second argument must be a PatternList (e.g. HTML), an array of PatternLists (e.g. [HTML, XML]), or a RegExp. Got: ${typeof e}`);
 	}
 }
-function i_(e) {
+function o_(e) {
 	return e instanceof RegExp ? {
 		lists: null,
 		regex: e
@@ -20198,7 +20335,7 @@ function i_(e) {
 		regex: null
 	};
 }
-function a_(e, t) {
+function s_(e, t) {
 	let n = t.label ?? "CUSTOM";
 	for (let r of t) if (r.pattern.test(e)) return {
 		context: n,
@@ -20208,14 +20345,14 @@ function a_(e, t) {
 	};
 	return null;
 }
-function o_(e, t) {
-	n_(e), r_(t);
-	let { lists: n, regex: r } = i_(t);
+function c_(e, t) {
+	i_(e), a_(t);
+	let { lists: n, regex: r } = o_(t);
 	if (r) return r.test(e);
-	for (let t of n) if (a_(e, t) !== null) return !0;
+	for (let t of n) if (s_(e, t) !== null) return !0;
 	return !1;
 }
-function s_(e, t) {
+function l_(e, t) {
 	if (!e) return {};
 	let n = t.attributesGroupName ? e[t.attributesGroupName] : e;
 	if (!n) return {};
@@ -20226,7 +20363,7 @@ function s_(e, t) {
 	} else r[e] = n[e];
 	return r;
 }
-function c_(e) {
+function u_(e) {
 	if (!e || typeof e != "string") return;
 	let t = e.indexOf(":");
 	if (t !== -1 && t > 0) {
@@ -20234,14 +20371,14 @@ function c_(e) {
 		if (n !== "xmlns") return n;
 	}
 }
-var l_ = class {
+var d_ = class {
 	constructor(e, t) {
-		this.options = e, this.currentNode = null, this.tagsNodeStack = [], this.parseXml = m_, this.parseTextData = u_, this.resolveNameSpace = d_, this.buildAttributesMap = p_, this.isItStopNode = v_, this.replaceEntitiesValue = g_, this.readStopNodeData = C_, this.saveTextToParentTag = __, this.addChild = h_, this.ignoreAttributesFn = Bg(this.options.ignoreAttributes), this.entityExpansionCount = 0, this.currentExpandedLength = 0, this.doctypefound = !1;
-		let n = { ...Rh };
+		this.options = e, this.currentNode = null, this.tagsNodeStack = [], this.parseXml = g_, this.parseTextData = f_, this.resolveNameSpace = p_, this.buildAttributesMap = h_, this.isItStopNode = b_, this.replaceEntitiesValue = v_, this.readStopNodeData = T_, this.saveTextToParentTag = y_, this.addChild = __, this.ignoreAttributesFn = Hg(this.options.ignoreAttributes), this.entityExpansionCount = 0, this.currentExpandedLength = 0, this.doctypefound = !1;
+		let n = { ...Bh };
 		this.options.entityDecoder ? this.entityDecoder = this.options.entityDecoder : (typeof this.options.htmlEntities == "object" ? n = this.options.htmlEntities : this.options.htmlEntities === !0 && (n = {
-			...zh,
-			...Lh
-		}), this.entityDecoder = new Zh({
+			...Vh,
+			...zh
+		}), this.entityDecoder = new $h({
 			namedEntities: {
 				...n,
 				...t
@@ -20252,27 +20389,27 @@ var l_ = class {
 				maxExpandedLength: this.options.processEntities.maxExpandedLength,
 				applyLimitsTo: this.options.processEntities.appliesTo
 			},
-			onInputEntity: (e, t) => o_(t, [Gg, Kg]) ? Bh.BLOCK : Bh.ALLOW
-		})), this.matcher = new Wg(), this.readonlyMatcher = this.matcher.readOnly(), this.isCurrentNodeStopNode = !1, this.stopNodeExpressionsSet = new Hg();
+			onInputEntity: (e, t) => c_(t, [qg, Jg]) ? Hh.BLOCK : Hh.ALLOW
+		})), this.matcher = new Kg(), this.readonlyMatcher = this.matcher.readOnly(), this.isCurrentNodeStopNode = !1, this.stopNodeExpressionsSet = new Wg();
 		let r = this.options.stopNodes;
 		if (r && r.length > 0) {
 			for (let e = 0; e < r.length; e++) {
 				let t = r[e];
-				typeof t == "string" ? this.stopNodeExpressionsSet.add(new Vg(t)) : t instanceof Vg && this.stopNodeExpressionsSet.add(t);
+				typeof t == "string" ? this.stopNodeExpressionsSet.add(new Ug(t)) : t instanceof Ug && this.stopNodeExpressionsSet.add(t);
 			}
 			this.stopNodeExpressionsSet.seal();
 		}
 	}
 };
-function u_(e, t, n, r, i, a, o) {
+function f_(e, t, n, r, i, a, o) {
 	let s = this.options;
 	if (e !== void 0 && (s.trimValues && !r && (e = e.trim()), e.length > 0)) {
 		o || (e = this.replaceEntitiesValue(e, t, n));
 		let r = s.jPath ? n.toString() : n, c = s.tagValueProcessor(t, e, r, i, a);
-		return c == null ? e : typeof c != typeof e || c !== e ? c : s.trimValues || e.trim() === e ? w_(e, s.parseTagValue, s.numberParseOptions) : e;
+		return c == null ? e : typeof c != typeof e || c !== e ? c : s.trimValues || e.trim() === e ? E_(e, s.parseTagValue, s.numberParseOptions) : e;
 	}
 }
-function d_(e) {
+function p_(e) {
 	if (this.options.removeNSPrefix) {
 		let t = e.split(":"), n = e.charAt(0) === "/" ? "/" : "";
 		if (t[0] === "xmlns") return "";
@@ -20280,11 +20417,11 @@ function d_(e) {
 	}
 	return e;
 }
-var f_ = /* @__PURE__ */ RegExp("([^\\s=]+)\\s*(=\\s*(['\"])([\\s\\S]*?)\\3)?", "gm");
-function p_(e, t, n, r = !1) {
+var m_ = /* @__PURE__ */ RegExp("([^\\s=]+)\\s*(=\\s*(['\"])([\\s\\S]*?)\\3)?", "gm");
+function h_(e, t, n, r = !1) {
 	let i = this.options;
 	if (r === !0 || i.ignoreAttributes !== !0 && typeof e == "string") {
-		let r = hh(e, f_), a = r.length, o = {}, s = Array(a), c = !1, l = {};
+		let r = _h(e, m_), a = r.length, o = {}, s = Array(a), c = !1, l = {};
 		for (let e = 0; e < a; e++) {
 			let t = this.resolveNameSpace(r[e][1]), a = r[e][4];
 			if (t.length && a !== void 0) {
@@ -20299,9 +20436,9 @@ function p_(e, t, n, r = !1) {
 			if (this.ignoreAttributesFn(t, u)) continue;
 			let n = i.attributeNamePrefix + t;
 			if (t.length) {
-				if (i.transformAttributeName && (n = i.transformAttributeName(n)), n = E_(n, i), r[e][4] !== void 0) {
+				if (i.transformAttributeName && (n = i.transformAttributeName(n)), n = O_(n, i), r[e][4] !== void 0) {
 					let r = s[e], a = i.attributeValueProcessor(t, r, u);
-					a == null ? o[n] = r : typeof a != typeof r || a !== r ? o[n] = a : o[n] = w_(r, i.parseAttributeValue, i.numberParseOptions), d = !0;
+					a == null ? o[n] = r : typeof a != typeof r || a !== r ? o[n] = a : o[n] = E_(r, i.parseAttributeValue, i.numberParseOptions), d = !0;
 				} else i.allowBooleanAttributes && (o[n] = !0, d = !0);
 			}
 		}
@@ -20313,25 +20450,25 @@ function p_(e, t, n, r = !1) {
 		return o;
 	}
 }
-var m_ = function(e) {
+var g_ = function(e) {
 	e = e.replace(/\r\n?/g, "\n");
-	let t = new ig("!xml"), n = t, r = "";
+	let t = new og("!xml"), n = t, r = "";
 	this.matcher.reset(), this.entityDecoder.reset(), this.entityExpansionCount = 0, this.currentExpandedLength = 0, this.doctypefound = !1;
-	let i = this.options, a = new hg(i.processEntities), o = e.length;
+	let i = this.options, a = new _g(i.processEntities), o = e.length;
 	for (let s = 0; s < o; s++) if (e[s] === "<") {
 		let c = e.charCodeAt(s + 1);
 		if (c === 47) {
-			let a = b_(e, ">", s, "Closing Tag is not closed."), o = e.substring(s + 2, a).trim();
+			let a = S_(e, ">", s, "Closing Tag is not closed."), o = e.substring(s + 2, a).trim();
 			if (i.removeNSPrefix) {
 				let e = o.indexOf(":");
 				e !== -1 && (o = o.substr(e + 1));
 			}
-			o = T_(i.transformTagName, o, "", i).tagName, n && (r = this.saveTextToParentTag(r, n, this.readonlyMatcher));
+			o = D_(i.transformTagName, o, "", i).tagName, n && (r = this.saveTextToParentTag(r, n, this.readonlyMatcher));
 			let c = this.matcher.getCurrentTag();
 			if (o && i.unpairedTagsSet.has(o)) throw Error(`Unpaired tag can not be used as closing tag: </${o}>`);
 			c && i.unpairedTagsSet.has(c) && (this.matcher.pop(), this.tagsNodeStack.pop()), this.matcher.pop(), this.isCurrentNodeStopNode = !1, n = this.tagsNodeStack.pop() || t, i.captureMetaData && n && n.addEndIndex(a + 1), r = "", s = a;
 		} else if (c === 63) {
-			let t = S_(e, s, !1, "?>");
+			let t = w_(e, s, !1, "?>");
 			if (!t) throw Error("Pi Tag is not closed.");
 			r = this.saveTextToParentTag(r, n, this.readonlyMatcher);
 			let o = this.buildAttributesMap(t.tagExp, this.matcher, t.tagName, !0);
@@ -20340,12 +20477,12 @@ var m_ = function(e) {
 				this.entityDecoder.setXmlVersion(Number(e) || 1), a.setXmlVersion(Number(e) || 1);
 			}
 			if (!(i.ignoreDeclaration && t.tagName === "?xml" || i.ignorePiTags)) {
-				let e = new ig(t.tagName);
+				let e = new og(t.tagName);
 				e.add(i.textNodeName, ""), t.tagName !== t.tagExp && t.attrExpPresent && i.ignoreAttributes !== !0 && (e[":@"] = o), this.addChild(n, e, this.readonlyMatcher, s), i.captureMetaData && n.addEndIndex(t.closeIndex + 2);
 			}
 			s = t.closeIndex + 1;
 		} else if (c === 33 && e.charCodeAt(s + 2) === 45 && e.charCodeAt(s + 3) === 45) {
-			let t = b_(e, "-->", s + 4, "Comment is not closed.");
+			let t = S_(e, "-->", s + 4, "Comment is not closed.");
 			if (i.commentPropName) {
 				let a = e.substring(s + 4, t - 2);
 				r = this.saveTextToParentTag(r, n, this.readonlyMatcher), n.add(i.commentPropName, [{ [i.textNodeName]: a }]);
@@ -20357,25 +20494,25 @@ var m_ = function(e) {
 			let t = a.readDocType(e, s);
 			this.entityDecoder.addInputEntities(t.entities), s = t.i;
 		} else if (c === 33 && e.charCodeAt(s + 2) === 91) {
-			let t = b_(e, "]]>", s, "CDATA is not closed.") - 2, a = e.substring(s + 9, t);
+			let t = S_(e, "]]>", s, "CDATA is not closed.") - 2, a = e.substring(s + 9, t);
 			r = this.saveTextToParentTag(r, n, this.readonlyMatcher);
 			let o = this.parseTextData(a, n.tagname, this.readonlyMatcher, !0, !1, !0, !0);
 			o ??= "", i.cdataPropName ? n.add(i.cdataPropName, [{ [i.textNodeName]: a }]) : n.add(i.textNodeName, o), s = t + 2;
 		} else {
-			let a = S_(e, s, i.removeNSPrefix);
+			let a = w_(e, s, i.removeNSPrefix);
 			if (!a) {
 				let t = e.substring(Math.max(0, s - 50), Math.min(o, s + 50));
 				throw Error(`readTagExp returned undefined at position ${s}. Context: "${t}"`);
 			}
 			let c = a.tagName, l = a.rawTagName, u = a.tagExp, d = a.attrExpPresent, f = a.closeIndex;
-			if ({tagName: c, tagExp: u} = T_(i.transformTagName, c, u, i), i.strictReservedNames && (c === i.commentPropName || c === i.cdataPropName || c === i.textNodeName || c === i.attributesGroupName)) throw Error(`Invalid tag name: ${c}`);
+			if ({tagName: c, tagExp: u} = D_(i.transformTagName, c, u, i), i.strictReservedNames && (c === i.commentPropName || c === i.cdataPropName || c === i.textNodeName || c === i.attributesGroupName)) throw Error(`Invalid tag name: ${c}`);
 			n && r && n.tagname !== "!xml" && (r = this.saveTextToParentTag(r, n, this.readonlyMatcher, !1));
 			let p = n;
 			p && i.unpairedTagsSet.has(p.tagname) && (n = this.tagsNodeStack.pop(), this.matcher.pop());
 			let m = !1;
 			u.length > 0 && u.lastIndexOf("/") === u.length - 1 && (m = !0, c[c.length - 1] === "/" ? (c = c.substr(0, c.length - 1), u = c) : u = u.substr(0, u.length - 1), d = c !== u);
 			let h = null, g;
-			g = c_(l), c !== t.tagname && this.matcher.push(c, {}, g), c !== u && d && (h = this.buildAttributesMap(u, this.matcher, c), h && s_(h, i)), c !== t.tagname && (this.isCurrentNodeStopNode = this.isItStopNode());
+			g = u_(l), c !== t.tagname && this.matcher.push(c, {}, g), c !== u && d && (h = this.buildAttributesMap(u, this.matcher, c), h && l_(h, i)), c !== t.tagname && (this.isCurrentNodeStopNode = this.isItStopNode());
 			let _ = s;
 			if (this.isCurrentNodeStopNode) {
 				let t = "";
@@ -20386,19 +20523,19 @@ var m_ = function(e) {
 					if (!n) throw Error(`Unexpected end of ${l}`);
 					s = n.i, t = n.tagContent;
 				}
-				let r = new ig(c);
+				let r = new og(c);
 				h && (r[":@"] = h), r.add(i.textNodeName, t), this.matcher.pop(), this.isCurrentNodeStopNode = !1, this.addChild(n, r, this.readonlyMatcher, _), i.captureMetaData && n.addEndIndex(s + 1);
 			} else {
 				if (m) {
-					({tagName: c, tagExp: u} = T_(i.transformTagName, c, u, i));
-					let e = new ig(c);
+					({tagName: c, tagExp: u} = D_(i.transformTagName, c, u, i));
+					let e = new og(c);
 					h && (e[":@"] = h), this.addChild(n, e, this.readonlyMatcher, _), i.captureMetaData && n.addEndIndex(f + 1), this.matcher.pop(), this.isCurrentNodeStopNode = !1;
 				} else if (i.unpairedTagsSet.has(c)) {
-					let e = new ig(c);
+					let e = new og(c);
 					h && (e[":@"] = h), this.addChild(n, e, this.readonlyMatcher, _), i.captureMetaData && n.addEndIndex(a.closeIndex + 1), this.matcher.pop(), this.isCurrentNodeStopNode = !1, s = a.closeIndex;
 					continue;
 				} else {
-					let e = new ig(c);
+					let e = new og(c);
 					if (this.tagsNodeStack.length > i.maxNestedTags) throw Error("Maximum nested tags exceeded");
 					this.tagsNodeStack.push(n), h && (e[":@"] = h), this.addChild(n, e, this.readonlyMatcher, _), n = e;
 				}
@@ -20408,12 +20545,12 @@ var m_ = function(e) {
 	} else r += e[s];
 	return t.child;
 };
-function h_(e, t, n, r) {
+function __(e, t, n, r) {
 	this.options.captureMetaData || (r = void 0);
 	let i = this.options.jPath ? n.toString() : n, a = this.options.updateTag(t.tagname, i, t[":@"]);
 	a === !1 || (typeof a == "string" && (t.tagname = a), e.addChild(t, r));
 }
-function g_(e, t, n) {
+function v_(e, t, n) {
 	let r = this.options.processEntities;
 	if (!r || !r.enabled) return e;
 	if (r.allowedTags) {
@@ -20426,13 +20563,13 @@ function g_(e, t, n) {
 	}
 	return this.entityDecoder.decode(e);
 }
-function __(e, t, n, r) {
+function y_(e, t, n, r) {
 	return e &&= (r === void 0 && (r = t.child.length === 0), e = this.parseTextData(e, t.tagname, n, !1, t[":@"] ? Object.keys(t[":@"]).length !== 0 : !1, r), e !== void 0 && e !== "" && t.add(this.options.textNodeName, e), "");
 }
-function v_() {
+function b_() {
 	return this.stopNodeExpressionsSet.size !== 0 && this.matcher.matchesAny(this.stopNodeExpressionsSet);
 }
-function y_(e, t, n = ">") {
+function x_(e, t, n = ">") {
 	let r = 0, i = e.length, a = n.charCodeAt(0), o = n.length > 1 ? n.charCodeAt(1) : -1, s = "", c = t;
 	for (let n = t; n < i; n++) {
 		let t = e.charCodeAt(n);
@@ -20451,18 +20588,18 @@ function y_(e, t, n = ">") {
 		} else t === 9 && !r && (s += e.substring(c, n) + " ", c = n + 1);
 	}
 }
-function b_(e, t, n, r) {
+function S_(e, t, n, r) {
 	let i = e.indexOf(t, n);
 	if (i === -1) throw Error(r);
 	return i + t.length - 1;
 }
-function x_(e, t, n, r) {
+function C_(e, t, n, r) {
 	let i = e.indexOf(t, n);
 	if (i === -1) throw Error(r);
 	return i;
 }
-function S_(e, t, n, r = ">") {
-	let i = y_(e, t + 1, r);
+function w_(e, t, n, r = ">") {
+	let i = x_(e, t + 1, r);
 	if (!i) return;
 	let a = i.data, o = i.index, s = a.search(/\s/), c = a, l = !0;
 	s !== -1 && (c = a.substring(0, s), a = a.substring(s + 1).trimStart());
@@ -20479,49 +20616,49 @@ function S_(e, t, n, r = ">") {
 		rawTagName: u
 	};
 }
-function C_(e, t, n) {
+function T_(e, t, n) {
 	let r = n, i = 1, a = e.length;
 	for (; n < a; n++) if (e[n] === "<") {
 		let a = e.charCodeAt(n + 1);
 		if (a === 47) {
-			let a = x_(e, ">", n, `${t} is not closed`);
+			let a = C_(e, ">", n, `${t} is not closed`);
 			if (e.substring(n + 2, a).trim() === t && (i--, i === 0)) return {
 				tagContent: e.substring(r, n),
 				i: a
 			};
 			n = a;
-		} else if (a === 63) n = b_(e, "?>", n + 1, "StopNode is not closed.");
-		else if (a === 33 && e.charCodeAt(n + 2) === 45 && e.charCodeAt(n + 3) === 45) n = b_(e, "-->", n + 3, "StopNode is not closed.");
-		else if (a === 33 && e.charCodeAt(n + 2) === 91) n = b_(e, "]]>", n, "StopNode is not closed.") - 2;
+		} else if (a === 63) n = S_(e, "?>", n + 1, "StopNode is not closed.");
+		else if (a === 33 && e.charCodeAt(n + 2) === 45 && e.charCodeAt(n + 3) === 45) n = S_(e, "-->", n + 3, "StopNode is not closed.");
+		else if (a === 33 && e.charCodeAt(n + 2) === 91) n = S_(e, "]]>", n, "StopNode is not closed.") - 2;
 		else {
-			let r = S_(e, n, !1);
+			let r = w_(e, n, !1);
 			r && ((r && r.tagName) === t && r.tagExp[r.tagExp.length - 1] !== "/" && i++, n = r.closeIndex);
 		}
 	}
 }
-function w_(e, t, n) {
+function E_(e, t, n) {
 	if (t && typeof e == "string") {
 		let t = e.trim();
-		return t === "true" || t !== "false" && Pg(e, n);
+		return t === "true" || t !== "false" && Ig(e, n);
 	}
-	return _h(e) ? e : "";
+	return yh(e) ? e : "";
 }
-function T_(e, t, n, r) {
+function D_(e, t, n, r) {
 	if (e) {
 		let r = e(t);
 		n === t && (n = r), t = r;
 	}
-	return t = E_(t, r), {
+	return t = O_(t, r), {
 		tagName: t,
 		tagExp: n
 	};
 }
-function E_(e, t) {
-	if (yh.includes(e)) throw Error(`[SECURITY] Invalid name: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`);
-	return vh.includes(e) ? t.onDangerousProperty(e) : e;
-}
-var D_ = ig.getMetaDataSymbol();
 function O_(e, t) {
+	if (xh.includes(e)) throw Error(`[SECURITY] Invalid name: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`);
+	return bh.includes(e) ? t.onDangerousProperty(e) : e;
+}
+var k_ = og.getMetaDataSymbol();
+function A_(e, t) {
 	if (!e || typeof e != "object") return {};
 	if (!t) return e;
 	let n = {};
@@ -20531,22 +20668,22 @@ function O_(e, t) {
 	} else n[r] = e[r];
 	return n;
 }
-function k_(e, t, n, r) {
-	return A_(e, t, n, r);
+function j_(e, t, n, r) {
+	return M_(e, t, n, r);
 }
-function A_(e, t, n, r) {
+function M_(e, t, n, r) {
 	let i, a = {};
 	for (let o = 0; o < e.length; o++) {
-		let s = e[o], c = j_(s);
+		let s = e[o], c = N_(s);
 		if (c !== void 0 && c !== t.textNodeName) {
-			let e = O_(s[":@"] || {}, t.attributeNamePrefix);
+			let e = A_(s[":@"] || {}, t.attributeNamePrefix);
 			n.push(c, e);
 		}
 		if (c === t.textNodeName) i === void 0 ? i = s[c] : i += "" + s[c];
 		else if (c === void 0) continue;
 		else if (s[c]) {
-			let e = A_(s[c], t, n, r), i = N_(e, t);
-			if (Object.keys(e).length === 0 && t.alwaysCreateTextNode && (e[t.textNodeName] = ""), s[":@"] ? M_(e, s[":@"], r, t) : Object.keys(e).length === 1 && e[t.textNodeName] !== void 0 && !t.alwaysCreateTextNode ? e = e[t.textNodeName] : Object.keys(e).length === 0 && (t.alwaysCreateTextNode ? e[t.textNodeName] = "" : e = ""), s[D_] !== void 0 && typeof e == "object" && e && (e[D_] = s[D_]), a[c] !== void 0 && Object.prototype.hasOwnProperty.call(a, c)) Array.isArray(a[c]) || (a[c] = [a[c]]), a[c].push(e);
+			let e = M_(s[c], t, n, r), i = F_(e, t);
+			if (Object.keys(e).length === 0 && t.alwaysCreateTextNode && (e[t.textNodeName] = ""), s[":@"] ? P_(e, s[":@"], r, t) : Object.keys(e).length === 1 && e[t.textNodeName] !== void 0 && !t.alwaysCreateTextNode ? e = e[t.textNodeName] : Object.keys(e).length === 0 && (t.alwaysCreateTextNode ? e[t.textNodeName] = "" : e = ""), s[k_] !== void 0 && typeof e == "object" && e && (e[k_] = s[k_]), a[c] !== void 0 && Object.prototype.hasOwnProperty.call(a, c)) Array.isArray(a[c]) || (a[c] = [a[c]]), a[c].push(e);
 			else {
 				let n = t.jPath ? r.toString() : r;
 				a[c] = t.isArray(c, n, i) ? [e] : e;
@@ -20556,14 +20693,14 @@ function A_(e, t, n, r) {
 	}
 	return typeof i == "string" ? i.length > 0 && (a[t.textNodeName] = i) : i !== void 0 && (a[t.textNodeName] = i), a;
 }
-function j_(e) {
+function N_(e) {
 	let t = Object.keys(e);
 	for (let e = 0; e < t.length; e++) {
 		let n = t[e];
 		if (n !== ":@") return n;
 	}
 }
-function M_(e, t, n, r) {
+function P_(e, t, n, r) {
 	if (t) {
 		let i = Object.keys(t), a = i.length;
 		for (let o = 0; o < a; o++) {
@@ -20572,24 +20709,24 @@ function M_(e, t, n, r) {
 		}
 	}
 }
-function N_(e, t) {
+function F_(e, t) {
 	let { textNodeName: n } = t, r = Object.keys(e).length;
 	return !!(r === 0 || r === 1 && (e[n] || typeof e[n] == "boolean" || e[n] === 0));
 }
-var P_ = class {
+var I_ = class {
 	constructor(e) {
-		this.externalEntities = {}, this.options = ng(e);
+		this.externalEntities = {}, this.options = ig(e);
 	}
 	parse(e, t) {
 		if (typeof e != "string" && e.toString) e = e instanceof Uint8Array && !(typeof Buffer < "u" && Buffer.isBuffer(e)) ? new TextDecoder("utf-8", { ignoreBOM: !0 }).decode(e) : e.toString();
 		else if (typeof e != "string") throw Error("XML data is accepted in String or Bytes[] form.");
 		if (t) {
 			t === !0 && (t = {});
-			let n = xh(e, t);
+			let n = Ch(e, t);
 			if (n !== !0) throw Error(`${n.err.msg}:${n.err.line}:${n.err.col}`);
 		}
-		let n = new l_(this.options, this.externalEntities), r = n.parseXml(e);
-		return this.options.preserveOrder || r === void 0 ? r : k_(r, this.options, n.matcher, n.readonlyMatcher);
+		let n = new d_(this.options, this.externalEntities), r = n.parseXml(e);
+		return this.options.preserveOrder || r === void 0 ? r : j_(r, this.options, n.matcher, n.readonlyMatcher);
 	}
 	addEntity(e, t) {
 		if (t.indexOf("&") !== -1) throw Error("Entity value can't have '&'");
@@ -20598,19 +20735,19 @@ var P_ = class {
 		this.externalEntities[e] = t;
 	}
 	static getMetaDataSymbol() {
-		return ig.getMetaDataSymbol();
+		return og.getMetaDataSymbol();
 	}
 };
-function F_(e) {
+function L_(e) {
 	return String(e).replace(/--/g, "- -").replace(/--/g, "- -").replace(/-$/, "- ");
 }
-function I_(e) {
+function R_(e) {
 	return String(e).replace(/\]\]>/g, "]]]]><![CDATA[>");
 }
-function L_(e) {
+function z_(e) {
 	return String(e).replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
-var R_ = ":A-Za-z_À-ÖØ-öø-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�", z_ = R_ + "\\-\\.\\d·̀-ͯ‿-⁀", B_ = ":A-Za-z_À-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�𐀀-󯿿", V_ = B_ + "\\-\\.\\d·̀-ͯ҇‿-⁀", H_ = (e, t, n = "") => {
+var B_ = ":A-Za-z_À-ÖØ-öø-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�", V_ = B_ + "\\-\\.\\d·̀-ͯ‿-⁀", H_ = ":A-Za-z_À-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�𐀀-󯿿", U_ = H_ + "\\-\\.\\d·̀-ͯ҇‿-⁀", W_ = (e, t, n = "") => {
 	let r = `[${e.replace(":", "")}][${t.replace(":", "")}]*`;
 	return {
 		name: RegExp(`^[${e}][${t}]*$`, n),
@@ -20619,11 +20756,11 @@ var R_ = ":A-Za-z_À-ÖØ-öø-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈
 		nmToken: RegExp(`^[${t}]+$`, n),
 		nmTokens: RegExp(`^[${t}]+(?:\\s+[${t}]+)*$`, n)
 	};
-}, U_ = H_(R_, z_), W_ = H_(B_, V_, "u"), G_ = (e = "1.0") => e === "1.1" ? W_ : U_, K_ = (e, { xmlVersion: t = "1.0" } = {}) => G_(t).qName.test(e), q_ = "\n";
-function J_(e, t) {
+}, G_ = W_(B_, V_), K_ = W_(H_, U_, "u"), q_ = (e = "1.0") => e === "1.1" ? K_ : G_, J_ = (e, { xmlVersion: t = "1.0" } = {}) => q_(t).qName.test(e), Y_ = "\n";
+function X_(e, t) {
 	if (!Array.isArray(e) || e.length === 0) return "1.0";
 	let n = e[0];
-	if (t1(n) === "?xml") {
+	if (r1(n) === "?xml") {
 		let e = n[":@"];
 		if (e) {
 			let n = t.attributeNamePrefix + "version";
@@ -20632,136 +20769,136 @@ function J_(e, t) {
 	}
 	return "1.0";
 }
-function Y_(e, t, n, r, i) {
-	return !n.sanitizeName || K_(e, { xmlVersion: i }) ? e : n.sanitizeName(e, {
+function Z_(e, t, n, r, i) {
+	return !n.sanitizeName || J_(e, { xmlVersion: i }) ? e : n.sanitizeName(e, {
 		isAttribute: t,
 		matcher: r.readOnly()
 	});
 }
-function X_(e, t) {
+function Q_(e, t) {
 	let n = "";
-	t.format && (n = q_);
+	t.format && (n = Y_);
 	let r = [];
 	if (t.stopNodes && Array.isArray(t.stopNodes)) for (let e = 0; e < t.stopNodes.length; e++) {
 		let n = t.stopNodes[e];
-		typeof n == "string" ? r.push(new Vg(n)) : n instanceof Vg && r.push(n);
+		typeof n == "string" ? r.push(new Ug(n)) : n instanceof Ug && r.push(n);
 	}
-	let i = J_(e, t), a = new Wg();
-	return Z_(e, t, n, a, r, i);
+	let i = X_(e, t), a = new Kg();
+	return $_(e, t, n, a, r, i);
 }
-function Z_(e, t, n, r, i, a) {
+function $_(e, t, n, r, i, a) {
 	let o = "", s = !1;
 	if (t.maxNestedTags && r.getDepth() > t.maxNestedTags) throw Error("Maximum nested tags exceeded");
 	if (!Array.isArray(e)) {
 		if (e != null) {
 			let n = e.toString();
-			return n = i1(n, t);
+			return n = o1(n, t);
 		}
 		return "";
 	}
 	for (let c = 0; c < e.length; c++) {
-		let l = e[c], u = t1(l);
+		let l = e[c], u = r1(l);
 		if (u === void 0) continue;
-		let d = u === t.textNodeName || u === t.cdataPropName || u === t.commentPropName || u[0] === "?" ? u : Y_(u, !1, t, r, a), f = Q_(l[":@"], t);
+		let d = u === t.textNodeName || u === t.cdataPropName || u === t.commentPropName || u[0] === "?" ? u : Z_(u, !1, t, r, a), f = e1(l[":@"], t);
 		r.push(d, f);
-		let p = r1(r, i);
+		let p = a1(r, i);
 		if (d === t.textNodeName) {
 			let e = l[u];
-			p || (e = t.tagValueProcessor(d, e), e = i1(e, t)), s && (o += n), o += e, s = !1, r.pop();
+			p || (e = t.tagValueProcessor(d, e), e = o1(e, t)), s && (o += n), o += e, s = !1, r.pop();
 			continue;
 		}
 		if (d === t.cdataPropName) {
 			s && (o += n);
-			let e = I_(l[u][0][t.textNodeName]);
+			let e = R_(l[u][0][t.textNodeName]);
 			o += `<![CDATA[${e}]]>`, s = !1, r.pop();
 			continue;
 		}
 		if (d === t.commentPropName) {
-			let e = F_(l[u][0][t.textNodeName]);
+			let e = L_(l[u][0][t.textNodeName]);
 			o += n + `<!--${e}-->`, s = !0, r.pop();
 			continue;
 		}
 		if (d[0] === "?") {
-			let e = n1(l[":@"], t, p, r, a);
+			let e = i1(l[":@"], t, p, r, a);
 			o += (d === "?xml" ? "" : n) + `<${d}${e}?>`, s = !0, r.pop();
 			continue;
 		}
 		let m = n;
 		m !== "" && (m += t.indentBy);
-		let h = n + `<${d}${n1(l[":@"], t, p, r, a)}`, g;
-		g = p ? $_(l[u], t) : Z_(l[u], t, m, r, i, a), t.unpairedTags.indexOf(d) === -1 ? (!g || g.length === 0) && t.suppressEmptyNode ? o += h + "/>" : g && g.endsWith(">") ? o += h + `>${g}${n}</${d}>` : (o += h + ">", g && n !== "" && (g.includes("/>") || g.includes("</")) ? o += n + t.indentBy + g + n : o += g, o += `</${d}>`) : t.suppressUnpairedNode ? o += h + ">" : o += h + "/>", s = !0, r.pop();
+		let h = n + `<${d}${i1(l[":@"], t, p, r, a)}`, g;
+		g = p ? t1(l[u], t) : $_(l[u], t, m, r, i, a), t.unpairedTags.indexOf(d) === -1 ? (!g || g.length === 0) && t.suppressEmptyNode ? o += h + "/>" : g && g.endsWith(">") ? o += h + `>${g}${n}</${d}>` : (o += h + ">", g && n !== "" && (g.includes("/>") || g.includes("</")) ? o += n + t.indentBy + g + n : o += g, o += `</${d}>`) : t.suppressUnpairedNode ? o += h + ">" : o += h + "/>", s = !0, r.pop();
 	}
 	return o;
 }
-function Q_(e, t) {
+function e1(e, t) {
 	if (!e || t.ignoreAttributes) return null;
 	let n = {}, r = !1;
 	for (let i in e) {
 		if (!Object.prototype.hasOwnProperty.call(e, i)) continue;
 		let a = i.startsWith(t.attributeNamePrefix) ? i.substr(t.attributeNamePrefix.length) : i;
-		n[a] = L_(e[i]), r = !0;
+		n[a] = z_(e[i]), r = !0;
 	}
 	return r ? n : null;
 }
-function $_(e, t) {
+function t1(e, t) {
 	if (!Array.isArray(e)) return e == null ? "" : e.toString();
 	let n = "";
 	for (let r = 0; r < e.length; r++) {
-		let i = e[r], a = t1(i);
+		let i = e[r], a = r1(i);
 		if (a === t.textNodeName) n += i[a];
 		else if (a === t.cdataPropName) n += i[a][0][t.textNodeName];
 		else if (a === t.commentPropName) n += i[a][0][t.textNodeName];
 		else if (a && a[0] === "?") continue;
 		else if (a) {
-			let e = e1(i[":@"], t), r = $_(i[a], t);
+			let e = n1(i[":@"], t), r = t1(i[a], t);
 			!r || r.length === 0 ? n += `<${a}${e}/>` : n += `<${a}${e}>${r}</${a}>`;
 		}
 	}
 	return n;
 }
-function e1(e, t) {
+function n1(e, t) {
 	let n = "";
 	if (e && !t.ignoreAttributes) for (let r in e) {
 		if (!Object.prototype.hasOwnProperty.call(e, r)) continue;
 		let i = e[r];
-		i === !0 && t.suppressBooleanAttributes ? n += ` ${r.substr(t.attributeNamePrefix.length)}` : n += ` ${r.substr(t.attributeNamePrefix.length)}="${L_(i)}"`;
+		i === !0 && t.suppressBooleanAttributes ? n += ` ${r.substr(t.attributeNamePrefix.length)}` : n += ` ${r.substr(t.attributeNamePrefix.length)}="${z_(i)}"`;
 	}
 	return n;
 }
-function t1(e) {
+function r1(e) {
 	let t = Object.keys(e);
 	for (let n = 0; n < t.length; n++) {
 		let r = t[n];
 		if (Object.prototype.hasOwnProperty.call(e, r) && r !== ":@") return r;
 	}
 }
-function n1(e, t, n, r, i) {
+function i1(e, t, n, r, i) {
 	let a = "";
 	if (e && !t.ignoreAttributes) for (let o in e) {
 		if (!Object.prototype.hasOwnProperty.call(e, o)) continue;
-		let s = o.substr(t.attributeNamePrefix.length), c = n ? s : Y_(s, !0, t, r, i), l;
-		n ? l = e[o] : (l = t.attributeValueProcessor(o, e[o]), l = i1(l, t)), l === !0 && t.suppressBooleanAttributes ? a += ` ${c}` : a += ` ${c}="${L_(l)}"`;
+		let s = o.substr(t.attributeNamePrefix.length), c = n ? s : Z_(s, !0, t, r, i), l;
+		n ? l = e[o] : (l = t.attributeValueProcessor(o, e[o]), l = o1(l, t)), l === !0 && t.suppressBooleanAttributes ? a += ` ${c}` : a += ` ${c}="${z_(l)}"`;
 	}
 	return a;
 }
-function r1(e, t) {
+function a1(e, t) {
 	if (!t || t.length === 0) return !1;
 	for (let n = 0; n < t.length; n++) if (e.matches(t[n])) return !0;
 	return !1;
 }
-function i1(e, t) {
+function o1(e, t) {
 	if (e && e.length > 0 && t.processEntities) for (let n = 0; n < t.entities.length; n++) {
 		let r = t.entities[n];
 		e = e.replace(r.regex, r.val);
 	}
 	return e;
 }
-function a1(e) {
+function s1(e) {
 	return typeof e == "function" ? e : Array.isArray(e) ? (t) => {
 		for (let n of e) if (typeof n == "string" && t === n || n instanceof RegExp && n.test(t)) return !0;
 	} : () => !1;
 }
-var o1 = {
+var c1 = {
 	attributeNamePrefix: "@_",
 	attributesGroupName: !1,
 	textNodeName: "#text",
@@ -20810,18 +20947,18 @@ var o1 = {
 	jPath: !0,
 	sanitizeName: !1
 };
-function s1(e) {
-	if (this.options = Object.assign({}, o1, e), this.options.stopNodes && Array.isArray(this.options.stopNodes) && (this.options.stopNodes = this.options.stopNodes.map((e) => typeof e == "string" && e.startsWith("*.") ? ".." + e.substring(2) : e)), this.stopNodeExpressions = [], this.options.stopNodes && Array.isArray(this.options.stopNodes)) for (let e = 0; e < this.options.stopNodes.length; e++) {
+function l1(e) {
+	if (this.options = Object.assign({}, c1, e), this.options.stopNodes && Array.isArray(this.options.stopNodes) && (this.options.stopNodes = this.options.stopNodes.map((e) => typeof e == "string" && e.startsWith("*.") ? ".." + e.substring(2) : e)), this.stopNodeExpressions = [], this.options.stopNodes && Array.isArray(this.options.stopNodes)) for (let e = 0; e < this.options.stopNodes.length; e++) {
 		let t = this.options.stopNodes[e];
-		typeof t == "string" ? this.stopNodeExpressions.push(new Vg(t)) : t instanceof Vg && this.stopNodeExpressions.push(t);
+		typeof t == "string" ? this.stopNodeExpressions.push(new Ug(t)) : t instanceof Ug && this.stopNodeExpressions.push(t);
 	}
 	this.options.ignoreAttributes === !0 || this.options.attributesGroupName ? this.isAttribute = function() {
 		return !1;
-	} : (this.ignoreAttributesFn = a1(this.options.ignoreAttributes), this.attrPrefixLen = this.options.attributeNamePrefix.length, this.isAttribute = f1), this.processTextOrObjNode = u1, this.options.format ? (this.indentate = d1, this.tagEndChar = ">\n", this.newLine = "\n") : (this.indentate = function() {
+	} : (this.ignoreAttributesFn = s1(this.options.ignoreAttributes), this.attrPrefixLen = this.options.attributeNamePrefix.length, this.isAttribute = m1), this.processTextOrObjNode = f1, this.options.format ? (this.indentate = p1, this.tagEndChar = ">\n", this.newLine = "\n") : (this.indentate = function() {
 		return "";
 	}, this.tagEndChar = ">", this.newLine = "");
 }
-function c1(e, t) {
+function u1(e, t) {
 	let n = e["?xml"];
 	if (n && typeof n == "object") {
 		if (t.attributesGroupName && n[t.attributesGroupName]) {
@@ -20833,33 +20970,33 @@ function c1(e, t) {
 	}
 	return "1.0";
 }
-function l1(e, t, n, r, i) {
-	return !n.sanitizeName || K_(e, { xmlVersion: i }) ? e : n.sanitizeName(e, {
+function d1(e, t, n, r, i) {
+	return !n.sanitizeName || J_(e, { xmlVersion: i }) ? e : n.sanitizeName(e, {
 		isAttribute: t,
 		matcher: r.readOnly()
 	});
 }
-s1.prototype.build = function(e) {
-	if (this.options.preserveOrder) return X_(e, this.options);
+l1.prototype.build = function(e) {
+	if (this.options.preserveOrder) return Q_(e, this.options);
 	{
 		Array.isArray(e) && this.options.arrayNodeName && this.options.arrayNodeName.length > 1 && (e = { [this.options.arrayNodeName]: e });
-		let t = new Wg(), n = c1(e, this.options);
+		let t = new Kg(), n = u1(e, this.options);
 		return this.j2x(e, 0, t, n).val;
 	}
-}, s1.prototype.j2x = function(e, t, n, r) {
+}, l1.prototype.j2x = function(e, t, n, r) {
 	let i = "", a = "";
 	if (this.options.maxNestedTags && n.getDepth() >= this.options.maxNestedTags) throw Error("Maximum nested tags exceeded");
 	let o = this.options.jPath ? n.toString() : n, s = this.checkStopNode(n);
 	for (let c in e) {
 		if (!Object.prototype.hasOwnProperty.call(e, c)) continue;
-		let l = c === this.options.textNodeName || c === this.options.cdataPropName || c === this.options.commentPropName || this.options.attributesGroupName && c === this.options.attributesGroupName || this.isAttribute(c) || c[0] === "?" ? c : l1(c, !1, this.options, n, r);
+		let l = c === this.options.textNodeName || c === this.options.cdataPropName || c === this.options.commentPropName || this.options.attributesGroupName && c === this.options.attributesGroupName || this.isAttribute(c) || c[0] === "?" ? c : d1(c, !1, this.options, n, r);
 		if (e[c] === void 0) this.isAttribute(c) && (a += "");
 		else if (e[c] === null) this.isAttribute(c) || l === this.options.cdataPropName || l === this.options.commentPropName ? a += "" : l[0] === "?" ? a += this.indentate(t) + "<" + l + "?" + this.tagEndChar : a += this.indentate(t) + "<" + l + "/" + this.tagEndChar;
 		else if (e[c] instanceof Date) a += this.buildTextValNode(e[c], l, "", t, n);
 		else if (typeof e[c] != "object") {
 			let u = this.isAttribute(c);
 			if (u && !this.ignoreAttributesFn(u, o)) {
-				let t = l1(u, !0, this.options, n, r);
+				let t = d1(u, !0, this.options, n, r);
 				i += this.buildAttrPairStr(t, "" + e[c], s);
 			} else if (!u) {
 				if (c === this.options.textNodeName) {
@@ -20903,7 +21040,7 @@ s1.prototype.build = function(e) {
 		} else if (this.options.attributesGroupName && c === this.options.attributesGroupName) {
 			let t = Object.keys(e[c]), a = t.length;
 			for (let o = 0; o < a; o++) {
-				let a = l1(t[o], !0, this.options, n, r);
+				let a = d1(t[o], !0, this.options, n, r);
 				i += this.buildAttrPairStr(a, "" + e[c][t[o]], s);
 			}
 		} else a += this.processTextOrObjNode(e[c], l, t, n, r);
@@ -20912,10 +21049,10 @@ s1.prototype.build = function(e) {
 		attrStr: i,
 		val: a
 	};
-}, s1.prototype.buildAttrPairStr = function(e, t, n) {
-	return n || (t = this.options.attributeValueProcessor(e, "" + t), t = this.replaceEntitiesValue(t)), this.options.suppressBooleanAttributes && t === "true" ? " " + e : " " + e + "=\"" + L_(t) + "\"";
+}, l1.prototype.buildAttrPairStr = function(e, t, n) {
+	return n || (t = this.options.attributeValueProcessor(e, "" + t), t = this.replaceEntitiesValue(t)), this.options.suppressBooleanAttributes && t === "true" ? " " + e : " " + e + "=\"" + z_(t) + "\"";
 };
-function u1(e, t, n, r, i) {
+function f1(e, t, n, r, i) {
 	let a = this.extractAttributes(e);
 	if (r.push(t, a), this.checkStopNode(r)) {
 		let i = this.buildRawContent(e), a = this.buildAttributesForStopNode(e);
@@ -20924,7 +21061,7 @@ function u1(e, t, n, r, i) {
 	let o = this.j2x(e, n + 1, r, i);
 	return r.pop(), t[0] === "?" ? this.buildTextValNode("", t, o.attrStr, n, r) : e[this.options.textNodeName] !== void 0 && Object.keys(e).length === 1 ? this.buildTextValNode(e[this.options.textNodeName], t, o.attrStr, n, r) : this.buildObjectNode(o.val, t, o.attrStr, n);
 }
-s1.prototype.extractAttributes = function(e) {
+l1.prototype.extractAttributes = function(e) {
 	if (!e || typeof e != "object") return null;
 	let t = {}, n = !1;
 	if (this.options.attributesGroupName && e[this.options.attributesGroupName]) {
@@ -20932,15 +21069,15 @@ s1.prototype.extractAttributes = function(e) {
 		for (let e in r) {
 			if (!Object.prototype.hasOwnProperty.call(r, e)) continue;
 			let i = e.startsWith(this.options.attributeNamePrefix) ? e.substring(this.options.attributeNamePrefix.length) : e;
-			t[i] = L_(r[e]), n = !0;
+			t[i] = z_(r[e]), n = !0;
 		}
 	} else for (let r in e) {
 		if (!Object.prototype.hasOwnProperty.call(e, r)) continue;
 		let i = this.isAttribute(r);
-		i && (t[i] = L_(e[r]), n = !0);
+		i && (t[i] = z_(e[r]), n = !0);
 	}
 	return n ? t : null;
-}, s1.prototype.buildRawContent = function(e) {
+}, l1.prototype.buildRawContent = function(e) {
 	if (typeof e == "string") return e;
 	if (typeof e != "object" || !e) return String(e);
 	if (e[this.options.textNodeName] !== void 0) return e[this.options.textNodeName];
@@ -20961,7 +21098,7 @@ s1.prototype.extractAttributes = function(e) {
 		} else t += `<${n}>${r}</${n}>`;
 	}
 	return t;
-}, s1.prototype.buildAttributesForStopNode = function(e) {
+}, l1.prototype.buildAttributesForStopNode = function(e) {
 	if (!e || typeof e != "object") return "";
 	let t = "";
 	if (this.options.attributesGroupName && e[this.options.attributesGroupName]) {
@@ -20980,27 +21117,27 @@ s1.prototype.extractAttributes = function(e) {
 		}
 	}
 	return t;
-}, s1.prototype.buildObjectNode = function(e, t, n, r) {
+}, l1.prototype.buildObjectNode = function(e, t, n, r) {
 	if (e === "") return t[0] === "?" ? this.indentate(r) + "<" + t + n + "?" + this.tagEndChar : this.indentate(r) + "<" + t + n + this.closeTag(t) + this.tagEndChar;
 	if (t[0] === "?") return this.indentate(r) + "<" + t + n + "?" + this.tagEndChar;
 	{
 		let i = "</" + t + this.tagEndChar, a = "";
 		return t[0] === "?" && (a = "?", i = ""), (n || n === "") && e.indexOf("<") === -1 ? this.indentate(r) + "<" + t + n + a + ">" + e + i : this.options.commentPropName !== !1 && t === this.options.commentPropName && a.length === 0 ? this.indentate(r) + `<!--${e}-->` + this.newLine : this.indentate(r) + "<" + t + n + a + this.tagEndChar + e + this.indentate(r) + i;
 	}
-}, s1.prototype.closeTag = function(e) {
+}, l1.prototype.closeTag = function(e) {
 	let t = "";
 	return this.options.unpairedTags.indexOf(e) === -1 ? t = this.options.suppressEmptyNode ? "/" : `></${e}` : this.options.suppressUnpairedNode || (t = "/"), t;
-}, s1.prototype.checkStopNode = function(e) {
+}, l1.prototype.checkStopNode = function(e) {
 	if (!this.stopNodeExpressions || this.stopNodeExpressions.length === 0) return !1;
 	for (let t = 0; t < this.stopNodeExpressions.length; t++) if (e.matches(this.stopNodeExpressions[t])) return !0;
 	return !1;
-}, s1.prototype.buildTextValNode = function(e, t, n, r, i) {
+}, l1.prototype.buildTextValNode = function(e, t, n, r, i) {
 	if (this.options.cdataPropName !== !1 && t === this.options.cdataPropName) {
-		let t = I_(e);
+		let t = R_(e);
 		return this.indentate(r) + `<![CDATA[${t}]]>` + this.newLine;
 	}
 	if (this.options.commentPropName !== !1 && t === this.options.commentPropName) {
-		let t = F_(e);
+		let t = L_(e);
 		return this.indentate(r) + `<!--${t}-->` + this.newLine;
 	}
 	if (t[0] === "?") return this.indentate(r) + "<" + t + n + "?" + this.tagEndChar;
@@ -21008,21 +21145,21 @@ s1.prototype.extractAttributes = function(e) {
 		let i = this.options.tagValueProcessor(t, e);
 		return i = this.replaceEntitiesValue(i), i === "" ? this.indentate(r) + "<" + t + n + this.closeTag(t) + this.tagEndChar : this.indentate(r) + "<" + t + n + ">" + i + "</" + t + this.tagEndChar;
 	}
-}, s1.prototype.replaceEntitiesValue = function(e) {
+}, l1.prototype.replaceEntitiesValue = function(e) {
 	if (e && e.length > 0 && this.options.processEntities) for (let t = 0; t < this.options.entities.length; t++) {
 		let n = this.options.entities[t];
 		e = e.replace(n.regex, n.val);
 	}
 	return e;
 };
-function d1(e) {
+function p1(e) {
 	return this.options.indentBy.repeat(e);
 }
-function f1(e) {
+function m1(e) {
 	return e.startsWith(this.options.attributeNamePrefix) && e !== this.options.textNodeName ? e.substr(this.attrPrefixLen) : !1;
 }
-var p1 = s1, m1 = { validate: xh };
-function h1(e) {
+var h1 = l1, g1 = { validate: Ch };
+function _1(e) {
 	return {
 		attributesGroupName: "$",
 		textNodeName: e.xmlCharKey ?? "_",
@@ -21030,8 +21167,8 @@ function h1(e) {
 		suppressBooleanAttributes: !1
 	};
 }
-function g1(e = {}) {
-	return Object.assign(Object.assign({}, h1(e)), {
+function v1(e = {}) {
+	return Object.assign(Object.assign({}, _1(e)), {
 		attributeNamePrefix: "@_",
 		format: !0,
 		suppressEmptyNode: !0,
@@ -21040,8 +21177,8 @@ function g1(e = {}) {
 		cdataPropName: e.cdataPropName ?? "__cdata"
 	});
 }
-function _1(e = {}) {
-	return Object.assign(Object.assign({}, h1(e)), {
+function y1(e = {}) {
+	return Object.assign(Object.assign({}, _1(e)), {
 		parseAttributeValue: !1,
 		parseTagValue: !1,
 		attributeNamePrefix: "",
@@ -21050,22 +21187,22 @@ function _1(e = {}) {
 		trimValues: !1
 	});
 }
-function v1(e, t = {}) {
-	let n = g1(t), r = new p1(n), i = { [n.rootNodeName]: e };
+function b1(e, t = {}) {
+	let n = v1(t), r = new h1(n), i = { [n.rootNodeName]: e };
 	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${r.build(i)}`.replace(/\n/g, "");
 }
-async function y1(e, t = {}) {
+async function x1(e, t = {}) {
 	if (!e) throw Error("Document is empty");
-	let n = m1.validate(e);
+	let n = g1.validate(e);
 	if (n !== !0) throw n;
-	let r = new P_(_1(t)).parse(e);
+	let r = new I_(y1(t)).parse(e);
 	if (r["?xml"] && delete r["?xml"], !t.includeRoot) for (let e of Object.keys(r)) {
 		let t = r[e];
 		return typeof t == "object" ? Object.assign({}, t) : t;
 	}
 	return r;
 }
-var b1 = Qd("storage-blob"), x1 = class extends w {
+var S1 = ef("storage-blob"), C1 = class extends w {
 	buffers;
 	byteLength;
 	byteOffsetInCurrentBuffer;
@@ -21094,7 +21231,7 @@ var b1 = Qd("storage-blob"), x1 = class extends w {
 		}
 		t.length > 1 ? this.push(Buffer.concat(t)) : t.length === 1 && this.push(t[0]);
 	}
-}, S1 = ee.constants.MAX_LENGTH, C1 = class {
+}, w1 = ee.constants.MAX_LENGTH, T1 = class {
 	buffers = [];
 	capacity;
 	_size;
@@ -21103,10 +21240,10 @@ var b1 = Qd("storage-blob"), x1 = class extends w {
 	}
 	constructor(e, t, n) {
 		this.capacity = e, this._size = 0;
-		let r = Math.ceil(e / S1);
+		let r = Math.ceil(e / w1);
 		for (let t = 0; t < r; t++) {
-			let n = t === r - 1 ? e % S1 : S1;
-			n === 0 && (n = S1), this.buffers.push(Buffer.allocUnsafe(n));
+			let n = t === r - 1 ? e % w1 : w1;
+			n === 0 && (n = w1), this.buffers.push(Buffer.allocUnsafe(n));
 		}
 		t && this.fill(t, n);
 	}
@@ -21120,9 +21257,9 @@ var b1 = Qd("storage-blob"), x1 = class extends w {
 		e.splice(0, n), e.length > 0 && (e[0] = e[0].slice(a));
 	}
 	getReadableStream() {
-		return new x1(this.buffers, this.size);
+		return new C1(this.buffers, this.size);
 	}
-}, w1 = class {
+}, E1 = class {
 	bufferSize;
 	maxBuffers;
 	readable;
@@ -21171,7 +21308,7 @@ var b1 = Qd("storage-blob"), x1 = class extends w {
 		this.unresolvedDataArray.push(e), this.unresolvedLength += e.length;
 	}
 	shiftBufferFromUnresolvedDataArray(e) {
-		return e ? e.fill(this.unresolvedDataArray, this.unresolvedLength) : e = new C1(this.bufferSize, this.unresolvedDataArray, this.unresolvedLength), this.unresolvedLength -= e.size, e;
+		return e ? e.fill(this.unresolvedDataArray, this.unresolvedLength) : e = new T1(this.bufferSize, this.unresolvedDataArray, this.unresolvedLength), this.unresolvedLength -= e.size, e;
 	}
 	resolveData() {
 		for (; this.unresolvedLength >= this.bufferSize;) {
@@ -21204,11 +21341,11 @@ var b1 = Qd("storage-blob"), x1 = class extends w {
 	reuseBuffer(e) {
 		this.incoming.push(e), !this.isError && this.resolveData() && !this.isStreamEnd && this.readable.resume();
 	}
-}, T1;
-function E1() {
-	return T1 ||= np();
+}, D1;
+function O1() {
+	return D1 ||= ip();
 }
-var D1 = class {
+var k1 = class {
 	_nextPolicy;
 	_options;
 	constructor(e, t) {
@@ -21220,7 +21357,7 @@ var D1 = class {
 	log(e, t) {
 		this._options.log(e, t);
 	}
-}, O1 = { Parameters: {
+}, A1 = { Parameters: {
 	FORCE_BROWSER_NO_CACHE: "_",
 	SIGNATURE: "sig",
 	SNAPSHOT: "snapshot",
@@ -21252,7 +21389,7 @@ var D1 = class {
 	X_MS_VERSION: "x-ms-version",
 	X_MS_CopySourceErrorCode: "x-ms-copy-source-error-code"
 };
-function k1(e, t, n) {
+function j1(e, t, n) {
 	let r = new URL(e), i = encodeURIComponent(t), a = n ? encodeURIComponent(n) : void 0, o = r.search === "" ? "?" : r.search, s = [];
 	for (let e of o.slice(1).split("&")) if (e) {
 		let [t] = e.split("=", 2);
@@ -21260,18 +21397,18 @@ function k1(e, t, n) {
 	}
 	return a && s.push(`${i}=${a}`), r.search = s.length ? `?${s.join("&")}` : "", r.toString();
 }
-function A1(e, t) {
+function M1(e, t) {
 	let n = new URL(e);
 	return n.hostname = t, n.toString();
 }
-function j1(e) {
+function N1(e) {
 	try {
 		return new URL(e).pathname;
 	} catch {
 		return;
 	}
 }
-function M1(e) {
+function P1(e) {
 	let t = new URL(e).search;
 	if (!t) return {};
 	t = t.trim(), t = t.startsWith("?") ? t.substring(1) : t;
@@ -21287,7 +21424,7 @@ function M1(e) {
 	}
 	return r;
 }
-async function N1(e, t, n) {
+async function F1(e, t, n) {
 	return new Promise((r, i) => {
 		let a, o = () => {
 			a !== void 0 && clearTimeout(a), i(n);
@@ -21297,37 +21434,37 @@ async function N1(e, t, n) {
 		}, e), t !== void 0 && t.addEventListener("abort", o);
 	});
 }
-var P1 = class extends D1 {
+var I1 = class extends k1 {
 	constructor(e, t) {
 		super(e, t);
 	}
 	async sendRequest(e) {
-		return bf || ((e.method.toUpperCase() === "GET" || e.method.toUpperCase() === "HEAD") && (e.url = k1(e.url, O1.Parameters.FORCE_BROWSER_NO_CACHE, (/* @__PURE__ */ new Date()).getTime().toString())), e.headers.remove(B.COOKIE), e.headers.remove(B.CONTENT_LENGTH)), this._nextPolicy.sendRequest(e);
+		return Sf || ((e.method.toUpperCase() === "GET" || e.method.toUpperCase() === "HEAD") && (e.url = j1(e.url, A1.Parameters.FORCE_BROWSER_NO_CACHE, (/* @__PURE__ */ new Date()).getTime().toString())), e.headers.remove(B.COOKIE), e.headers.remove(B.CONTENT_LENGTH)), this._nextPolicy.sendRequest(e);
 	}
-}, F1 = class {
+}, L1 = class {
 	create(e, t) {
-		return new P1(e, t);
+		return new I1(e, t);
 	}
-}, I1 = class extends D1 {
+}, R1 = class extends k1 {
 	sendRequest(e) {
 		return this._nextPolicy.sendRequest(this.signRequest(e));
 	}
 	signRequest(e) {
 		return e;
 	}
-}, L1 = class extends I1 {
+}, z1 = class extends R1 {
 	constructor(e, t) {
 		super(e, t);
 	}
-}, R1 = class {
+}, B1 = class {
 	create(e, t) {
 		throw Error("Method should be implemented in children classes.");
 	}
-}, z1 = class extends R1 {
+}, V1 = class extends B1 {
 	create(e, t) {
-		return new L1(e, t);
+		return new z1(e, t);
 	}
-}, B1 = new Uint32Array([
+}, H1 = new Uint32Array([
 	0,
 	0,
 	0,
@@ -21456,7 +21593,7 @@ var P1 = class extends D1 {
 	0,
 	1872,
 	0
-]), V1 = new Uint32Array([
+]), U1 = new Uint32Array([
 	0,
 	0,
 	0,
@@ -21585,7 +21722,7 @@ var P1 = class extends D1 {
 	0,
 	0,
 	0
-]), H1 = new Uint32Array([
+]), W1 = new Uint32Array([
 	0,
 	0,
 	0,
@@ -21715,14 +21852,14 @@ var P1 = class extends D1 {
 	0,
 	0
 ]);
-function U1(e, t) {
-	return W1(e, t) ? -1 : 1;
+function G1(e, t) {
+	return K1(e, t) ? -1 : 1;
 }
-function W1(e, t) {
+function K1(e, t) {
 	let n = [
-		B1,
-		V1,
-		H1
+		H1,
+		U1,
+		W1
 	], r = 0, i = 0, a = 0;
 	for (; r < n.length;) {
 		if (r === n.length - 1 && i !== a) return i > a;
@@ -21735,7 +21872,7 @@ function W1(e, t) {
 	}
 	return !1;
 }
-var G1 = class extends I1 {
+var q1 = class extends R1 {
 	factory;
 	constructor(e, t, n) {
 		super(e, t), this.factory = n;
@@ -21764,16 +21901,16 @@ var G1 = class extends I1 {
 	}
 	getCanonicalizedHeadersString(e) {
 		let t = e.headers.headersArray().filter((e) => e.name.toLowerCase().startsWith(B.PREFIX_FOR_STORAGE));
-		t.sort((e, t) => U1(e.name.toLowerCase(), t.name.toLowerCase())), t = t.filter((e, t, n) => !(t > 0 && e.name.toLowerCase() === n[t - 1].name.toLowerCase()));
+		t.sort((e, t) => G1(e.name.toLowerCase(), t.name.toLowerCase())), t = t.filter((e, t, n) => !(t > 0 && e.name.toLowerCase() === n[t - 1].name.toLowerCase()));
 		let n = "";
 		return t.forEach((e) => {
 			n += `${e.name.toLowerCase().trimRight()}:${e.value.trimLeft()}\n`;
 		}), n;
 	}
 	getCanonicalizedResourceString(e) {
-		let t = j1(e.url) || "/", n = "";
+		let t = N1(e.url) || "/", n = "";
 		n += `/${this.factory.accountName}${t}`;
-		let r = M1(e.url), i = {};
+		let r = P1(e.url), i = {};
 		if (r) {
 			let e = [];
 			for (let t in r) if (Object.prototype.hasOwnProperty.call(r, t)) {
@@ -21785,39 +21922,39 @@ var G1 = class extends I1 {
 		}
 		return n;
 	}
-}, K1 = class extends R1 {
+}, J1 = class extends B1 {
 	accountName;
 	accountKey;
 	constructor(e, t) {
 		super(), this.accountName = e, this.accountKey = Buffer.from(t, "base64");
 	}
 	create(e, t) {
-		return new G1(e, t, this);
+		return new q1(e, t, this);
 	}
 	computeHMACSHA256(e) {
 		return k("sha256", this.accountKey).update(e, "utf8").digest("base64");
 	}
-}, q1 = Qd("storage-common"), J1;
+}, Y1 = ef("storage-common"), X1;
 (function(e) {
 	e[e.EXPONENTIAL = 0] = "EXPONENTIAL", e[e.FIXED = 1] = "FIXED";
-})(J1 ||= {});
-var Y1 = {
+})(X1 ||= {});
+var Z1 = {
 	maxRetryDelayInMs: 12e4,
 	maxTries: 4,
 	retryDelayInMs: 4e3,
-	retryPolicyType: J1.EXPONENTIAL,
+	retryPolicyType: X1.EXPONENTIAL,
 	secondaryHost: "",
 	tryTimeoutInMs: void 0
-}, X1 = new pf("The operation was aborted."), Z1 = class extends D1 {
+}, Q1 = new hf("The operation was aborted."), $1 = class extends k1 {
 	retryOptions;
-	constructor(e, t, n = Y1) {
+	constructor(e, t, n = Z1) {
 		super(e, t), this.retryOptions = {
-			retryPolicyType: n.retryPolicyType ? n.retryPolicyType : Y1.retryPolicyType,
-			maxTries: n.maxTries && n.maxTries >= 1 ? Math.floor(n.maxTries) : Y1.maxTries,
-			tryTimeoutInMs: n.tryTimeoutInMs && n.tryTimeoutInMs >= 0 ? n.tryTimeoutInMs : Y1.tryTimeoutInMs,
-			retryDelayInMs: n.retryDelayInMs && n.retryDelayInMs >= 0 ? Math.min(n.retryDelayInMs, n.maxRetryDelayInMs ? n.maxRetryDelayInMs : Y1.maxRetryDelayInMs) : Y1.retryDelayInMs,
-			maxRetryDelayInMs: n.maxRetryDelayInMs && n.maxRetryDelayInMs >= 0 ? n.maxRetryDelayInMs : Y1.maxRetryDelayInMs,
-			secondaryHost: n.secondaryHost ? n.secondaryHost : Y1.secondaryHost
+			retryPolicyType: n.retryPolicyType ? n.retryPolicyType : Z1.retryPolicyType,
+			maxTries: n.maxTries && n.maxTries >= 1 ? Math.floor(n.maxTries) : Z1.maxTries,
+			tryTimeoutInMs: n.tryTimeoutInMs && n.tryTimeoutInMs >= 0 ? n.tryTimeoutInMs : Z1.tryTimeoutInMs,
+			retryDelayInMs: n.retryDelayInMs && n.retryDelayInMs >= 0 ? Math.min(n.retryDelayInMs, n.maxRetryDelayInMs ? n.maxRetryDelayInMs : Z1.maxRetryDelayInMs) : Z1.retryDelayInMs,
+			maxRetryDelayInMs: n.maxRetryDelayInMs && n.maxRetryDelayInMs >= 0 ? n.maxRetryDelayInMs : Z1.maxRetryDelayInMs,
+			secondaryHost: n.secondaryHost ? n.secondaryHost : Z1.secondaryHost
 		};
 	}
 	async sendRequest(e) {
@@ -21825,18 +21962,18 @@ var Y1 = {
 	}
 	async attemptSendRequest(e, t, n) {
 		let r = e.clone(), i = t || !this.retryOptions.secondaryHost || e.method !== "GET" && e.method !== "HEAD" && e.method !== "OPTIONS" || n % 2 == 1;
-		i || (r.url = A1(r.url, this.retryOptions.secondaryHost)), this.retryOptions.tryTimeoutInMs && (r.url = k1(r.url, O1.Parameters.TIMEOUT, Math.floor(this.retryOptions.tryTimeoutInMs / 1e3).toString()));
+		i || (r.url = M1(r.url, this.retryOptions.secondaryHost)), this.retryOptions.tryTimeoutInMs && (r.url = j1(r.url, A1.Parameters.TIMEOUT, Math.floor(this.retryOptions.tryTimeoutInMs / 1e3).toString()));
 		let a;
 		try {
-			if (q1.info(`RetryPolicy: =====> Try=${n} ${i ? "Primary" : "Secondary"}`), a = await this._nextPolicy.sendRequest(r), !this.shouldRetry(i, n, a)) return a;
+			if (Y1.info(`RetryPolicy: =====> Try=${n} ${i ? "Primary" : "Secondary"}`), a = await this._nextPolicy.sendRequest(r), !this.shouldRetry(i, n, a)) return a;
 			t ||= !i && a.status === 404;
 		} catch (e) {
-			if (q1.error(`RetryPolicy: Caught error, message: ${e.message}, code: ${e.code}`), !this.shouldRetry(i, n, a, e)) throw e;
+			if (Y1.error(`RetryPolicy: Caught error, message: ${e.message}, code: ${e.code}`), !this.shouldRetry(i, n, a, e)) throw e;
 		}
 		return await this.delay(i, n, e.abortSignal), this.attemptSendRequest(e, t, ++n);
 	}
 	shouldRetry(e, t, n, r) {
-		if (t >= this.retryOptions.maxTries) return q1.info(`RetryPolicy: Attempt(s) ${t} >= maxTries ${this.retryOptions.maxTries}, no further try.`), !1;
+		if (t >= this.retryOptions.maxTries) return Y1.info(`RetryPolicy: Attempt(s) ${t} >= maxTries ${this.retryOptions.maxTries}, no further try.`), !1;
 		let i = [
 			"ETIMEDOUT",
 			"ESOCKETTIMEDOUT",
@@ -21849,12 +21986,12 @@ var Y1 = {
 			"REQUEST_SEND_ERROR"
 		];
 		if (r) {
-			for (let e of i) if (r.name.toUpperCase().includes(e) || r.message.toUpperCase().includes(e) || r.code && r.code.toString().toUpperCase() === e) return q1.info(`RetryPolicy: Network error ${e} found, will retry.`), !0;
+			for (let e of i) if (r.name.toUpperCase().includes(e) || r.message.toUpperCase().includes(e) || r.code && r.code.toString().toUpperCase() === e) return Y1.info(`RetryPolicy: Network error ${e} found, will retry.`), !0;
 		}
 		if (n || r) {
 			let t = n ? n.status : r ? r.statusCode : 0;
-			if (!e && t === 404) return q1.info("RetryPolicy: Secondary access with 404, will retry."), !0;
-			if (t === 503 || t === 500) return q1.info(`RetryPolicy: Will retry for status code ${t}.`), !0;
+			if (!e && t === 404) return Y1.info("RetryPolicy: Secondary access with 404, will retry."), !0;
+			if (t === 503 || t === 500) return Y1.info(`RetryPolicy: Will retry for status code ${t}.`), !0;
 		}
 		if (n && n?.status >= 400) {
 			let e = n.headers.get(B.X_MS_CopySourceErrorCode);
@@ -21864,56 +22001,56 @@ var Y1 = {
 				case "ServerBusy": return !0;
 			}
 		}
-		return r?.code === "PARSE_ERROR" && r?.message.startsWith("Error \"Error: Unclosed root tag") ? (q1.info("RetryPolicy: Incomplete XML response likely due to service timeout, will retry."), !0) : !1;
+		return r?.code === "PARSE_ERROR" && r?.message.startsWith("Error \"Error: Unclosed root tag") ? (Y1.info("RetryPolicy: Incomplete XML response likely due to service timeout, will retry."), !0) : !1;
 	}
 	async delay(e, t, n) {
 		let r = 0;
 		if (e) switch (this.retryOptions.retryPolicyType) {
-			case J1.EXPONENTIAL:
+			case X1.EXPONENTIAL:
 				r = Math.min((2 ** (t - 1) - 1) * this.retryOptions.retryDelayInMs, this.retryOptions.maxRetryDelayInMs);
 				break;
-			case J1.FIXED: r = this.retryOptions.retryDelayInMs;
+			case X1.FIXED: r = this.retryOptions.retryDelayInMs;
 		}
 		else r = Math.random() * 1e3;
-		return q1.info(`RetryPolicy: Delay for ${r}ms`), N1(r, n, X1);
+		return Y1.info(`RetryPolicy: Delay for ${r}ms`), F1(r, n, Q1);
 	}
-}, Q1 = class {
+}, e0 = class {
 	retryOptions;
 	constructor(e) {
 		this.retryOptions = e;
 	}
 	create(e, t) {
-		return new Z1(e, t, this.retryOptions);
+		return new $1(e, t, this.retryOptions);
 	}
-}, $1 = "storageBrowserPolicy";
-function e0() {
+}, t0 = "storageBrowserPolicy";
+function n0() {
 	return {
-		name: $1,
+		name: t0,
 		async sendRequest(e, t) {
-			return bf || ((e.method === "GET" || e.method === "HEAD") && (e.url = k1(e.url, O1.Parameters.FORCE_BROWSER_NO_CACHE, (/* @__PURE__ */ new Date()).getTime().toString())), e.headers.delete(B.COOKIE), e.headers.delete(B.CONTENT_LENGTH)), t(e);
+			return Sf || ((e.method === "GET" || e.method === "HEAD") && (e.url = j1(e.url, A1.Parameters.FORCE_BROWSER_NO_CACHE, (/* @__PURE__ */ new Date()).getTime().toString())), e.headers.delete(B.COOKIE), e.headers.delete(B.CONTENT_LENGTH)), t(e);
 		}
 	};
 }
-var t0 = "StorageCorrectContentLengthPolicy";
-function n0() {
+var r0 = "StorageCorrectContentLengthPolicy";
+function i0() {
 	function e(e) {
 		e.body && (typeof e.body == "string" || Buffer.isBuffer(e.body)) && e.body.length > 0 && e.headers.set(B.CONTENT_LENGTH, Buffer.byteLength(e.body));
 	}
 	return {
-		name: t0,
+		name: r0,
 		async sendRequest(t, n) {
 			return e(t), n(t);
 		}
 	};
 }
-var r0 = "storageRetryPolicy", i0 = {
+var a0 = "storageRetryPolicy", o0 = {
 	maxRetryDelayInMs: 12e4,
 	maxTries: 4,
 	retryDelayInMs: 4e3,
-	retryPolicyType: J1.EXPONENTIAL,
+	retryPolicyType: X1.EXPONENTIAL,
 	secondaryHost: "",
 	tryTimeoutInMs: void 0
-}, a0 = [
+}, s0 = [
 	"ETIMEDOUT",
 	"ESOCKETTIMEDOUT",
 	"ECONNREFUSED",
@@ -21923,19 +22060,19 @@ var r0 = "storageRetryPolicy", i0 = {
 	"TIMEOUT",
 	"EPIPE",
 	"REQUEST_SEND_ERROR"
-], o0 = new pf("The operation was aborted.");
-function s0(e = {}) {
-	let t = e.retryPolicyType ?? i0.retryPolicyType, n = e.maxTries ?? i0.maxTries, r = e.retryDelayInMs ?? i0.retryDelayInMs, i = e.maxRetryDelayInMs ?? i0.maxRetryDelayInMs, a = e.secondaryHost ?? i0.secondaryHost, o = e.tryTimeoutInMs ?? i0.tryTimeoutInMs;
+], c0 = new hf("The operation was aborted.");
+function l0(e = {}) {
+	let t = e.retryPolicyType ?? o0.retryPolicyType, n = e.maxTries ?? o0.maxTries, r = e.retryDelayInMs ?? o0.retryDelayInMs, i = e.maxRetryDelayInMs ?? o0.maxRetryDelayInMs, a = e.secondaryHost ?? o0.secondaryHost, o = e.tryTimeoutInMs ?? o0.tryTimeoutInMs;
 	function s({ isPrimaryRetry: e, attempt: t, response: r, error: i }) {
-		if (t >= n) return q1.info(`RetryPolicy: Attempt(s) ${t} >= maxTries ${n}, no further try.`), !1;
+		if (t >= n) return Y1.info(`RetryPolicy: Attempt(s) ${t} >= maxTries ${n}, no further try.`), !1;
 		if (i) {
-			for (let e of a0) if (i.name.toUpperCase().includes(e) || i.message.toUpperCase().includes(e) || i.code && i.code.toString().toUpperCase() === e) return q1.info(`RetryPolicy: Network error ${e} found, will retry.`), !0;
-			if (i?.code === "PARSE_ERROR" && i?.message.startsWith("Error \"Error: Unclosed root tag")) return q1.info("RetryPolicy: Incomplete XML response likely due to service timeout, will retry."), !0;
+			for (let e of s0) if (i.name.toUpperCase().includes(e) || i.message.toUpperCase().includes(e) || i.code && i.code.toString().toUpperCase() === e) return Y1.info(`RetryPolicy: Network error ${e} found, will retry.`), !0;
+			if (i?.code === "PARSE_ERROR" && i?.message.startsWith("Error \"Error: Unclosed root tag")) return Y1.info("RetryPolicy: Incomplete XML response likely due to service timeout, will retry."), !0;
 		}
 		if (r || i) {
 			let t = r?.status ?? i?.statusCode ?? 0;
-			if (!e && t === 404) return q1.info("RetryPolicy: Secondary access with 404, will retry."), !0;
-			if (t === 503 || t === 500) return q1.info(`RetryPolicy: Will retry for status code ${t}.`), !0;
+			if (!e && t === 404) return Y1.info("RetryPolicy: Secondary access with 404, will retry."), !0;
+			if (t === 503 || t === 500) return Y1.info(`RetryPolicy: Will retry for status code ${t}.`), !0;
 		}
 		if (r && r?.status >= 400) {
 			let e = r.headers.get(B.X_MS_CopySourceErrorCode);
@@ -21950,19 +22087,19 @@ function s0(e = {}) {
 	function c(e, n) {
 		let a = 0;
 		if (e) switch (t) {
-			case J1.EXPONENTIAL:
+			case X1.EXPONENTIAL:
 				a = Math.min((2 ** (n - 1) - 1) * r, i);
 				break;
-			case J1.FIXED: a = r;
+			case X1.FIXED: a = r;
 		}
 		else a = Math.random() * 1e3;
-		return q1.info(`RetryPolicy: Delay for ${a}ms`), a;
+		return Y1.info(`RetryPolicy: Delay for ${a}ms`), a;
 	}
 	return {
-		name: r0,
+		name: a0,
 		async sendRequest(e, t) {
-			o && (e.url = k1(e.url, O1.Parameters.TIMEOUT, String(Math.floor(o / 1e3))));
-			let n = e.url, r = a ? A1(e.url, a) : void 0, i = !1, l = 1, u = !0, d, f;
+			o && (e.url = j1(e.url, A1.Parameters.TIMEOUT, String(Math.floor(o / 1e3))));
+			let n = e.url, r = a ? M1(e.url, a) : void 0, i = !1, l = 1, u = !0, d, f;
 			for (; u;) {
 				let a = i || !r || ![
 					"GET",
@@ -21971,25 +22108,25 @@ function s0(e = {}) {
 				].includes(e.method) || l % 2 == 1;
 				e.url = a ? n : r, d = void 0, f = void 0;
 				try {
-					q1.info(`RetryPolicy: =====> Try=${l} ${a ? "Primary" : "Secondary"}`), d = await t(e), i ||= !a && d.status === 404;
+					Y1.info(`RetryPolicy: =====> Try=${l} ${a ? "Primary" : "Secondary"}`), d = await t(e), i ||= !a && d.status === 404;
 				} catch (e) {
-					if (Gf(e)) q1.error(`RetryPolicy: Caught error, message: ${e.message}, code: ${e.code}`), f = e;
-					else throw q1.error(`RetryPolicy: Caught error, message: ${_f(e)}`), e;
+					if (qf(e)) Y1.error(`RetryPolicy: Caught error, message: ${e.message}, code: ${e.code}`), f = e;
+					else throw Y1.error(`RetryPolicy: Caught error, message: ${yf(e)}`), e;
 				}
 				u = s({
 					isPrimaryRetry: a,
 					attempt: l,
 					response: d,
 					error: f
-				}), u && await N1(c(a, l), e.abortSignal, o0), l++;
+				}), u && await F1(c(a, l), e.abortSignal, c0), l++;
 			}
 			if (d) return d;
-			throw f ?? new Wf("RetryPolicy failed without known error.");
+			throw f ?? new Kf("RetryPolicy failed without known error.");
 		}
 	};
 }
-var c0 = "storageSharedKeyCredentialPolicy";
-function l0(e) {
+var u0 = "storageSharedKeyCredentialPolicy";
+function d0(e) {
 	function t(t) {
 		t.headers.set(B.X_MS_DATE, (/* @__PURE__ */ new Date()).toUTCString()), t.body && (typeof t.body == "string" || Buffer.isBuffer(t.body)) && t.body.length > 0 && t.headers.set(B.CONTENT_LENGTH, Buffer.byteLength(t.body));
 		let a = [
@@ -22018,16 +22155,16 @@ function l0(e) {
 			name: n,
 			value: r
 		});
-		t.sort((e, t) => U1(e.name.toLowerCase(), t.name.toLowerCase())), t = t.filter((e, t, n) => !(t > 0 && e.name.toLowerCase() === n[t - 1].name.toLowerCase()));
+		t.sort((e, t) => G1(e.name.toLowerCase(), t.name.toLowerCase())), t = t.filter((e, t, n) => !(t > 0 && e.name.toLowerCase() === n[t - 1].name.toLowerCase()));
 		let n = "";
 		return t.forEach((e) => {
 			n += `${e.name.toLowerCase().trimRight()}:${e.value.trimLeft()}\n`;
 		}), n;
 	}
 	function i(t) {
-		let n = j1(t.url) || "/", r = "";
+		let n = N1(t.url) || "/", r = "";
 		r += `/${e.accountName}${n}`;
-		let i = M1(t.url), a = {};
+		let i = P1(t.url), a = {};
 		if (i) {
 			let e = [];
 			for (let t in i) if (Object.prototype.hasOwnProperty.call(i, t)) {
@@ -22040,16 +22177,16 @@ function l0(e) {
 		return r;
 	}
 	return {
-		name: c0,
+		name: u0,
 		async sendRequest(e, n) {
 			return t(e), n(e);
 		}
 	};
 }
-var u0 = "storageRequestFailureDetailsParserPolicy";
-function d0() {
+var f0 = "storageRequestFailureDetailsParserPolicy";
+function p0() {
 	return {
-		name: u0,
+		name: f0,
 		async sendRequest(e, t) {
 			try {
 				return await t(e);
@@ -22059,7 +22196,7 @@ function d0() {
 		}
 	};
 }
-var f0 = class {
+var m0 = class {
 	accountName;
 	userDelegationKey;
 	key;
@@ -22069,13 +22206,13 @@ var f0 = class {
 	computeHMACSHA256(e) {
 		return k("sha256", this.key).update(e, "utf8").digest("base64");
 	}
-}, p0 = "12.31.0", m0 = "2026-02-06", h0 = 268435456, g0 = 4194304e3, _0 = 5e4, v0 = 8388608, y0 = 4194304, b0 = 1e5, x0 = { Parameters: {
+}, h0 = "12.31.0", g0 = "2026-02-06", _0 = 268435456, v0 = 4194304e3, y0 = 5e4, b0 = 8388608, x0 = 4194304, S0 = 1e5, C0 = { Parameters: {
 	FORCE_BROWSER_NO_CACHE: "_",
 	SIGNATURE: "sig",
 	SNAPSHOT: "snapshot",
 	VERSIONID: "versionid",
 	TIMEOUT: "timeout"
-} }, S0 = "AES256", C0 = "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;", w0 = /* @__PURE__ */ "Access-Control-Allow-Origin.Cache-Control.Content-Length.Content-Type.Date.Request-Id.traceparent.Transfer-Encoding.User-Agent.x-ms-client-request-id.x-ms-date.x-ms-error-code.x-ms-request-id.x-ms-return-client-request-id.x-ms-version.Accept-Ranges.Content-Disposition.Content-Encoding.Content-Language.Content-MD5.Content-Range.ETag.Last-Modified.Server.Vary.x-ms-content-crc64.x-ms-copy-action.x-ms-copy-completion-time.x-ms-copy-id.x-ms-copy-progress.x-ms-copy-status.x-ms-has-immutability-policy.x-ms-has-legal-hold.x-ms-lease-state.x-ms-lease-status.x-ms-range.x-ms-request-server-encrypted.x-ms-server-encrypted.x-ms-snapshot.x-ms-source-range.If-Match.If-Modified-Since.If-None-Match.If-Unmodified-Since.x-ms-access-tier.x-ms-access-tier-change-time.x-ms-access-tier-inferred.x-ms-account-kind.x-ms-archive-status.x-ms-blob-append-offset.x-ms-blob-cache-control.x-ms-blob-committed-block-count.x-ms-blob-condition-appendpos.x-ms-blob-condition-maxsize.x-ms-blob-content-disposition.x-ms-blob-content-encoding.x-ms-blob-content-language.x-ms-blob-content-length.x-ms-blob-content-md5.x-ms-blob-content-type.x-ms-blob-public-access.x-ms-blob-sequence-number.x-ms-blob-type.x-ms-copy-destination-snapshot.x-ms-creation-time.x-ms-default-encryption-scope.x-ms-delete-snapshots.x-ms-delete-type-permanent.x-ms-deny-encryption-scope-override.x-ms-encryption-algorithm.x-ms-if-sequence-number-eq.x-ms-if-sequence-number-le.x-ms-if-sequence-number-lt.x-ms-incremental-copy.x-ms-lease-action.x-ms-lease-break-period.x-ms-lease-duration.x-ms-lease-id.x-ms-lease-time.x-ms-page-write.x-ms-proposed-lease-id.x-ms-range-get-content-md5.x-ms-rehydrate-priority.x-ms-sequence-number-action.x-ms-sku-name.x-ms-source-content-md5.x-ms-source-if-match.x-ms-source-if-modified-since.x-ms-source-if-none-match.x-ms-source-if-unmodified-since.x-ms-tag-count.x-ms-encryption-key-sha256.x-ms-copy-source-error-code.x-ms-copy-source-status-code.x-ms-if-tags.x-ms-source-if-tags".split("."), T0 = /* @__PURE__ */ "comp.maxresults.rscc.rscd.rsce.rscl.rsct.se.si.sip.sp.spr.sr.srt.ss.st.sv.include.marker.prefix.copyid.restype.blockid.blocklisttype.delimiter.prevsnapshot.ske.skoid.sks.skt.sktid.skv.snapshot".split("."), E0 = [
+} }, w0 = "AES256", T0 = "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;", E0 = /* @__PURE__ */ "Access-Control-Allow-Origin.Cache-Control.Content-Length.Content-Type.Date.Request-Id.traceparent.Transfer-Encoding.User-Agent.x-ms-client-request-id.x-ms-date.x-ms-error-code.x-ms-request-id.x-ms-return-client-request-id.x-ms-version.Accept-Ranges.Content-Disposition.Content-Encoding.Content-Language.Content-MD5.Content-Range.ETag.Last-Modified.Server.Vary.x-ms-content-crc64.x-ms-copy-action.x-ms-copy-completion-time.x-ms-copy-id.x-ms-copy-progress.x-ms-copy-status.x-ms-has-immutability-policy.x-ms-has-legal-hold.x-ms-lease-state.x-ms-lease-status.x-ms-range.x-ms-request-server-encrypted.x-ms-server-encrypted.x-ms-snapshot.x-ms-source-range.If-Match.If-Modified-Since.If-None-Match.If-Unmodified-Since.x-ms-access-tier.x-ms-access-tier-change-time.x-ms-access-tier-inferred.x-ms-account-kind.x-ms-archive-status.x-ms-blob-append-offset.x-ms-blob-cache-control.x-ms-blob-committed-block-count.x-ms-blob-condition-appendpos.x-ms-blob-condition-maxsize.x-ms-blob-content-disposition.x-ms-blob-content-encoding.x-ms-blob-content-language.x-ms-blob-content-length.x-ms-blob-content-md5.x-ms-blob-content-type.x-ms-blob-public-access.x-ms-blob-sequence-number.x-ms-blob-type.x-ms-copy-destination-snapshot.x-ms-creation-time.x-ms-default-encryption-scope.x-ms-delete-snapshots.x-ms-delete-type-permanent.x-ms-deny-encryption-scope-override.x-ms-encryption-algorithm.x-ms-if-sequence-number-eq.x-ms-if-sequence-number-le.x-ms-if-sequence-number-lt.x-ms-incremental-copy.x-ms-lease-action.x-ms-lease-break-period.x-ms-lease-duration.x-ms-lease-id.x-ms-lease-time.x-ms-page-write.x-ms-proposed-lease-id.x-ms-range-get-content-md5.x-ms-rehydrate-priority.x-ms-sequence-number-action.x-ms-sku-name.x-ms-source-content-md5.x-ms-source-if-match.x-ms-source-if-modified-since.x-ms-source-if-none-match.x-ms-source-if-unmodified-since.x-ms-tag-count.x-ms-encryption-key-sha256.x-ms-copy-source-error-code.x-ms-copy-source-status-code.x-ms-if-tags.x-ms-source-if-tags".split("."), D0 = /* @__PURE__ */ "comp.maxresults.rscc.rscd.rsce.rscl.rsct.se.si.sip.sp.spr.sr.srt.ss.st.sv.include.marker.prefix.copyid.restype.blockid.blocklisttype.delimiter.prevsnapshot.ske.skoid.sks.skt.sktid.skv.snapshot".split("."), O0 = [
 	"10000",
 	"10001",
 	"10002",
@@ -22097,12 +22234,12 @@ var f0 = class {
 	"11103",
 	"11104"
 ];
-function D0(e) {
+function k0(e) {
 	if (!e || typeof e != "object") return !1;
 	let t = e;
 	return Array.isArray(t.factories) && typeof t.options == "object" && typeof t.toServiceClientOptions == "function";
 }
-var O0 = class {
+var A0 = class {
 	factories;
 	options;
 	constructor(e, t = {}) {
@@ -22115,63 +22252,63 @@ var O0 = class {
 		};
 	}
 };
-function k0(e, t = {}) {
-	e ||= new z1();
-	let n = new O0([], t);
+function j0(e, t = {}) {
+	e ||= new V1();
+	let n = new A0([], t);
 	return n._credential = e, n;
 }
-function A0(e) {
+function M0(e) {
 	let t = [
-		P0,
-		N0,
-		F0,
 		I0,
+		F0,
 		L0,
 		R0,
-		B0
+		z0,
+		B0,
+		H0
 	];
 	if (e.factories.length) {
 		let n = e.factories.filter((e) => !t.some((t) => t(e)));
 		if (n.length) {
-			let e = n.some((e) => z0(e));
+			let e = n.some((e) => V0(e));
 			return {
-				wrappedPolicies: fh(n),
+				wrappedPolicies: mh(n),
 				afterRetry: e
 			};
 		}
 	}
 }
-function j0(e) {
+function N0(e) {
 	let { httpClient: t, ...n } = e.options, r = e._coreHttpClient;
-	r || (r = t ? ph(t) : E1(), e._coreHttpClient = r);
+	r || (r = t ? hh(t) : O1(), e._coreHttpClient = r);
 	let i = e._corePipeline;
 	if (!i) {
-		let t = `azsdk-js-azure-storage-blob/${p0}`, r = n.userAgentOptions && n.userAgentOptions.userAgentPrefix ? `${n.userAgentOptions.userAgentPrefix} ${t}` : `${t}`;
-		i = Om({
+		let t = `azsdk-js-azure-storage-blob/${h0}`, r = n.userAgentOptions && n.userAgentOptions.userAgentPrefix ? `${n.userAgentOptions.userAgentPrefix} ${t}` : `${t}`;
+		i = Am({
 			...n,
 			loggingOptions: {
-				additionalAllowedHeaderNames: w0,
-				additionalAllowedQueryParameters: T0,
-				logger: b1.info
+				additionalAllowedHeaderNames: E0,
+				additionalAllowedQueryParameters: D0,
+				logger: S1.info
 			},
 			userAgentOptions: { userAgentPrefix: r },
 			serializationOptions: {
-				stringifyXML: v1,
+				stringifyXML: b1,
 				serializerOptions: { xml: { xmlCharKey: "#" } }
 			},
 			deserializationOptions: {
-				parseXML: y1,
+				parseXML: x1,
 				serializerOptions: { xml: { xmlCharKey: "#" } }
 			}
-		}), i.removePolicy({ phase: "Retry" }), i.removePolicy({ name: Ef }), i.addPolicy(n0()), i.addPolicy(s0(n.retryOptions), { phase: "Retry" }), i.addPolicy(d0()), i.addPolicy(e0());
-		let a = A0(e);
+		}), i.removePolicy({ phase: "Retry" }), i.removePolicy({ name: Of }), i.addPolicy(i0()), i.addPolicy(l0(n.retryOptions), { phase: "Retry" }), i.addPolicy(p0()), i.addPolicy(n0());
+		let a = M0(e);
 		a && i.addPolicy(a.wrappedPolicies, a.afterRetry ? { afterPhase: "Retry" } : void 0);
-		let o = M0(e);
-		gp(o) ? i.addPolicy(pp({
+		let o = P0(e);
+		vp(o) ? i.addPolicy(hp({
 			credential: o,
 			scopes: n.audience ?? "https://storage.azure.com/.default",
-			challengeCallbacks: { authorizeRequestOnChallenge: Km }
-		}), { phase: "Sign" }) : o instanceof K1 && i.addPolicy(l0({
+			challengeCallbacks: { authorizeRequestOnChallenge: Jm }
+		}), { phase: "Sign" }) : o instanceof J1 && i.addPolicy(d0({
 			accountName: o.accountName,
 			accountKey: o.accountKey
 		}), { phase: "Sign" }), e._corePipeline = i;
@@ -22183,35 +22320,35 @@ function j0(e) {
 		pipeline: i
 	};
 }
-function M0(e) {
+function P0(e) {
 	if (e._credential) return e._credential;
-	let t = new z1();
-	for (let n of e.factories) if (gp(n.credential)) t = n.credential;
-	else if (N0(n)) return n;
+	let t = new V1();
+	for (let n of e.factories) if (vp(n.credential)) t = n.credential;
+	else if (F0(n)) return n;
 	return t;
 }
-function N0(e) {
-	return e instanceof K1 || e.constructor.name === "StorageSharedKeyCredential";
-}
-function P0(e) {
-	return e instanceof z1 || e.constructor.name === "AnonymousCredential";
-}
 function F0(e) {
-	return gp(e.credential);
+	return e instanceof J1 || e.constructor.name === "StorageSharedKeyCredential";
 }
 function I0(e) {
-	return e instanceof F1 || e.constructor.name === "StorageBrowserPolicyFactory";
+	return e instanceof V1 || e.constructor.name === "AnonymousCredential";
 }
 function L0(e) {
-	return e instanceof Q1 || e.constructor.name === "StorageRetryPolicyFactory";
+	return vp(e.credential);
 }
 function R0(e) {
-	return e.constructor.name === "TelemetryPolicyFactory";
+	return e instanceof L1 || e.constructor.name === "StorageBrowserPolicyFactory";
 }
 function z0(e) {
-	return e.constructor.name === "InjectorPolicyFactory";
+	return e instanceof e0 || e.constructor.name === "StorageRetryPolicyFactory";
 }
 function B0(e) {
+	return e.constructor.name === "TelemetryPolicyFactory";
+}
+function V0(e) {
+	return e.constructor.name === "InjectorPolicyFactory";
+}
+function H0(e) {
 	let t = [
 		"GenerateClientRequestIdPolicy",
 		"TracingPolicy",
@@ -22232,187 +22369,187 @@ function B0(e) {
 	}).constructor.name;
 	return t.some((e) => n.startsWith(e));
 }
-var V0 = /* @__PURE__ */ pe({
-	AccessPolicy: () => ov,
-	AppendBlobAppendBlockExceptionHeaders: () => V2,
-	AppendBlobAppendBlockFromUrlExceptionHeaders: () => U2,
-	AppendBlobAppendBlockFromUrlHeaders: () => H2,
-	AppendBlobAppendBlockHeaders: () => B2,
-	AppendBlobCreateExceptionHeaders: () => z2,
-	AppendBlobCreateHeaders: () => R2,
-	AppendBlobSealExceptionHeaders: () => G2,
-	AppendBlobSealHeaders: () => W2,
-	ArrowConfiguration: () => Ev,
-	ArrowField: () => Dv,
-	BlobAbortCopyFromURLExceptionHeaders: () => l2,
-	BlobAbortCopyFromURLHeaders: () => c2,
-	BlobAcquireLeaseExceptionHeaders: () => qy,
-	BlobAcquireLeaseHeaders: () => Ky,
-	BlobBreakLeaseExceptionHeaders: () => t2,
-	BlobBreakLeaseHeaders: () => e2,
-	BlobChangeLeaseExceptionHeaders: () => $y,
-	BlobChangeLeaseHeaders: () => Qy,
-	BlobCopyFromURLExceptionHeaders: () => s2,
-	BlobCopyFromURLHeaders: () => o2,
-	BlobCreateSnapshotExceptionHeaders: () => r2,
-	BlobCreateSnapshotHeaders: () => n2,
-	BlobDeleteExceptionHeaders: () => jy,
-	BlobDeleteHeaders: () => Ay,
-	BlobDeleteImmutabilityPolicyExceptionHeaders: () => Vy,
-	BlobDeleteImmutabilityPolicyHeaders: () => By,
-	BlobDownloadExceptionHeaders: () => Dy,
-	BlobDownloadHeaders: () => Ey,
-	BlobFlatListSegment: () => cv,
-	BlobGetAccountInfoExceptionHeaders: () => p2,
-	BlobGetAccountInfoHeaders: () => f2,
-	BlobGetPropertiesExceptionHeaders: () => ky,
-	BlobGetPropertiesHeaders: () => Oy,
-	BlobGetTagsExceptionHeaders: () => _2,
-	BlobGetTagsHeaders: () => g2,
-	BlobHierarchyListSegment: () => pv,
-	BlobItemInternal: () => lv,
-	BlobName: () => uv,
-	BlobPrefix: () => mv,
-	BlobPropertiesInternal: () => dv,
-	BlobQueryExceptionHeaders: () => h2,
-	BlobQueryHeaders: () => m2,
-	BlobReleaseLeaseExceptionHeaders: () => Yy,
-	BlobReleaseLeaseHeaders: () => Jy,
-	BlobRenewLeaseExceptionHeaders: () => Zy,
-	BlobRenewLeaseHeaders: () => Xy,
-	BlobServiceProperties: () => H0,
-	BlobServiceStatistics: () => J0,
-	BlobSetExpiryExceptionHeaders: () => Fy,
-	BlobSetExpiryHeaders: () => Py,
-	BlobSetHttpHeadersExceptionHeaders: () => Ly,
-	BlobSetHttpHeadersHeaders: () => Iy,
-	BlobSetImmutabilityPolicyExceptionHeaders: () => zy,
-	BlobSetImmutabilityPolicyHeaders: () => Ry,
-	BlobSetLegalHoldExceptionHeaders: () => Uy,
-	BlobSetLegalHoldHeaders: () => Hy,
-	BlobSetMetadataExceptionHeaders: () => Gy,
-	BlobSetMetadataHeaders: () => Wy,
-	BlobSetTagsExceptionHeaders: () => y2,
-	BlobSetTagsHeaders: () => v2,
-	BlobSetTierExceptionHeaders: () => d2,
-	BlobSetTierHeaders: () => u2,
-	BlobStartCopyFromURLExceptionHeaders: () => a2,
-	BlobStartCopyFromURLHeaders: () => i2,
-	BlobTag: () => iv,
-	BlobTags: () => rv,
-	BlobUndeleteExceptionHeaders: () => Ny,
-	BlobUndeleteHeaders: () => My,
-	Block: () => _v,
-	BlockBlobCommitBlockListExceptionHeaders: () => t4,
-	BlockBlobCommitBlockListHeaders: () => e4,
-	BlockBlobGetBlockListExceptionHeaders: () => r4,
-	BlockBlobGetBlockListHeaders: () => n4,
-	BlockBlobPutBlobFromUrlExceptionHeaders: () => Y2,
-	BlockBlobPutBlobFromUrlHeaders: () => J2,
-	BlockBlobStageBlockExceptionHeaders: () => Z2,
-	BlockBlobStageBlockFromURLExceptionHeaders: () => $2,
-	BlockBlobStageBlockFromURLHeaders: () => Q2,
-	BlockBlobStageBlockHeaders: () => X2,
-	BlockBlobUploadExceptionHeaders: () => q2,
-	BlockBlobUploadHeaders: () => K2,
-	BlockList: () => gv,
-	BlockLookupList: () => hv,
-	ClearRange: () => bv,
-	ContainerAcquireLeaseExceptionHeaders: () => dy,
-	ContainerAcquireLeaseHeaders: () => uy,
-	ContainerBreakLeaseExceptionHeaders: () => _y,
-	ContainerBreakLeaseHeaders: () => gy,
-	ContainerChangeLeaseExceptionHeaders: () => yy,
-	ContainerChangeLeaseHeaders: () => vy,
-	ContainerCreateExceptionHeaders: () => Gv,
-	ContainerCreateHeaders: () => Wv,
-	ContainerDeleteExceptionHeaders: () => Yv,
-	ContainerDeleteHeaders: () => Jv,
-	ContainerFilterBlobsExceptionHeaders: () => ly,
-	ContainerFilterBlobsHeaders: () => cy,
-	ContainerGetAccessPolicyExceptionHeaders: () => $v,
-	ContainerGetAccessPolicyHeaders: () => Qv,
-	ContainerGetAccountInfoExceptionHeaders: () => Ty,
-	ContainerGetAccountInfoHeaders: () => wy,
-	ContainerGetPropertiesExceptionHeaders: () => qv,
-	ContainerGetPropertiesHeaders: () => Kv,
-	ContainerItem: () => Z0,
-	ContainerListBlobFlatSegmentExceptionHeaders: () => xy,
-	ContainerListBlobFlatSegmentHeaders: () => by,
-	ContainerListBlobHierarchySegmentExceptionHeaders: () => Cy,
-	ContainerListBlobHierarchySegmentHeaders: () => Sy,
-	ContainerProperties: () => Q0,
-	ContainerReleaseLeaseExceptionHeaders: () => py,
-	ContainerReleaseLeaseHeaders: () => fy,
-	ContainerRenameExceptionHeaders: () => ay,
-	ContainerRenameHeaders: () => iy,
-	ContainerRenewLeaseExceptionHeaders: () => hy,
-	ContainerRenewLeaseHeaders: () => my,
-	ContainerRestoreExceptionHeaders: () => ry,
-	ContainerRestoreHeaders: () => ny,
-	ContainerSetAccessPolicyExceptionHeaders: () => ty,
-	ContainerSetAccessPolicyHeaders: () => ey,
-	ContainerSetMetadataExceptionHeaders: () => Zv,
-	ContainerSetMetadataHeaders: () => Xv,
-	ContainerSubmitBatchExceptionHeaders: () => sy,
-	ContainerSubmitBatchHeaders: () => oy,
-	CorsRule: () => K0,
-	DelimitedTextConfiguration: () => wv,
-	FilterBlobItem: () => nv,
-	FilterBlobSegment: () => tv,
-	GeoReplication: () => Y0,
-	JsonTextConfiguration: () => Tv,
-	KeyInfo: () => $0,
-	ListBlobsFlatSegmentResponse: () => sv,
-	ListBlobsHierarchySegmentResponse: () => fv,
-	ListContainersSegmentResponse: () => X0,
-	Logging: () => U0,
-	Metrics: () => G0,
-	PageBlobClearPagesExceptionHeaders: () => T2,
-	PageBlobClearPagesHeaders: () => w2,
-	PageBlobCopyIncrementalExceptionHeaders: () => L2,
-	PageBlobCopyIncrementalHeaders: () => I2,
-	PageBlobCreateExceptionHeaders: () => x2,
-	PageBlobCreateHeaders: () => b2,
-	PageBlobGetPageRangesDiffExceptionHeaders: () => j2,
-	PageBlobGetPageRangesDiffHeaders: () => A2,
-	PageBlobGetPageRangesExceptionHeaders: () => k2,
-	PageBlobGetPageRangesHeaders: () => O2,
-	PageBlobResizeExceptionHeaders: () => N2,
-	PageBlobResizeHeaders: () => M2,
-	PageBlobUpdateSequenceNumberExceptionHeaders: () => F2,
-	PageBlobUpdateSequenceNumberHeaders: () => P2,
-	PageBlobUploadPagesExceptionHeaders: () => C2,
-	PageBlobUploadPagesFromURLExceptionHeaders: () => D2,
-	PageBlobUploadPagesFromURLHeaders: () => E2,
-	PageBlobUploadPagesHeaders: () => S2,
-	PageList: () => vv,
-	PageRange: () => yv,
-	QueryFormat: () => Cv,
-	QueryRequest: () => xv,
-	QuerySerialization: () => Sv,
-	RetentionPolicy: () => W0,
-	ServiceFilterBlobsExceptionHeaders: () => Uv,
-	ServiceFilterBlobsHeaders: () => Hv,
-	ServiceGetAccountInfoExceptionHeaders: () => zv,
-	ServiceGetAccountInfoHeaders: () => Rv,
-	ServiceGetPropertiesExceptionHeaders: () => jv,
-	ServiceGetPropertiesHeaders: () => Av,
-	ServiceGetStatisticsExceptionHeaders: () => Nv,
-	ServiceGetStatisticsHeaders: () => Mv,
-	ServiceGetUserDelegationKeyExceptionHeaders: () => Lv,
-	ServiceGetUserDelegationKeyHeaders: () => Iv,
-	ServiceListContainersSegmentExceptionHeaders: () => Fv,
-	ServiceListContainersSegmentHeaders: () => Pv,
-	ServiceSetPropertiesExceptionHeaders: () => kv,
-	ServiceSetPropertiesHeaders: () => Ov,
-	ServiceSubmitBatchExceptionHeaders: () => Vv,
-	ServiceSubmitBatchHeaders: () => Bv,
-	SignedIdentifier: () => av,
-	StaticWebsite: () => q0,
+var U0 = /* @__PURE__ */ pe({
+	AccessPolicy: () => cv,
+	AppendBlobAppendBlockExceptionHeaders: () => U2,
+	AppendBlobAppendBlockFromUrlExceptionHeaders: () => G2,
+	AppendBlobAppendBlockFromUrlHeaders: () => W2,
+	AppendBlobAppendBlockHeaders: () => H2,
+	AppendBlobCreateExceptionHeaders: () => V2,
+	AppendBlobCreateHeaders: () => B2,
+	AppendBlobSealExceptionHeaders: () => q2,
+	AppendBlobSealHeaders: () => K2,
+	ArrowConfiguration: () => Ov,
+	ArrowField: () => kv,
+	BlobAbortCopyFromURLExceptionHeaders: () => d2,
+	BlobAbortCopyFromURLHeaders: () => u2,
+	BlobAcquireLeaseExceptionHeaders: () => Yy,
+	BlobAcquireLeaseHeaders: () => Jy,
+	BlobBreakLeaseExceptionHeaders: () => r2,
+	BlobBreakLeaseHeaders: () => n2,
+	BlobChangeLeaseExceptionHeaders: () => t2,
+	BlobChangeLeaseHeaders: () => e2,
+	BlobCopyFromURLExceptionHeaders: () => l2,
+	BlobCopyFromURLHeaders: () => c2,
+	BlobCreateSnapshotExceptionHeaders: () => a2,
+	BlobCreateSnapshotHeaders: () => i2,
+	BlobDeleteExceptionHeaders: () => Ny,
+	BlobDeleteHeaders: () => My,
+	BlobDeleteImmutabilityPolicyExceptionHeaders: () => Uy,
+	BlobDeleteImmutabilityPolicyHeaders: () => Hy,
+	BlobDownloadExceptionHeaders: () => ky,
+	BlobDownloadHeaders: () => Oy,
+	BlobFlatListSegment: () => uv,
+	BlobGetAccountInfoExceptionHeaders: () => h2,
+	BlobGetAccountInfoHeaders: () => m2,
+	BlobGetPropertiesExceptionHeaders: () => jy,
+	BlobGetPropertiesHeaders: () => Ay,
+	BlobGetTagsExceptionHeaders: () => y2,
+	BlobGetTagsHeaders: () => v2,
+	BlobHierarchyListSegment: () => hv,
+	BlobItemInternal: () => dv,
+	BlobName: () => fv,
+	BlobPrefix: () => gv,
+	BlobPropertiesInternal: () => pv,
+	BlobQueryExceptionHeaders: () => _2,
+	BlobQueryHeaders: () => g2,
+	BlobReleaseLeaseExceptionHeaders: () => Zy,
+	BlobReleaseLeaseHeaders: () => Xy,
+	BlobRenewLeaseExceptionHeaders: () => $y,
+	BlobRenewLeaseHeaders: () => Qy,
+	BlobServiceProperties: () => W0,
+	BlobServiceStatistics: () => X0,
+	BlobSetExpiryExceptionHeaders: () => Ly,
+	BlobSetExpiryHeaders: () => Iy,
+	BlobSetHttpHeadersExceptionHeaders: () => zy,
+	BlobSetHttpHeadersHeaders: () => Ry,
+	BlobSetImmutabilityPolicyExceptionHeaders: () => Vy,
+	BlobSetImmutabilityPolicyHeaders: () => By,
+	BlobSetLegalHoldExceptionHeaders: () => Gy,
+	BlobSetLegalHoldHeaders: () => Wy,
+	BlobSetMetadataExceptionHeaders: () => qy,
+	BlobSetMetadataHeaders: () => Ky,
+	BlobSetTagsExceptionHeaders: () => x2,
+	BlobSetTagsHeaders: () => b2,
+	BlobSetTierExceptionHeaders: () => p2,
+	BlobSetTierHeaders: () => f2,
+	BlobStartCopyFromURLExceptionHeaders: () => s2,
+	BlobStartCopyFromURLHeaders: () => o2,
+	BlobTag: () => ov,
+	BlobTags: () => av,
+	BlobUndeleteExceptionHeaders: () => Fy,
+	BlobUndeleteHeaders: () => Py,
+	Block: () => yv,
+	BlockBlobCommitBlockListExceptionHeaders: () => r4,
+	BlockBlobCommitBlockListHeaders: () => n4,
+	BlockBlobGetBlockListExceptionHeaders: () => a4,
+	BlockBlobGetBlockListHeaders: () => i4,
+	BlockBlobPutBlobFromUrlExceptionHeaders: () => Z2,
+	BlockBlobPutBlobFromUrlHeaders: () => X2,
+	BlockBlobStageBlockExceptionHeaders: () => $2,
+	BlockBlobStageBlockFromURLExceptionHeaders: () => t4,
+	BlockBlobStageBlockFromURLHeaders: () => e4,
+	BlockBlobStageBlockHeaders: () => Q2,
+	BlockBlobUploadExceptionHeaders: () => Y2,
+	BlockBlobUploadHeaders: () => J2,
+	BlockList: () => vv,
+	BlockLookupList: () => _v,
+	ClearRange: () => Sv,
+	ContainerAcquireLeaseExceptionHeaders: () => py,
+	ContainerAcquireLeaseHeaders: () => fy,
+	ContainerBreakLeaseExceptionHeaders: () => yy,
+	ContainerBreakLeaseHeaders: () => vy,
+	ContainerChangeLeaseExceptionHeaders: () => xy,
+	ContainerChangeLeaseHeaders: () => by,
+	ContainerCreateExceptionHeaders: () => qv,
+	ContainerCreateHeaders: () => Kv,
+	ContainerDeleteExceptionHeaders: () => Zv,
+	ContainerDeleteHeaders: () => Xv,
+	ContainerFilterBlobsExceptionHeaders: () => dy,
+	ContainerFilterBlobsHeaders: () => uy,
+	ContainerGetAccessPolicyExceptionHeaders: () => ty,
+	ContainerGetAccessPolicyHeaders: () => ey,
+	ContainerGetAccountInfoExceptionHeaders: () => Dy,
+	ContainerGetAccountInfoHeaders: () => Ey,
+	ContainerGetPropertiesExceptionHeaders: () => Yv,
+	ContainerGetPropertiesHeaders: () => Jv,
+	ContainerItem: () => $0,
+	ContainerListBlobFlatSegmentExceptionHeaders: () => Cy,
+	ContainerListBlobFlatSegmentHeaders: () => Sy,
+	ContainerListBlobHierarchySegmentExceptionHeaders: () => Ty,
+	ContainerListBlobHierarchySegmentHeaders: () => wy,
+	ContainerProperties: () => ev,
+	ContainerReleaseLeaseExceptionHeaders: () => hy,
+	ContainerReleaseLeaseHeaders: () => my,
+	ContainerRenameExceptionHeaders: () => sy,
+	ContainerRenameHeaders: () => oy,
+	ContainerRenewLeaseExceptionHeaders: () => _y,
+	ContainerRenewLeaseHeaders: () => gy,
+	ContainerRestoreExceptionHeaders: () => ay,
+	ContainerRestoreHeaders: () => iy,
+	ContainerSetAccessPolicyExceptionHeaders: () => ry,
+	ContainerSetAccessPolicyHeaders: () => ny,
+	ContainerSetMetadataExceptionHeaders: () => $v,
+	ContainerSetMetadataHeaders: () => Qv,
+	ContainerSubmitBatchExceptionHeaders: () => ly,
+	ContainerSubmitBatchHeaders: () => cy,
+	CorsRule: () => J0,
+	DelimitedTextConfiguration: () => Ev,
+	FilterBlobItem: () => iv,
+	FilterBlobSegment: () => rv,
+	GeoReplication: () => Z0,
+	JsonTextConfiguration: () => Dv,
+	KeyInfo: () => tv,
+	ListBlobsFlatSegmentResponse: () => lv,
+	ListBlobsHierarchySegmentResponse: () => mv,
+	ListContainersSegmentResponse: () => Q0,
+	Logging: () => G0,
+	Metrics: () => q0,
+	PageBlobClearPagesExceptionHeaders: () => D2,
+	PageBlobClearPagesHeaders: () => E2,
+	PageBlobCopyIncrementalExceptionHeaders: () => z2,
+	PageBlobCopyIncrementalHeaders: () => R2,
+	PageBlobCreateExceptionHeaders: () => C2,
+	PageBlobCreateHeaders: () => S2,
+	PageBlobGetPageRangesDiffExceptionHeaders: () => N2,
+	PageBlobGetPageRangesDiffHeaders: () => M2,
+	PageBlobGetPageRangesExceptionHeaders: () => j2,
+	PageBlobGetPageRangesHeaders: () => A2,
+	PageBlobResizeExceptionHeaders: () => F2,
+	PageBlobResizeHeaders: () => P2,
+	PageBlobUpdateSequenceNumberExceptionHeaders: () => L2,
+	PageBlobUpdateSequenceNumberHeaders: () => I2,
+	PageBlobUploadPagesExceptionHeaders: () => T2,
+	PageBlobUploadPagesFromURLExceptionHeaders: () => k2,
+	PageBlobUploadPagesFromURLHeaders: () => O2,
+	PageBlobUploadPagesHeaders: () => w2,
+	PageList: () => bv,
+	PageRange: () => xv,
+	QueryFormat: () => Tv,
+	QueryRequest: () => Cv,
+	QuerySerialization: () => wv,
+	RetentionPolicy: () => K0,
+	ServiceFilterBlobsExceptionHeaders: () => Gv,
+	ServiceFilterBlobsHeaders: () => Wv,
+	ServiceGetAccountInfoExceptionHeaders: () => Vv,
+	ServiceGetAccountInfoHeaders: () => Bv,
+	ServiceGetPropertiesExceptionHeaders: () => Nv,
+	ServiceGetPropertiesHeaders: () => Mv,
+	ServiceGetStatisticsExceptionHeaders: () => Fv,
+	ServiceGetStatisticsHeaders: () => Pv,
+	ServiceGetUserDelegationKeyExceptionHeaders: () => zv,
+	ServiceGetUserDelegationKeyHeaders: () => Rv,
+	ServiceListContainersSegmentExceptionHeaders: () => Lv,
+	ServiceListContainersSegmentHeaders: () => Iv,
+	ServiceSetPropertiesExceptionHeaders: () => jv,
+	ServiceSetPropertiesHeaders: () => Av,
+	ServiceSubmitBatchExceptionHeaders: () => Uv,
+	ServiceSubmitBatchHeaders: () => Hv,
+	SignedIdentifier: () => sv,
+	StaticWebsite: () => Y0,
 	StorageError: () => V,
-	UserDelegationKey: () => ev
-}), H0 = {
+	UserDelegationKey: () => nv
+}), W0 = {
 	serializedName: "BlobServiceProperties",
 	xmlName: "StorageServiceProperties",
 	type: {
@@ -22479,7 +22616,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, U0 = {
+}, G0 = {
 	serializedName: "Logging",
 	type: {
 		name: "Composite",
@@ -22519,7 +22656,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, W0 = {
+}, K0 = {
 	serializedName: "RetentionPolicy",
 	type: {
 		name: "Composite",
@@ -22539,7 +22676,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, G0 = {
+}, q0 = {
 	serializedName: "Metrics",
 	type: {
 		name: "Composite",
@@ -22571,7 +22708,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, K0 = {
+}, J0 = {
 	serializedName: "CorsRule",
 	type: {
 		name: "Composite",
@@ -22610,7 +22747,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, q0 = {
+}, Y0 = {
 	serializedName: "StaticWebsite",
 	type: {
 		name: "Composite",
@@ -22677,7 +22814,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, J0 = {
+}, X0 = {
 	serializedName: "BlobServiceStatistics",
 	xmlName: "StorageServiceStats",
 	type: {
@@ -22692,7 +22829,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		} }
 	}
-}, Y0 = {
+}, Z0 = {
 	serializedName: "GeoReplication",
 	type: {
 		name: "Composite",
@@ -22719,7 +22856,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, X0 = {
+}, Q0 = {
 	serializedName: "ListContainersSegmentResponse",
 	xmlName: "EnumerationResults",
 	type: {
@@ -22769,7 +22906,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Z0 = {
+}, $0 = {
 	serializedName: "ContainerItem",
 	xmlName: "Container",
 	type: {
@@ -22810,7 +22947,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Q0 = {
+}, ev = {
 	serializedName: "ContainerProperties",
 	type: {
 		name: "Composite",
@@ -22903,7 +23040,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, $0 = {
+}, tv = {
 	serializedName: "KeyInfo",
 	type: {
 		name: "Composite",
@@ -22923,7 +23060,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, ev = {
+}, nv = {
 	serializedName: "UserDelegationKey",
 	type: {
 		name: "Composite",
@@ -22973,7 +23110,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, tv = {
+}, rv = {
 	serializedName: "FilterBlobSegment",
 	xmlName: "EnumerationResults",
 	type: {
@@ -23014,7 +23151,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, nv = {
+}, iv = {
 	serializedName: "FilterBlobItem",
 	xmlName: "Blob",
 	type: {
@@ -23043,7 +23180,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, rv = {
+}, av = {
 	serializedName: "BlobTags",
 	xmlName: "Tags",
 	type: {
@@ -23064,7 +23201,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		} }
 	}
-}, iv = {
+}, ov = {
 	serializedName: "BlobTag",
 	xmlName: "Tag",
 	type: {
@@ -23085,7 +23222,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, av = {
+}, sv = {
 	serializedName: "SignedIdentifier",
 	xmlName: "SignedIdentifier",
 	type: {
@@ -23108,7 +23245,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, ov = {
+}, cv = {
 	serializedName: "AccessPolicy",
 	type: {
 		name: "Composite",
@@ -23131,7 +23268,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, sv = {
+}, lv = {
 	serializedName: "ListBlobsFlatSegmentResponse",
 	xmlName: "EnumerationResults",
 	type: {
@@ -23182,7 +23319,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, cv = {
+}, uv = {
 	serializedName: "BlobFlatListSegment",
 	xmlName: "Blobs",
 	type: {
@@ -23202,7 +23339,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		} }
 	}
-}, lv = {
+}, dv = {
 	serializedName: "BlobItemInternal",
 	xmlName: "Blob",
 	type: {
@@ -23278,7 +23415,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, uv = {
+}, fv = {
 	serializedName: "BlobName",
 	type: {
 		name: "Composite",
@@ -23298,7 +23435,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, dv = {
+}, pv = {
 	serializedName: "BlobPropertiesInternal",
 	xmlName: "Properties",
 	type: {
@@ -23575,7 +23712,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, fv = {
+}, mv = {
 	serializedName: "ListBlobsHierarchySegmentResponse",
 	xmlName: "EnumerationResults",
 	type: {
@@ -23631,7 +23768,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, pv = {
+}, hv = {
 	serializedName: "BlobHierarchyListSegment",
 	xmlName: "Blobs",
 	type: {
@@ -23665,7 +23802,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, mv = {
+}, gv = {
 	serializedName: "BlobPrefix",
 	type: {
 		name: "Composite",
@@ -23679,7 +23816,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		} }
 	}
-}, hv = {
+}, _v = {
 	serializedName: "BlockLookupList",
 	xmlName: "BlockList",
 	type: {
@@ -23715,7 +23852,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, gv = {
+}, vv = {
 	serializedName: "BlockList",
 	type: {
 		name: "Composite",
@@ -23749,7 +23886,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, _v = {
+}, yv = {
 	serializedName: "Block",
 	type: {
 		name: "Composite",
@@ -23769,7 +23906,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, vv = {
+}, bv = {
 	serializedName: "PageList",
 	type: {
 		name: "Composite",
@@ -23806,7 +23943,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, yv = {
+}, xv = {
 	serializedName: "PageRange",
 	xmlName: "PageRange",
 	type: {
@@ -23827,7 +23964,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, bv = {
+}, Sv = {
 	serializedName: "ClearRange",
 	xmlName: "ClearRange",
 	type: {
@@ -23848,7 +23985,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, xv = {
+}, Cv = {
 	serializedName: "QueryRequest",
 	xmlName: "QueryRequest",
 	type: {
@@ -23885,7 +24022,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Sv = {
+}, wv = {
 	serializedName: "QuerySerialization",
 	type: {
 		name: "Composite",
@@ -23899,7 +24036,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		} }
 	}
-}, Cv = {
+}, Tv = {
 	serializedName: "QueryFormat",
 	type: {
 		name: "Composite",
@@ -23953,7 +24090,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, wv = {
+}, Ev = {
 	serializedName: "DelimitedTextConfiguration",
 	xmlName: "DelimitedTextConfiguration",
 	type: {
@@ -23987,7 +24124,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Tv = {
+}, Dv = {
 	serializedName: "JsonTextConfiguration",
 	xmlName: "JsonTextConfiguration",
 	type: {
@@ -23999,7 +24136,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Ev = {
+}, Ov = {
 	serializedName: "ArrowConfiguration",
 	xmlName: "ArrowConfiguration",
 	type: {
@@ -24020,7 +24157,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		} }
 	}
-}, Dv = {
+}, kv = {
 	serializedName: "ArrowField",
 	xmlName: "Field",
 	type: {
@@ -24050,7 +24187,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Ov = {
+}, Av = {
 	serializedName: "Service_setPropertiesHeaders",
 	type: {
 		name: "Composite",
@@ -24078,7 +24215,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, kv = {
+}, jv = {
 	serializedName: "Service_setPropertiesExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24089,7 +24226,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Av = {
+}, Mv = {
 	serializedName: "Service_getPropertiesHeaders",
 	type: {
 		name: "Composite",
@@ -24117,7 +24254,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, jv = {
+}, Nv = {
 	serializedName: "Service_getPropertiesExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24128,7 +24265,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Mv = {
+}, Pv = {
 	serializedName: "Service_getStatisticsHeaders",
 	type: {
 		name: "Composite",
@@ -24161,7 +24298,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Nv = {
+}, Fv = {
 	serializedName: "Service_getStatisticsExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24172,7 +24309,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Pv = {
+}, Iv = {
 	serializedName: "Service_listContainersSegmentHeaders",
 	type: {
 		name: "Composite",
@@ -24200,7 +24337,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Fv = {
+}, Lv = {
 	serializedName: "Service_listContainersSegmentExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24211,7 +24348,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Iv = {
+}, Rv = {
 	serializedName: "Service_getUserDelegationKeyHeaders",
 	type: {
 		name: "Composite",
@@ -24244,7 +24381,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Lv = {
+}, zv = {
 	serializedName: "Service_getUserDelegationKeyExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24255,7 +24392,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Rv = {
+}, Bv = {
 	serializedName: "Service_getAccountInfoHeaders",
 	type: {
 		name: "Composite",
@@ -24321,7 +24458,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, zv = {
+}, Vv = {
 	serializedName: "Service_getAccountInfoExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24332,7 +24469,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Bv = {
+}, Hv = {
 	serializedName: "Service_submitBatchHeaders",
 	type: {
 		name: "Composite",
@@ -24365,7 +24502,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Vv = {
+}, Uv = {
 	serializedName: "Service_submitBatchExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24376,7 +24513,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Hv = {
+}, Wv = {
 	serializedName: "Service_filterBlobsHeaders",
 	type: {
 		name: "Composite",
@@ -24409,7 +24546,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Uv = {
+}, Gv = {
 	serializedName: "Service_filterBlobsExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24420,7 +24557,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Wv = {
+}, Kv = {
 	serializedName: "Container_createHeaders",
 	type: {
 		name: "Composite",
@@ -24463,7 +24600,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Gv = {
+}, qv = {
 	serializedName: "Container_createExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24474,7 +24611,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Kv = {
+}, Jv = {
 	serializedName: "Container_getPropertiesHeaders",
 	type: {
 		name: "Composite",
@@ -24589,7 +24726,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, qv = {
+}, Yv = {
 	serializedName: "Container_getPropertiesExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24600,7 +24737,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Jv = {
+}, Xv = {
 	serializedName: "Container_deleteHeaders",
 	type: {
 		name: "Composite",
@@ -24633,7 +24770,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Yv = {
+}, Zv = {
 	serializedName: "Container_deleteExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24644,7 +24781,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Xv = {
+}, Qv = {
 	serializedName: "Container_setMetadataHeaders",
 	type: {
 		name: "Composite",
@@ -24687,7 +24824,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Zv = {
+}, $v = {
 	serializedName: "Container_setMetadataExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24698,7 +24835,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Qv = {
+}, ey = {
 	serializedName: "Container_getAccessPolicyHeaders",
 	type: {
 		name: "Composite",
@@ -24749,7 +24886,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, $v = {
+}, ty = {
 	serializedName: "Container_getAccessPolicyExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24760,7 +24897,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, ey = {
+}, ny = {
 	serializedName: "Container_setAccessPolicyHeaders",
 	type: {
 		name: "Composite",
@@ -24803,7 +24940,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, ty = {
+}, ry = {
 	serializedName: "Container_setAccessPolicyExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24814,7 +24951,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, ny = {
+}, iy = {
 	serializedName: "Container_restoreHeaders",
 	type: {
 		name: "Composite",
@@ -24847,7 +24984,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, ry = {
+}, ay = {
 	serializedName: "Container_restoreExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24858,7 +24995,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, iy = {
+}, oy = {
 	serializedName: "Container_renameHeaders",
 	type: {
 		name: "Composite",
@@ -24891,7 +25028,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, ay = {
+}, sy = {
 	serializedName: "Container_renameExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24902,7 +25039,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, oy = {
+}, cy = {
 	serializedName: "Container_submitBatchHeaders",
 	type: {
 		name: "Composite",
@@ -24925,7 +25062,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, sy = {
+}, ly = {
 	serializedName: "Container_submitBatchExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24936,7 +25073,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, cy = {
+}, uy = {
 	serializedName: "Container_filterBlobsHeaders",
 	type: {
 		name: "Composite",
@@ -24964,7 +25101,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, ly = {
+}, dy = {
 	serializedName: "Container_filterBlobsExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -24975,7 +25112,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, uy = {
+}, fy = {
 	serializedName: "Container_acquireLeaseHeaders",
 	type: {
 		name: "Composite",
@@ -25018,7 +25155,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, dy = {
+}, py = {
 	serializedName: "Container_acquireLeaseExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -25029,7 +25166,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, fy = {
+}, my = {
 	serializedName: "Container_releaseLeaseHeaders",
 	type: {
 		name: "Composite",
@@ -25067,7 +25204,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, py = {
+}, hy = {
 	serializedName: "Container_releaseLeaseExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -25078,7 +25215,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, my = {
+}, gy = {
 	serializedName: "Container_renewLeaseHeaders",
 	type: {
 		name: "Composite",
@@ -25121,7 +25258,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, hy = {
+}, _y = {
 	serializedName: "Container_renewLeaseExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -25132,7 +25269,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, gy = {
+}, vy = {
 	serializedName: "Container_breakLeaseHeaders",
 	type: {
 		name: "Composite",
@@ -25175,7 +25312,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, _y = {
+}, yy = {
 	serializedName: "Container_breakLeaseExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -25186,7 +25323,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, vy = {
+}, by = {
 	serializedName: "Container_changeLeaseHeaders",
 	type: {
 		name: "Composite",
@@ -25229,7 +25366,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, yy = {
+}, xy = {
 	serializedName: "Container_changeLeaseExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -25240,7 +25377,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, by = {
+}, Sy = {
 	serializedName: "Container_listBlobFlatSegmentHeaders",
 	type: {
 		name: "Composite",
@@ -25278,7 +25415,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, xy = {
+}, Cy = {
 	serializedName: "Container_listBlobFlatSegmentExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -25289,7 +25426,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Sy = {
+}, wy = {
 	serializedName: "Container_listBlobHierarchySegmentHeaders",
 	type: {
 		name: "Composite",
@@ -25327,7 +25464,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Cy = {
+}, Ty = {
 	serializedName: "Container_listBlobHierarchySegmentExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -25338,7 +25475,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, wy = {
+}, Ey = {
 	serializedName: "Container_getAccountInfoHeaders",
 	type: {
 		name: "Composite",
@@ -25399,7 +25536,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Ty = {
+}, Dy = {
 	serializedName: "Container_getAccountInfoExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -25410,7 +25547,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Ey = {
+}, Oy = {
 	serializedName: "Blob_downloadHeaders",
 	type: {
 		name: "Composite",
@@ -25688,7 +25825,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Dy = {
+}, ky = {
 	serializedName: "Blob_downloadExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -25699,7 +25836,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Oy = {
+}, Ay = {
 	serializedName: "Blob_getPropertiesHeaders",
 	type: {
 		name: "Composite",
@@ -26005,7 +26142,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, ky = {
+}, jy = {
 	serializedName: "Blob_getPropertiesExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26016,7 +26153,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Ay = {
+}, My = {
 	serializedName: "Blob_deleteHeaders",
 	type: {
 		name: "Composite",
@@ -26049,7 +26186,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, jy = {
+}, Ny = {
 	serializedName: "Blob_deleteExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26060,7 +26197,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, My = {
+}, Py = {
 	serializedName: "Blob_undeleteHeaders",
 	type: {
 		name: "Composite",
@@ -26093,7 +26230,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Ny = {
+}, Fy = {
 	serializedName: "Blob_undeleteExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26104,7 +26241,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Py = {
+}, Iy = {
 	serializedName: "Blob_setExpiryHeaders",
 	type: {
 		name: "Composite",
@@ -26142,7 +26279,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Fy = {
+}, Ly = {
 	serializedName: "Blob_setExpiryExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26153,7 +26290,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Iy = {
+}, Ry = {
 	serializedName: "Blob_setHttpHeadersHeaders",
 	type: {
 		name: "Composite",
@@ -26201,7 +26338,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Ly = {
+}, zy = {
 	serializedName: "Blob_setHttpHeadersExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26212,7 +26349,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Ry = {
+}, By = {
 	serializedName: "Blob_setImmutabilityPolicyHeaders",
 	type: {
 		name: "Composite",
@@ -26257,7 +26394,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, zy = {
+}, Vy = {
 	serializedName: "Blob_setImmutabilityPolicyExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26268,7 +26405,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, By = {
+}, Hy = {
 	serializedName: "Blob_deleteImmutabilityPolicyHeaders",
 	type: {
 		name: "Composite",
@@ -26296,7 +26433,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Vy = {
+}, Uy = {
 	serializedName: "Blob_deleteImmutabilityPolicyExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26307,7 +26444,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Hy = {
+}, Wy = {
 	serializedName: "Blob_setLegalHoldHeaders",
 	type: {
 		name: "Composite",
@@ -26340,7 +26477,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Uy = {
+}, Gy = {
 	serializedName: "Blob_setLegalHoldExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26351,7 +26488,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Wy = {
+}, Ky = {
 	serializedName: "Blob_setMetadataHeaders",
 	type: {
 		name: "Composite",
@@ -26414,7 +26551,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Gy = {
+}, qy = {
 	serializedName: "Blob_setMetadataExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26425,7 +26562,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Ky = {
+}, Jy = {
 	serializedName: "Blob_acquireLeaseHeaders",
 	type: {
 		name: "Composite",
@@ -26468,7 +26605,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, qy = {
+}, Yy = {
 	serializedName: "Blob_acquireLeaseExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26479,7 +26616,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Jy = {
+}, Xy = {
 	serializedName: "Blob_releaseLeaseHeaders",
 	type: {
 		name: "Composite",
@@ -26517,7 +26654,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Yy = {
+}, Zy = {
 	serializedName: "Blob_releaseLeaseExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26528,7 +26665,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Xy = {
+}, Qy = {
 	serializedName: "Blob_renewLeaseHeaders",
 	type: {
 		name: "Composite",
@@ -26571,7 +26708,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Zy = {
+}, $y = {
 	serializedName: "Blob_renewLeaseExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26582,7 +26719,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Qy = {
+}, e2 = {
 	serializedName: "Blob_changeLeaseHeaders",
 	type: {
 		name: "Composite",
@@ -26625,7 +26762,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, $y = {
+}, t2 = {
 	serializedName: "Blob_changeLeaseExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26636,7 +26773,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, e2 = {
+}, n2 = {
 	serializedName: "Blob_breakLeaseHeaders",
 	type: {
 		name: "Composite",
@@ -26679,7 +26816,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, t2 = {
+}, r2 = {
 	serializedName: "Blob_breakLeaseExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26690,7 +26827,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, n2 = {
+}, i2 = {
 	serializedName: "Blob_createSnapshotHeaders",
 	type: {
 		name: "Composite",
@@ -26748,7 +26885,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, r2 = {
+}, a2 = {
 	serializedName: "Blob_createSnapshotExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26759,7 +26896,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, i2 = {
+}, o2 = {
 	serializedName: "Blob_startCopyFromURLHeaders",
 	type: {
 		name: "Composite",
@@ -26825,7 +26962,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, a2 = {
+}, s2 = {
 	serializedName: "Blob_startCopyFromURLExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26848,7 +26985,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, o2 = {
+}, c2 = {
 	serializedName: "Blob_copyFromURLHeaders",
 	type: {
 		name: "Composite",
@@ -26922,7 +27059,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, s2 = {
+}, l2 = {
 	serializedName: "Blob_copyFromURLExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26945,7 +27082,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, c2 = {
+}, u2 = {
 	serializedName: "Blob_abortCopyFromURLHeaders",
 	type: {
 		name: "Composite",
@@ -26978,7 +27115,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, l2 = {
+}, d2 = {
 	serializedName: "Blob_abortCopyFromURLExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -26989,7 +27126,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, u2 = {
+}, f2 = {
 	serializedName: "Blob_setTierHeaders",
 	type: {
 		name: "Composite",
@@ -27017,7 +27154,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, d2 = {
+}, p2 = {
 	serializedName: "Blob_setTierExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27028,7 +27165,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, f2 = {
+}, m2 = {
 	serializedName: "Blob_getAccountInfoHeaders",
 	type: {
 		name: "Composite",
@@ -27089,7 +27226,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, p2 = {
+}, h2 = {
 	serializedName: "Blob_getAccountInfoExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27100,7 +27237,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, m2 = {
+}, g2 = {
 	serializedName: "Blob_queryHeaders",
 	type: {
 		name: "Composite",
@@ -27312,7 +27449,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, h2 = {
+}, _2 = {
 	serializedName: "Blob_queryExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27323,7 +27460,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, g2 = {
+}, v2 = {
 	serializedName: "Blob_getTagsHeaders",
 	type: {
 		name: "Composite",
@@ -27356,7 +27493,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, _2 = {
+}, y2 = {
 	serializedName: "Blob_getTagsExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27367,7 +27504,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, v2 = {
+}, b2 = {
 	serializedName: "Blob_setTagsHeaders",
 	type: {
 		name: "Composite",
@@ -27400,7 +27537,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, y2 = {
+}, x2 = {
 	serializedName: "Blob_setTagsExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27411,7 +27548,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, b2 = {
+}, S2 = {
 	serializedName: "PageBlob_createHeaders",
 	type: {
 		name: "Composite",
@@ -27479,7 +27616,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, x2 = {
+}, C2 = {
 	serializedName: "PageBlob_createExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27490,7 +27627,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, S2 = {
+}, w2 = {
 	serializedName: "PageBlob_uploadPagesHeaders",
 	type: {
 		name: "Composite",
@@ -27563,7 +27700,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, C2 = {
+}, T2 = {
 	serializedName: "PageBlob_uploadPagesExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27574,7 +27711,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, w2 = {
+}, E2 = {
 	serializedName: "PageBlob_clearPagesHeaders",
 	type: {
 		name: "Composite",
@@ -27632,7 +27769,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, T2 = {
+}, D2 = {
 	serializedName: "PageBlob_clearPagesExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27643,7 +27780,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, E2 = {
+}, O2 = {
 	serializedName: "PageBlob_uploadPagesFromURLHeaders",
 	type: {
 		name: "Composite",
@@ -27711,7 +27848,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, D2 = {
+}, k2 = {
 	serializedName: "PageBlob_uploadPagesFromURLExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27734,7 +27871,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, O2 = {
+}, A2 = {
 	serializedName: "PageBlob_getPageRangesHeaders",
 	type: {
 		name: "Composite",
@@ -27782,7 +27919,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, k2 = {
+}, j2 = {
 	serializedName: "PageBlob_getPageRangesExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27793,7 +27930,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, A2 = {
+}, M2 = {
 	serializedName: "PageBlob_getPageRangesDiffHeaders",
 	type: {
 		name: "Composite",
@@ -27841,7 +27978,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, j2 = {
+}, N2 = {
 	serializedName: "PageBlob_getPageRangesDiffExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27852,7 +27989,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, M2 = {
+}, P2 = {
 	serializedName: "PageBlob_resizeHeaders",
 	type: {
 		name: "Composite",
@@ -27900,7 +28037,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, N2 = {
+}, F2 = {
 	serializedName: "PageBlob_resizeExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27911,7 +28048,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, P2 = {
+}, I2 = {
 	serializedName: "PageBlob_updateSequenceNumberHeaders",
 	type: {
 		name: "Composite",
@@ -27959,7 +28096,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, F2 = {
+}, L2 = {
 	serializedName: "PageBlob_updateSequenceNumberExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -27970,7 +28107,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, I2 = {
+}, R2 = {
 	serializedName: "PageBlob_copyIncrementalHeaders",
 	type: {
 		name: "Composite",
@@ -28031,7 +28168,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, L2 = {
+}, z2 = {
 	serializedName: "PageBlob_copyIncrementalExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28042,7 +28179,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, R2 = {
+}, B2 = {
 	serializedName: "AppendBlob_createHeaders",
 	type: {
 		name: "Composite",
@@ -28110,7 +28247,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, z2 = {
+}, V2 = {
 	serializedName: "AppendBlob_createExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28121,7 +28258,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, B2 = {
+}, H2 = {
 	serializedName: "AppendBlob_appendBlockHeaders",
 	type: {
 		name: "Composite",
@@ -28199,7 +28336,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, V2 = {
+}, U2 = {
 	serializedName: "AppendBlob_appendBlockExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28210,7 +28347,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, H2 = {
+}, W2 = {
 	serializedName: "AppendBlob_appendBlockFromUrlHeaders",
 	type: {
 		name: "Composite",
@@ -28283,7 +28420,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, U2 = {
+}, G2 = {
 	serializedName: "AppendBlob_appendBlockFromUrlExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28306,7 +28443,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, W2 = {
+}, K2 = {
 	serializedName: "AppendBlob_sealHeaders",
 	type: {
 		name: "Composite",
@@ -28349,7 +28486,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, G2 = {
+}, q2 = {
 	serializedName: "AppendBlob_sealExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28360,7 +28497,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, K2 = {
+}, J2 = {
 	serializedName: "BlockBlob_uploadHeaders",
 	type: {
 		name: "Composite",
@@ -28428,7 +28565,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, q2 = {
+}, Y2 = {
 	serializedName: "BlockBlob_uploadExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28439,7 +28576,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, J2 = {
+}, X2 = {
 	serializedName: "BlockBlob_putBlobFromUrlHeaders",
 	type: {
 		name: "Composite",
@@ -28507,7 +28644,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Y2 = {
+}, Z2 = {
 	serializedName: "BlockBlob_putBlobFromUrlExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28530,7 +28667,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, X2 = {
+}, Q2 = {
 	serializedName: "BlockBlob_stageBlockHeaders",
 	type: {
 		name: "Composite",
@@ -28588,7 +28725,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, Z2 = {
+}, $2 = {
 	serializedName: "BlockBlob_stageBlockExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28599,7 +28736,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, Q2 = {
+}, e4 = {
 	serializedName: "BlockBlob_stageBlockFromURLHeaders",
 	type: {
 		name: "Composite",
@@ -28657,7 +28794,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, $2 = {
+}, t4 = {
 	serializedName: "BlockBlob_stageBlockFromURLExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28680,7 +28817,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, e4 = {
+}, n4 = {
 	serializedName: "BlockBlob_commitBlockListHeaders",
 	type: {
 		name: "Composite",
@@ -28753,7 +28890,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, t4 = {
+}, r4 = {
 	serializedName: "BlockBlob_commitBlockListExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28764,7 +28901,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, n4 = {
+}, i4 = {
 	serializedName: "BlockBlob_getBlockListHeaders",
 	type: {
 		name: "Composite",
@@ -28817,7 +28954,7 @@ var V0 = /* @__PURE__ */ pe({
 			}
 		}
 	}
-}, r4 = {
+}, a4 = {
 	serializedName: "BlockBlob_getBlockListExceptionHeaders",
 	type: {
 		name: "Composite",
@@ -28828,7 +28965,7 @@ var V0 = /* @__PURE__ */ pe({
 			type: { name: "String" }
 		} }
 	}
-}, i4 = {
+}, o4 = {
 	parameterPath: ["options", "contentType"],
 	mapper: {
 		defaultValue: "application/xml",
@@ -28836,10 +28973,10 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "Content-Type",
 		type: { name: "String" }
 	}
-}, a4 = {
+}, s4 = {
 	parameterPath: "blobServiceProperties",
-	mapper: H0
-}, o4 = {
+	mapper: W0
+}, c4 = {
 	parameterPath: "accept",
 	mapper: {
 		defaultValue: "application/xml",
@@ -28856,7 +28993,7 @@ var V0 = /* @__PURE__ */ pe({
 		type: { name: "String" }
 	},
 	skipEncoding: !0
-}, s4 = {
+}, l4 = {
 	parameterPath: "restype",
 	mapper: {
 		defaultValue: "service",
@@ -28864,7 +29001,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "restype",
 		type: { name: "String" }
 	}
-}, c4 = {
+}, u4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "properties",
@@ -28903,7 +29040,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "Accept",
 		type: { name: "String" }
 	}
-}, l4 = {
+}, d4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "stats",
@@ -28911,7 +29048,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, u4 = {
+}, f4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "list",
@@ -28919,21 +29056,21 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, d4 = {
+}, p4 = {
 	parameterPath: ["options", "prefix"],
 	mapper: {
 		serializedName: "prefix",
 		xmlName: "prefix",
 		type: { name: "String" }
 	}
-}, f4 = {
+}, m4 = {
 	parameterPath: ["options", "marker"],
 	mapper: {
 		serializedName: "marker",
 		xmlName: "marker",
 		type: { name: "String" }
 	}
-}, p4 = {
+}, h4 = {
 	parameterPath: ["options", "maxPageSize"],
 	mapper: {
 		constraints: { InclusiveMinimum: 1 },
@@ -28941,7 +29078,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "maxresults",
 		type: { name: "Number" }
 	}
-}, m4 = {
+}, g4 = {
 	parameterPath: ["options", "include"],
 	mapper: {
 		serializedName: "include",
@@ -28960,10 +29097,10 @@ var V0 = /* @__PURE__ */ pe({
 		}
 	},
 	collectionFormat: "CSV"
-}, h4 = {
+}, _4 = {
 	parameterPath: "keyInfo",
-	mapper: $0
-}, g4 = {
+	mapper: tv
+}, v4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "userdelegationkey",
@@ -28971,7 +29108,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, _4 = {
+}, y4 = {
 	parameterPath: "restype",
 	mapper: {
 		defaultValue: "account",
@@ -28979,7 +29116,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "restype",
 		type: { name: "String" }
 	}
-}, v4 = {
+}, b4 = {
 	parameterPath: "body",
 	mapper: {
 		serializedName: "body",
@@ -28987,7 +29124,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "body",
 		type: { name: "Stream" }
 	}
-}, y4 = {
+}, x4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "batch",
@@ -28995,7 +29132,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, b4 = {
+}, S4 = {
 	parameterPath: "contentLength",
 	mapper: {
 		serializedName: "Content-Length",
@@ -29003,7 +29140,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "Content-Length",
 		type: { name: "Number" }
 	}
-}, x4 = {
+}, C4 = {
 	parameterPath: "multipartContentType",
 	mapper: {
 		serializedName: "Content-Type",
@@ -29011,7 +29148,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "Content-Type",
 		type: { name: "String" }
 	}
-}, S4 = {
+}, w4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "blobs",
@@ -29019,14 +29156,14 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, C4 = {
+}, T4 = {
 	parameterPath: ["options", "where"],
 	mapper: {
 		serializedName: "where",
 		xmlName: "where",
 		type: { name: "String" }
 	}
-}, w4 = {
+}, E4 = {
 	parameterPath: "restype",
 	mapper: {
 		defaultValue: "container",
@@ -29034,7 +29171,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "restype",
 		type: { name: "String" }
 	}
-}, T4 = {
+}, D4 = {
 	parameterPath: ["options", "metadata"],
 	mapper: {
 		serializedName: "x-ms-meta",
@@ -29045,7 +29182,7 @@ var V0 = /* @__PURE__ */ pe({
 			value: { type: { name: "String" } }
 		}
 	}
-}, E4 = {
+}, O4 = {
 	parameterPath: ["options", "access"],
 	mapper: {
 		serializedName: "x-ms-blob-public-access",
@@ -29055,7 +29192,7 @@ var V0 = /* @__PURE__ */ pe({
 			allowedValues: ["container", "blob"]
 		}
 	}
-}, D4 = {
+}, k4 = {
 	parameterPath: [
 		"options",
 		"containerEncryptionScope",
@@ -29066,7 +29203,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-default-encryption-scope",
 		type: { name: "String" }
 	}
-}, O4 = {
+}, A4 = {
 	parameterPath: [
 		"options",
 		"containerEncryptionScope",
@@ -29110,7 +29247,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "If-Unmodified-Since",
 		type: { name: "DateTimeRfc1123" }
 	}
-}, k4 = {
+}, j4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "metadata",
@@ -29118,7 +29255,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, A4 = {
+}, M4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "acl",
@@ -29126,7 +29263,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, j4 = {
+}, N4 = {
 	parameterPath: ["options", "containerAcl"],
 	mapper: {
 		serializedName: "containerAcl",
@@ -29141,7 +29278,7 @@ var V0 = /* @__PURE__ */ pe({
 			} }
 		}
 	}
-}, M4 = {
+}, P4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "undelete",
@@ -29149,21 +29286,21 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, N4 = {
+}, F4 = {
 	parameterPath: ["options", "deletedContainerName"],
 	mapper: {
 		serializedName: "x-ms-deleted-container-name",
 		xmlName: "x-ms-deleted-container-name",
 		type: { name: "String" }
 	}
-}, P4 = {
+}, I4 = {
 	parameterPath: ["options", "deletedContainerVersion"],
 	mapper: {
 		serializedName: "x-ms-deleted-container-version",
 		xmlName: "x-ms-deleted-container-version",
 		type: { name: "String" }
 	}
-}, F4 = {
+}, L4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "rename",
@@ -29171,7 +29308,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, I4 = {
+}, R4 = {
 	parameterPath: "sourceContainerName",
 	mapper: {
 		serializedName: "x-ms-source-container-name",
@@ -29179,14 +29316,14 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-source-container-name",
 		type: { name: "String" }
 	}
-}, L4 = {
+}, z4 = {
 	parameterPath: ["options", "sourceLeaseId"],
 	mapper: {
 		serializedName: "x-ms-source-lease-id",
 		xmlName: "x-ms-source-lease-id",
 		type: { name: "String" }
 	}
-}, R4 = {
+}, B4 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "lease",
@@ -29194,7 +29331,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, z4 = {
+}, V4 = {
 	parameterPath: "action",
 	mapper: {
 		defaultValue: "acquire",
@@ -29202,21 +29339,21 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-lease-action",
 		type: { name: "String" }
 	}
-}, B4 = {
+}, H4 = {
 	parameterPath: ["options", "duration"],
 	mapper: {
 		serializedName: "x-ms-lease-duration",
 		xmlName: "x-ms-lease-duration",
 		type: { name: "Number" }
 	}
-}, V4 = {
+}, U4 = {
 	parameterPath: ["options", "proposedLeaseId"],
 	mapper: {
 		serializedName: "x-ms-proposed-lease-id",
 		xmlName: "x-ms-proposed-lease-id",
 		type: { name: "String" }
 	}
-}, H4 = {
+}, W4 = {
 	parameterPath: "action",
 	mapper: {
 		defaultValue: "release",
@@ -29224,7 +29361,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-lease-action",
 		type: { name: "String" }
 	}
-}, U4 = {
+}, G4 = {
 	parameterPath: "leaseId",
 	mapper: {
 		serializedName: "x-ms-lease-id",
@@ -29232,7 +29369,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-lease-id",
 		type: { name: "String" }
 	}
-}, W4 = {
+}, K4 = {
 	parameterPath: "action",
 	mapper: {
 		defaultValue: "renew",
@@ -29240,7 +29377,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-lease-action",
 		type: { name: "String" }
 	}
-}, G4 = {
+}, q4 = {
 	parameterPath: "action",
 	mapper: {
 		defaultValue: "break",
@@ -29248,14 +29385,14 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-lease-action",
 		type: { name: "String" }
 	}
-}, K4 = {
+}, J4 = {
 	parameterPath: ["options", "breakPeriod"],
 	mapper: {
 		serializedName: "x-ms-lease-break-period",
 		xmlName: "x-ms-lease-break-period",
 		type: { name: "Number" }
 	}
-}, q4 = {
+}, Y4 = {
 	parameterPath: "action",
 	mapper: {
 		defaultValue: "change",
@@ -29263,7 +29400,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-lease-action",
 		type: { name: "String" }
 	}
-}, J4 = {
+}, X4 = {
 	parameterPath: "proposedLeaseId",
 	mapper: {
 		serializedName: "x-ms-proposed-lease-id",
@@ -29271,7 +29408,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-proposed-lease-id",
 		type: { name: "String" }
 	}
-}, Y4 = {
+}, Z4 = {
 	parameterPath: ["options", "include"],
 	mapper: {
 		serializedName: "include",
@@ -29297,14 +29434,14 @@ var V0 = /* @__PURE__ */ pe({
 		}
 	},
 	collectionFormat: "CSV"
-}, X4 = {
+}, Q4 = {
 	parameterPath: ["options", "startFrom"],
 	mapper: {
 		serializedName: "startFrom",
 		xmlName: "startFrom",
 		type: { name: "String" }
 	}
-}, Z4 = {
+}, $4 = {
 	parameterPath: "delimiter",
 	mapper: {
 		serializedName: "delimiter",
@@ -29312,42 +29449,42 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "delimiter",
 		type: { name: "String" }
 	}
-}, Q4 = {
+}, e3 = {
 	parameterPath: ["options", "snapshot"],
 	mapper: {
 		serializedName: "snapshot",
 		xmlName: "snapshot",
 		type: { name: "String" }
 	}
-}, $4 = {
+}, t3 = {
 	parameterPath: ["options", "versionId"],
 	mapper: {
 		serializedName: "versionid",
 		xmlName: "versionid",
 		type: { name: "String" }
 	}
-}, e3 = {
+}, n3 = {
 	parameterPath: ["options", "range"],
 	mapper: {
 		serializedName: "x-ms-range",
 		xmlName: "x-ms-range",
 		type: { name: "String" }
 	}
-}, t3 = {
+}, r3 = {
 	parameterPath: ["options", "rangeGetContentMD5"],
 	mapper: {
 		serializedName: "x-ms-range-get-content-md5",
 		xmlName: "x-ms-range-get-content-md5",
 		type: { name: "Boolean" }
 	}
-}, n3 = {
+}, i3 = {
 	parameterPath: ["options", "rangeGetContentCRC64"],
 	mapper: {
 		serializedName: "x-ms-range-get-content-crc64",
 		xmlName: "x-ms-range-get-content-crc64",
 		type: { name: "Boolean" }
 	}
-}, r3 = {
+}, a3 = {
 	parameterPath: [
 		"options",
 		"cpkInfo",
@@ -29358,7 +29495,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-encryption-key",
 		type: { name: "String" }
 	}
-}, i3 = {
+}, o3 = {
 	parameterPath: [
 		"options",
 		"cpkInfo",
@@ -29369,7 +29506,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-encryption-key-sha256",
 		type: { name: "String" }
 	}
-}, a3 = {
+}, s3 = {
 	parameterPath: [
 		"options",
 		"cpkInfo",
@@ -29380,7 +29517,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-encryption-algorithm",
 		type: { name: "String" }
 	}
-}, o3 = {
+}, c3 = {
 	parameterPath: [
 		"options",
 		"modifiedAccessConditions",
@@ -29391,7 +29528,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "If-Match",
 		type: { name: "String" }
 	}
-}, s3 = {
+}, l3 = {
 	parameterPath: [
 		"options",
 		"modifiedAccessConditions",
@@ -29402,7 +29539,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "If-None-Match",
 		type: { name: "String" }
 	}
-}, c3 = {
+}, u3 = {
 	parameterPath: [
 		"options",
 		"modifiedAccessConditions",
@@ -29413,7 +29550,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-if-tags",
 		type: { name: "String" }
 	}
-}, l3 = {
+}, d3 = {
 	parameterPath: ["options", "deleteSnapshots"],
 	mapper: {
 		serializedName: "x-ms-delete-snapshots",
@@ -29423,14 +29560,14 @@ var V0 = /* @__PURE__ */ pe({
 			allowedValues: ["include", "only"]
 		}
 	}
-}, u3 = {
+}, f3 = {
 	parameterPath: ["options", "blobDeleteType"],
 	mapper: {
 		serializedName: "deletetype",
 		xmlName: "deletetype",
 		type: { name: "String" }
 	}
-}, d3 = {
+}, p3 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "expiry",
@@ -29438,7 +29575,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, f3 = {
+}, m3 = {
 	parameterPath: "expiryOptions",
 	mapper: {
 		serializedName: "x-ms-expiry-option",
@@ -29446,14 +29583,14 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-expiry-option",
 		type: { name: "String" }
 	}
-}, p3 = {
+}, h3 = {
 	parameterPath: ["options", "expiresOn"],
 	mapper: {
 		serializedName: "x-ms-expiry-time",
 		xmlName: "x-ms-expiry-time",
 		type: { name: "String" }
 	}
-}, m3 = {
+}, g3 = {
 	parameterPath: [
 		"options",
 		"blobHttpHeaders",
@@ -29464,7 +29601,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-cache-control",
 		type: { name: "String" }
 	}
-}, h3 = {
+}, _3 = {
 	parameterPath: [
 		"options",
 		"blobHttpHeaders",
@@ -29475,7 +29612,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-content-type",
 		type: { name: "String" }
 	}
-}, g3 = {
+}, v3 = {
 	parameterPath: [
 		"options",
 		"blobHttpHeaders",
@@ -29486,7 +29623,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-content-md5",
 		type: { name: "ByteArray" }
 	}
-}, _3 = {
+}, y3 = {
 	parameterPath: [
 		"options",
 		"blobHttpHeaders",
@@ -29497,7 +29634,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-content-encoding",
 		type: { name: "String" }
 	}
-}, v3 = {
+}, b3 = {
 	parameterPath: [
 		"options",
 		"blobHttpHeaders",
@@ -29508,7 +29645,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-content-language",
 		type: { name: "String" }
 	}
-}, y3 = {
+}, x3 = {
 	parameterPath: [
 		"options",
 		"blobHttpHeaders",
@@ -29519,7 +29656,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-content-disposition",
 		type: { name: "String" }
 	}
-}, b3 = {
+}, S3 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "immutabilityPolicies",
@@ -29527,14 +29664,14 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, x3 = {
+}, C3 = {
 	parameterPath: ["options", "immutabilityPolicyExpiry"],
 	mapper: {
 		serializedName: "x-ms-immutability-policy-until-date",
 		xmlName: "x-ms-immutability-policy-until-date",
 		type: { name: "DateTimeRfc1123" }
 	}
-}, S3 = {
+}, w3 = {
 	parameterPath: ["options", "immutabilityPolicyMode"],
 	mapper: {
 		serializedName: "x-ms-immutability-policy-mode",
@@ -29548,7 +29685,7 @@ var V0 = /* @__PURE__ */ pe({
 			]
 		}
 	}
-}, C3 = {
+}, T3 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "legalhold",
@@ -29556,7 +29693,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, w3 = {
+}, E3 = {
 	parameterPath: "legalHold",
 	mapper: {
 		serializedName: "x-ms-legal-hold",
@@ -29564,14 +29701,14 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-legal-hold",
 		type: { name: "Boolean" }
 	}
-}, T3 = {
+}, D3 = {
 	parameterPath: ["options", "encryptionScope"],
 	mapper: {
 		serializedName: "x-ms-encryption-scope",
 		xmlName: "x-ms-encryption-scope",
 		type: { name: "String" }
 	}
-}, E3 = {
+}, O3 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "snapshot",
@@ -29579,7 +29716,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, D3 = {
+}, k3 = {
 	parameterPath: ["options", "tier"],
 	mapper: {
 		serializedName: "x-ms-access-tier",
@@ -29605,7 +29742,7 @@ var V0 = /* @__PURE__ */ pe({
 			]
 		}
 	}
-}, O3 = {
+}, A3 = {
 	parameterPath: ["options", "rehydratePriority"],
 	mapper: {
 		serializedName: "x-ms-rehydrate-priority",
@@ -29615,7 +29752,7 @@ var V0 = /* @__PURE__ */ pe({
 			allowedValues: ["High", "Standard"]
 		}
 	}
-}, k3 = {
+}, j3 = {
 	parameterPath: [
 		"options",
 		"sourceModifiedAccessConditions",
@@ -29626,7 +29763,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-source-if-modified-since",
 		type: { name: "DateTimeRfc1123" }
 	}
-}, A3 = {
+}, M3 = {
 	parameterPath: [
 		"options",
 		"sourceModifiedAccessConditions",
@@ -29637,7 +29774,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-source-if-unmodified-since",
 		type: { name: "DateTimeRfc1123" }
 	}
-}, j3 = {
+}, N3 = {
 	parameterPath: [
 		"options",
 		"sourceModifiedAccessConditions",
@@ -29648,7 +29785,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-source-if-match",
 		type: { name: "String" }
 	}
-}, M3 = {
+}, P3 = {
 	parameterPath: [
 		"options",
 		"sourceModifiedAccessConditions",
@@ -29659,7 +29796,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-source-if-none-match",
 		type: { name: "String" }
 	}
-}, N3 = {
+}, F3 = {
 	parameterPath: [
 		"options",
 		"sourceModifiedAccessConditions",
@@ -29670,7 +29807,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-source-if-tags",
 		type: { name: "String" }
 	}
-}, P3 = {
+}, I3 = {
 	parameterPath: "copySource",
 	mapper: {
 		serializedName: "x-ms-copy-source",
@@ -29678,28 +29815,28 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-copy-source",
 		type: { name: "String" }
 	}
-}, F3 = {
+}, L3 = {
 	parameterPath: ["options", "blobTagsString"],
 	mapper: {
 		serializedName: "x-ms-tags",
 		xmlName: "x-ms-tags",
 		type: { name: "String" }
 	}
-}, I3 = {
+}, R3 = {
 	parameterPath: ["options", "sealBlob"],
 	mapper: {
 		serializedName: "x-ms-seal-blob",
 		xmlName: "x-ms-seal-blob",
 		type: { name: "Boolean" }
 	}
-}, L3 = {
+}, z3 = {
 	parameterPath: ["options", "legalHold"],
 	mapper: {
 		serializedName: "x-ms-legal-hold",
 		xmlName: "x-ms-legal-hold",
 		type: { name: "Boolean" }
 	}
-}, R3 = {
+}, B3 = {
 	parameterPath: "xMsRequiresSync",
 	mapper: {
 		defaultValue: "true",
@@ -29707,21 +29844,21 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-requires-sync",
 		type: { name: "String" }
 	}
-}, z3 = {
+}, V3 = {
 	parameterPath: ["options", "sourceContentMD5"],
 	mapper: {
 		serializedName: "x-ms-source-content-md5",
 		xmlName: "x-ms-source-content-md5",
 		type: { name: "ByteArray" }
 	}
-}, B3 = {
+}, H3 = {
 	parameterPath: ["options", "copySourceAuthorization"],
 	mapper: {
 		serializedName: "x-ms-copy-source-authorization",
 		xmlName: "x-ms-copy-source-authorization",
 		type: { name: "String" }
 	}
-}, V3 = {
+}, U3 = {
 	parameterPath: ["options", "copySourceTags"],
 	mapper: {
 		serializedName: "x-ms-copy-source-tag-option",
@@ -29731,14 +29868,14 @@ var V0 = /* @__PURE__ */ pe({
 			allowedValues: ["REPLACE", "COPY"]
 		}
 	}
-}, H3 = {
+}, W3 = {
 	parameterPath: ["options", "fileRequestIntent"],
 	mapper: {
 		serializedName: "x-ms-file-request-intent",
 		xmlName: "x-ms-file-request-intent",
 		type: { name: "String" }
 	}
-}, U3 = {
+}, G3 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "copy",
@@ -29746,7 +29883,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, W3 = {
+}, K3 = {
 	parameterPath: "copyActionAbortConstant",
 	mapper: {
 		defaultValue: "abort",
@@ -29754,7 +29891,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-copy-action",
 		type: { name: "String" }
 	}
-}, G3 = {
+}, q3 = {
 	parameterPath: "copyId",
 	mapper: {
 		serializedName: "copyid",
@@ -29762,7 +29899,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "copyid",
 		type: { name: "String" }
 	}
-}, K3 = {
+}, J3 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "tier",
@@ -29770,7 +29907,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, q3 = {
+}, Y3 = {
 	parameterPath: "tier",
 	mapper: {
 		serializedName: "x-ms-access-tier",
@@ -29797,10 +29934,10 @@ var V0 = /* @__PURE__ */ pe({
 			]
 		}
 	}
-}, J3 = {
+}, X3 = {
 	parameterPath: ["options", "queryRequest"],
-	mapper: xv
-}, Y3 = {
+	mapper: Cv
+}, Z3 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "query",
@@ -29808,7 +29945,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, X3 = {
+}, Q3 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "tags",
@@ -29816,7 +29953,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, Z3 = {
+}, $3 = {
 	parameterPath: [
 		"options",
 		"blobModifiedAccessConditions",
@@ -29827,7 +29964,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-if-modified-since",
 		type: { name: "DateTimeRfc1123" }
 	}
-}, Q3 = {
+}, e6 = {
 	parameterPath: [
 		"options",
 		"blobModifiedAccessConditions",
@@ -29838,7 +29975,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-if-unmodified-since",
 		type: { name: "DateTimeRfc1123" }
 	}
-}, $3 = {
+}, t6 = {
 	parameterPath: [
 		"options",
 		"blobModifiedAccessConditions",
@@ -29849,7 +29986,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-if-match",
 		type: { name: "String" }
 	}
-}, e6 = {
+}, n6 = {
 	parameterPath: [
 		"options",
 		"blobModifiedAccessConditions",
@@ -29860,24 +29997,24 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-if-none-match",
 		type: { name: "String" }
 	}
-}, t6 = {
+}, r6 = {
 	parameterPath: ["options", "tags"],
-	mapper: rv
-}, n6 = {
+	mapper: av
+}, i6 = {
 	parameterPath: ["options", "transactionalContentMD5"],
 	mapper: {
 		serializedName: "Content-MD5",
 		xmlName: "Content-MD5",
 		type: { name: "ByteArray" }
 	}
-}, r6 = {
+}, a6 = {
 	parameterPath: ["options", "transactionalContentCrc64"],
 	mapper: {
 		serializedName: "x-ms-content-crc64",
 		xmlName: "x-ms-content-crc64",
 		type: { name: "ByteArray" }
 	}
-}, i6 = {
+}, o6 = {
 	parameterPath: "blobType",
 	mapper: {
 		defaultValue: "PageBlob",
@@ -29885,7 +30022,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-blob-type",
 		type: { name: "String" }
 	}
-}, a6 = {
+}, s6 = {
 	parameterPath: "blobContentLength",
 	mapper: {
 		serializedName: "x-ms-blob-content-length",
@@ -29893,7 +30030,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-content-length",
 		type: { name: "Number" }
 	}
-}, o6 = {
+}, c6 = {
 	parameterPath: ["options", "blobSequenceNumber"],
 	mapper: {
 		defaultValue: 0,
@@ -29901,7 +30038,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-sequence-number",
 		type: { name: "Number" }
 	}
-}, s6 = {
+}, l6 = {
 	parameterPath: ["options", "contentType"],
 	mapper: {
 		defaultValue: "application/octet-stream",
@@ -29909,7 +30046,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "Content-Type",
 		type: { name: "String" }
 	}
-}, c6 = {
+}, u6 = {
 	parameterPath: "body",
 	mapper: {
 		serializedName: "body",
@@ -29917,7 +30054,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "body",
 		type: { name: "Stream" }
 	}
-}, l6 = {
+}, d6 = {
 	parameterPath: "accept",
 	mapper: {
 		defaultValue: "application/xml",
@@ -29925,7 +30062,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "Accept",
 		type: { name: "String" }
 	}
-}, u6 = {
+}, f6 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "page",
@@ -29933,7 +30070,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, d6 = {
+}, p6 = {
 	parameterPath: "pageWrite",
 	mapper: {
 		defaultValue: "update",
@@ -29941,7 +30078,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-page-write",
 		type: { name: "String" }
 	}
-}, f6 = {
+}, m6 = {
 	parameterPath: [
 		"options",
 		"sequenceNumberAccessConditions",
@@ -29952,7 +30089,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-if-sequence-number-le",
 		type: { name: "Number" }
 	}
-}, p6 = {
+}, h6 = {
 	parameterPath: [
 		"options",
 		"sequenceNumberAccessConditions",
@@ -29963,7 +30100,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-if-sequence-number-lt",
 		type: { name: "Number" }
 	}
-}, m6 = {
+}, g6 = {
 	parameterPath: [
 		"options",
 		"sequenceNumberAccessConditions",
@@ -29974,7 +30111,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-if-sequence-number-eq",
 		type: { name: "Number" }
 	}
-}, h6 = {
+}, _6 = {
 	parameterPath: "pageWrite",
 	mapper: {
 		defaultValue: "clear",
@@ -29982,7 +30119,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-page-write",
 		type: { name: "String" }
 	}
-}, g6 = {
+}, v6 = {
 	parameterPath: "sourceUrl",
 	mapper: {
 		serializedName: "x-ms-copy-source",
@@ -29990,7 +30127,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-copy-source",
 		type: { name: "String" }
 	}
-}, _6 = {
+}, y6 = {
 	parameterPath: "sourceRange",
 	mapper: {
 		serializedName: "x-ms-source-range",
@@ -29998,14 +30135,14 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-source-range",
 		type: { name: "String" }
 	}
-}, v6 = {
+}, b6 = {
 	parameterPath: ["options", "sourceContentCrc64"],
 	mapper: {
 		serializedName: "x-ms-source-content-crc64",
 		xmlName: "x-ms-source-content-crc64",
 		type: { name: "ByteArray" }
 	}
-}, y6 = {
+}, x6 = {
 	parameterPath: "range",
 	mapper: {
 		serializedName: "x-ms-range",
@@ -30013,7 +30150,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-range",
 		type: { name: "String" }
 	}
-}, b6 = {
+}, S6 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "pagelist",
@@ -30021,21 +30158,21 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, x6 = {
+}, C6 = {
 	parameterPath: ["options", "prevsnapshot"],
 	mapper: {
 		serializedName: "prevsnapshot",
 		xmlName: "prevsnapshot",
 		type: { name: "String" }
 	}
-}, S6 = {
+}, w6 = {
 	parameterPath: ["options", "prevSnapshotUrl"],
 	mapper: {
 		serializedName: "x-ms-previous-snapshot-url",
 		xmlName: "x-ms-previous-snapshot-url",
 		type: { name: "String" }
 	}
-}, C6 = {
+}, T6 = {
 	parameterPath: "sequenceNumberAction",
 	mapper: {
 		serializedName: "x-ms-sequence-number-action",
@@ -30050,7 +30187,7 @@ var V0 = /* @__PURE__ */ pe({
 			]
 		}
 	}
-}, w6 = {
+}, E6 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "incrementalcopy",
@@ -30058,7 +30195,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, T6 = {
+}, D6 = {
 	parameterPath: "blobType",
 	mapper: {
 		defaultValue: "AppendBlob",
@@ -30066,7 +30203,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-blob-type",
 		type: { name: "String" }
 	}
-}, E6 = {
+}, O6 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "appendblock",
@@ -30074,7 +30211,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, D6 = {
+}, k6 = {
 	parameterPath: [
 		"options",
 		"appendPositionAccessConditions",
@@ -30085,7 +30222,7 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-condition-maxsize",
 		type: { name: "Number" }
 	}
-}, O6 = {
+}, A6 = {
 	parameterPath: [
 		"options",
 		"appendPositionAccessConditions",
@@ -30096,14 +30233,14 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "x-ms-blob-condition-appendpos",
 		type: { name: "Number" }
 	}
-}, k6 = {
+}, j6 = {
 	parameterPath: ["options", "sourceRange"],
 	mapper: {
 		serializedName: "x-ms-source-range",
 		xmlName: "x-ms-source-range",
 		type: { name: "String" }
 	}
-}, A6 = {
+}, M6 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "seal",
@@ -30111,7 +30248,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, j6 = {
+}, N6 = {
 	parameterPath: "blobType",
 	mapper: {
 		defaultValue: "BlockBlob",
@@ -30119,14 +30256,14 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "x-ms-blob-type",
 		type: { name: "String" }
 	}
-}, M6 = {
+}, P6 = {
 	parameterPath: ["options", "copySourceBlobProperties"],
 	mapper: {
 		serializedName: "x-ms-copy-source-blob-properties",
 		xmlName: "x-ms-copy-source-blob-properties",
 		type: { name: "Boolean" }
 	}
-}, N6 = {
+}, F6 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "block",
@@ -30134,7 +30271,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, P6 = {
+}, I6 = {
 	parameterPath: "blockId",
 	mapper: {
 		serializedName: "blockid",
@@ -30142,10 +30279,10 @@ var V0 = /* @__PURE__ */ pe({
 		xmlName: "blockid",
 		type: { name: "String" }
 	}
-}, F6 = {
+}, L6 = {
 	parameterPath: "blocks",
-	mapper: hv
-}, I6 = {
+	mapper: _v
+}, R6 = {
 	parameterPath: "comp",
 	mapper: {
 		defaultValue: "blocklist",
@@ -30153,7 +30290,7 @@ var V0 = /* @__PURE__ */ pe({
 		serializedName: "comp",
 		type: { name: "String" }
 	}
-}, L6 = {
+}, z6 = {
 	parameterPath: "listType",
 	mapper: {
 		defaultValue: "committed",
@@ -30169,7 +30306,7 @@ var V0 = /* @__PURE__ */ pe({
 			]
 		}
 	}
-}, R6 = class {
+}, B6 = class {
 	client;
 	constructor(e) {
 		this.client = e;
@@ -30178,25 +30315,25 @@ var V0 = /* @__PURE__ */ pe({
 		return this.client.sendOperationRequest({
 			blobServiceProperties: e,
 			options: t
-		}, B6);
+		}, H6);
 	}
 	getProperties(e) {
-		return this.client.sendOperationRequest({ options: e }, V6);
+		return this.client.sendOperationRequest({ options: e }, U6);
 	}
 	getStatistics(e) {
-		return this.client.sendOperationRequest({ options: e }, H6);
+		return this.client.sendOperationRequest({ options: e }, W6);
 	}
 	listContainersSegment(e) {
-		return this.client.sendOperationRequest({ options: e }, U6);
+		return this.client.sendOperationRequest({ options: e }, G6);
 	}
 	getUserDelegationKey(e, t) {
 		return this.client.sendOperationRequest({
 			keyInfo: e,
 			options: t
-		}, W6);
+		}, K6);
 	}
 	getAccountInfo(e) {
-		return this.client.sendOperationRequest({ options: e }, G6);
+		return this.client.sendOperationRequest({ options: e }, q6);
 	}
 	submitBatch(e, t, n, r) {
 		return this.client.sendOperationRequest({
@@ -30204,70 +30341,44 @@ var V0 = /* @__PURE__ */ pe({
 			multipartContentType: t,
 			body: n,
 			options: r
-		}, K6);
+		}, J6);
 	}
 	filterBlobs(e) {
-		return this.client.sendOperationRequest({ options: e }, q6);
+		return this.client.sendOperationRequest({ options: e }, Y6);
 	}
-}, z6 = Ap(V0, !0), B6 = {
+}, V6 = Mp(U0, !0), H6 = {
 	path: "/",
 	httpMethod: "PUT",
 	responses: {
-		202: { headersMapper: Ov },
+		202: { headersMapper: Av },
 		default: {
 			bodyMapper: V,
-			headersMapper: kv
+			headersMapper: jv
 		}
 	},
-	requestBody: a4,
+	requestBody: s4,
 	queryParameters: [
-		s4,
-		c4,
+		l4,
+		u4,
 		U
 	],
 	urlParameters: [H],
 	headerParameters: [
-		i4,
 		o4,
+		c4,
 		W,
 		G
 	],
 	isXML: !0,
 	contentType: "application/xml; charset=utf-8",
 	mediaType: "xml",
-	serializer: z6
-}, V6 = {
+	serializer: V6
+}, U6 = {
 	path: "/",
 	httpMethod: "GET",
 	responses: {
 		200: {
-			bodyMapper: H0,
-			headersMapper: Av
-		},
-		default: {
-			bodyMapper: V,
-			headersMapper: jv
-		}
-	},
-	queryParameters: [
-		s4,
-		c4,
-		U
-	],
-	urlParameters: [H],
-	headerParameters: [
-		W,
-		G,
-		K
-	],
-	isXML: !0,
-	serializer: z6
-}, H6 = {
-	path: "/",
-	httpMethod: "GET",
-	responses: {
-		200: {
-			bodyMapper: J0,
+			bodyMapper: W0,
 			headersMapper: Mv
 		},
 		default: {
@@ -30276,9 +30387,9 @@ var V0 = /* @__PURE__ */ pe({
 		}
 	},
 	queryParameters: [
-		s4,
-		U,
-		l4
+		l4,
+		u4,
+		U
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30287,8 +30398,8 @@ var V0 = /* @__PURE__ */ pe({
 		K
 	],
 	isXML: !0,
-	serializer: z6
-}, U6 = {
+	serializer: V6
+}, W6 = {
 	path: "/",
 	httpMethod: "GET",
 	responses: {
@@ -30302,12 +30413,9 @@ var V0 = /* @__PURE__ */ pe({
 		}
 	},
 	queryParameters: [
+		l4,
 		U,
-		u4,
-		d4,
-		f4,
-		p4,
-		m4
+		d4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30316,13 +30424,13 @@ var V0 = /* @__PURE__ */ pe({
 		K
 	],
 	isXML: !0,
-	serializer: z6
-}, W6 = {
+	serializer: V6
+}, G6 = {
 	path: "/",
-	httpMethod: "POST",
+	httpMethod: "GET",
 	responses: {
 		200: {
-			bodyMapper: ev,
+			bodyMapper: Q0,
 			headersMapper: Iv
 		},
 		default: {
@@ -30330,37 +30438,13 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: Lv
 		}
 	},
-	requestBody: h4,
 	queryParameters: [
-		s4,
 		U,
+		f4,
+		p4,
+		m4,
+		h4,
 		g4
-	],
-	urlParameters: [H],
-	headerParameters: [
-		i4,
-		o4,
-		W,
-		G
-	],
-	isXML: !0,
-	contentType: "application/xml; charset=utf-8",
-	mediaType: "xml",
-	serializer: z6
-}, G6 = {
-	path: "/",
-	httpMethod: "GET",
-	responses: {
-		200: { headersMapper: Rv },
-		default: {
-			bodyMapper: V,
-			headersMapper: zv
-		}
-	},
-	queryParameters: [
-		c4,
-		U,
-		_4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30369,8 +30453,61 @@ var V0 = /* @__PURE__ */ pe({
 		K
 	],
 	isXML: !0,
-	serializer: z6
+	serializer: V6
 }, K6 = {
+	path: "/",
+	httpMethod: "POST",
+	responses: {
+		200: {
+			bodyMapper: nv,
+			headersMapper: Rv
+		},
+		default: {
+			bodyMapper: V,
+			headersMapper: zv
+		}
+	},
+	requestBody: _4,
+	queryParameters: [
+		l4,
+		U,
+		v4
+	],
+	urlParameters: [H],
+	headerParameters: [
+		o4,
+		c4,
+		W,
+		G
+	],
+	isXML: !0,
+	contentType: "application/xml; charset=utf-8",
+	mediaType: "xml",
+	serializer: V6
+}, q6 = {
+	path: "/",
+	httpMethod: "GET",
+	responses: {
+		200: { headersMapper: Bv },
+		default: {
+			bodyMapper: V,
+			headersMapper: Vv
+		}
+	},
+	queryParameters: [
+		u4,
+		U,
+		y4
+	],
+	urlParameters: [H],
+	headerParameters: [
+		W,
+		G,
+		K
+	],
+	isXML: !0,
+	serializer: V6
+}, J6 = {
 	path: "/",
 	httpMethod: "POST",
 	responses: {
@@ -30379,33 +30516,6 @@ var V0 = /* @__PURE__ */ pe({
 				type: { name: "Stream" },
 				serializedName: "parsedResponse"
 			},
-			headersMapper: Bv
-		},
-		default: {
-			bodyMapper: V,
-			headersMapper: Vv
-		}
-	},
-	requestBody: v4,
-	queryParameters: [U, y4],
-	urlParameters: [H],
-	headerParameters: [
-		o4,
-		W,
-		G,
-		b4,
-		x4
-	],
-	isXML: !0,
-	contentType: "application/xml; charset=utf-8",
-	mediaType: "xml",
-	serializer: z6
-}, q6 = {
-	path: "/",
-	httpMethod: "GET",
-	responses: {
-		200: {
-			bodyMapper: tv,
 			headersMapper: Hv
 		},
 		default: {
@@ -30413,12 +30523,39 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: Uv
 		}
 	},
-	queryParameters: [
-		U,
-		f4,
-		p4,
+	requestBody: b4,
+	queryParameters: [U, x4],
+	urlParameters: [H],
+	headerParameters: [
+		c4,
+		W,
+		G,
 		S4,
 		C4
+	],
+	isXML: !0,
+	contentType: "application/xml; charset=utf-8",
+	mediaType: "xml",
+	serializer: V6
+}, Y6 = {
+	path: "/",
+	httpMethod: "GET",
+	responses: {
+		200: {
+			bodyMapper: rv,
+			headersMapper: Wv
+		},
+		default: {
+			bodyMapper: V,
+			headersMapper: Gv
+		}
+	},
+	queryParameters: [
+		U,
+		m4,
+		h4,
+		w4,
+		T4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30427,38 +30564,38 @@ var V0 = /* @__PURE__ */ pe({
 		K
 	],
 	isXML: !0,
-	serializer: z6
-}, J6 = class {
+	serializer: V6
+}, X6 = class {
 	client;
 	constructor(e) {
 		this.client = e;
 	}
 	create(e) {
-		return this.client.sendOperationRequest({ options: e }, X6);
-	}
-	getProperties(e) {
-		return this.client.sendOperationRequest({ options: e }, Z6);
-	}
-	delete(e) {
 		return this.client.sendOperationRequest({ options: e }, Q6);
 	}
-	setMetadata(e) {
+	getProperties(e) {
 		return this.client.sendOperationRequest({ options: e }, $6);
 	}
-	getAccessPolicy(e) {
+	delete(e) {
 		return this.client.sendOperationRequest({ options: e }, eb);
 	}
-	setAccessPolicy(e) {
+	setMetadata(e) {
 		return this.client.sendOperationRequest({ options: e }, tb);
 	}
-	restore(e) {
+	getAccessPolicy(e) {
 		return this.client.sendOperationRequest({ options: e }, nb);
+	}
+	setAccessPolicy(e) {
+		return this.client.sendOperationRequest({ options: e }, rb);
+	}
+	restore(e) {
+		return this.client.sendOperationRequest({ options: e }, ib);
 	}
 	rename(e, t) {
 		return this.client.sendOperationRequest({
 			sourceContainerName: e,
 			options: t
-		}, rb);
+		}, ab);
 	}
 	submitBatch(e, t, n, r) {
 		return this.client.sendOperationRequest({
@@ -30466,82 +30603,82 @@ var V0 = /* @__PURE__ */ pe({
 			multipartContentType: t,
 			body: n,
 			options: r
-		}, ib);
+		}, ob);
 	}
 	filterBlobs(e) {
-		return this.client.sendOperationRequest({ options: e }, ab);
+		return this.client.sendOperationRequest({ options: e }, sb);
 	}
 	acquireLease(e) {
-		return this.client.sendOperationRequest({ options: e }, ob);
+		return this.client.sendOperationRequest({ options: e }, cb);
 	}
 	releaseLease(e, t) {
 		return this.client.sendOperationRequest({
 			leaseId: e,
 			options: t
-		}, sb);
+		}, lb);
 	}
 	renewLease(e, t) {
 		return this.client.sendOperationRequest({
 			leaseId: e,
 			options: t
-		}, cb);
+		}, ub);
 	}
 	breakLease(e) {
-		return this.client.sendOperationRequest({ options: e }, lb);
+		return this.client.sendOperationRequest({ options: e }, db);
 	}
 	changeLease(e, t, n) {
 		return this.client.sendOperationRequest({
 			leaseId: e,
 			proposedLeaseId: t,
 			options: n
-		}, ub);
+		}, fb);
 	}
 	listBlobFlatSegment(e) {
-		return this.client.sendOperationRequest({ options: e }, db);
+		return this.client.sendOperationRequest({ options: e }, pb);
 	}
 	listBlobHierarchySegment(e, t) {
 		return this.client.sendOperationRequest({
 			delimiter: e,
 			options: t
-		}, fb);
+		}, mb);
 	}
 	getAccountInfo(e) {
-		return this.client.sendOperationRequest({ options: e }, pb);
+		return this.client.sendOperationRequest({ options: e }, hb);
 	}
-}, Y6 = Ap(V0, !0), X6 = {
+}, Z6 = Mp(U0, !0), Q6 = {
 	path: "/{containerName}",
 	httpMethod: "PUT",
 	responses: {
-		201: { headersMapper: Wv },
-		default: {
-			bodyMapper: V,
-			headersMapper: Gv
-		}
-	},
-	queryParameters: [U, w4],
-	urlParameters: [H],
-	headerParameters: [
-		W,
-		G,
-		K,
-		T4,
-		E4,
-		D4,
-		O4
-	],
-	isXML: !0,
-	serializer: Y6
-}, Z6 = {
-	path: "/{containerName}",
-	httpMethod: "GET",
-	responses: {
-		200: { headersMapper: Kv },
+		201: { headersMapper: Kv },
 		default: {
 			bodyMapper: V,
 			headersMapper: qv
 		}
 	},
-	queryParameters: [U, w4],
+	queryParameters: [U, E4],
+	urlParameters: [H],
+	headerParameters: [
+		W,
+		G,
+		K,
+		D4,
+		O4,
+		k4,
+		A4
+	],
+	isXML: !0,
+	serializer: Z6
+}, $6 = {
+	path: "/{containerName}",
+	httpMethod: "GET",
+	responses: {
+		200: { headersMapper: Jv },
+		default: {
+			bodyMapper: V,
+			headersMapper: Yv
+		}
+	},
+	queryParameters: [U, E4],
 	urlParameters: [H],
 	headerParameters: [
 		W,
@@ -30550,18 +30687,18 @@ var V0 = /* @__PURE__ */ pe({
 		q
 	],
 	isXML: !0,
-	serializer: Y6
-}, Q6 = {
+	serializer: Z6
+}, eb = {
 	path: "/{containerName}",
 	httpMethod: "DELETE",
 	responses: {
-		202: { headersMapper: Jv },
+		202: { headersMapper: Xv },
 		default: {
 			bodyMapper: V,
-			headersMapper: Yv
+			headersMapper: Zv
 		}
 	},
-	queryParameters: [U, w4],
+	queryParameters: [U, E4],
 	urlParameters: [H],
 	headerParameters: [
 		W,
@@ -30572,34 +30709,34 @@ var V0 = /* @__PURE__ */ pe({
 		Y
 	],
 	isXML: !0,
-	serializer: Y6
-}, $6 = {
+	serializer: Z6
+}, tb = {
 	path: "/{containerName}",
 	httpMethod: "PUT",
 	responses: {
-		200: { headersMapper: Xv },
+		200: { headersMapper: Qv },
 		default: {
 			bodyMapper: V,
-			headersMapper: Zv
+			headersMapper: $v
 		}
 	},
 	queryParameters: [
 		U,
-		w4,
-		k4
+		E4,
+		j4
 	],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
-		T4,
+		D4,
 		q,
 		J
 	],
 	isXML: !0,
-	serializer: Y6
-}, eb = {
+	serializer: Z6
+}, nb = {
 	path: "/{containerName}",
 	httpMethod: "GET",
 	responses: {
@@ -30617,17 +30754,17 @@ var V0 = /* @__PURE__ */ pe({
 				xmlIsWrapped: !0,
 				xmlElementName: "SignedIdentifier"
 			},
-			headersMapper: Qv
+			headersMapper: ey
 		},
 		default: {
 			bodyMapper: V,
-			headersMapper: $v
+			headersMapper: ty
 		}
 	},
 	queryParameters: [
 		U,
-		w4,
-		A4
+		E4,
+		M4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30637,30 +30774,30 @@ var V0 = /* @__PURE__ */ pe({
 		q
 	],
 	isXML: !0,
-	serializer: Y6
-}, tb = {
+	serializer: Z6
+}, rb = {
 	path: "/{containerName}",
 	httpMethod: "PUT",
 	responses: {
-		200: { headersMapper: ey },
+		200: { headersMapper: ny },
 		default: {
 			bodyMapper: V,
-			headersMapper: ty
+			headersMapper: ry
 		}
 	},
-	requestBody: j4,
+	requestBody: N4,
 	queryParameters: [
 		U,
-		w4,
-		A4
+		E4,
+		M4
 	],
 	urlParameters: [H],
 	headerParameters: [
-		i4,
 		o4,
+		c4,
 		W,
 		G,
-		E4,
+		O4,
 		q,
 		J,
 		Y
@@ -30668,37 +30805,12 @@ var V0 = /* @__PURE__ */ pe({
 	isXML: !0,
 	contentType: "application/xml; charset=utf-8",
 	mediaType: "xml",
-	serializer: Y6
-}, nb = {
+	serializer: Z6
+}, ib = {
 	path: "/{containerName}",
 	httpMethod: "PUT",
 	responses: {
-		201: { headersMapper: ny },
-		default: {
-			bodyMapper: V,
-			headersMapper: ry
-		}
-	},
-	queryParameters: [
-		U,
-		w4,
-		M4
-	],
-	urlParameters: [H],
-	headerParameters: [
-		W,
-		G,
-		K,
-		N4,
-		P4
-	],
-	isXML: !0,
-	serializer: Y6
-}, rb = {
-	path: "/{containerName}",
-	httpMethod: "PUT",
-	responses: {
-		200: { headersMapper: iy },
+		201: { headersMapper: iy },
 		default: {
 			bodyMapper: V,
 			headersMapper: ay
@@ -30706,20 +30818,45 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		w4,
-		F4
+		E4,
+		P4
 	],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
-		I4,
-		L4
+		F4,
+		I4
 	],
 	isXML: !0,
-	serializer: Y6
-}, ib = {
+	serializer: Z6
+}, ab = {
+	path: "/{containerName}",
+	httpMethod: "PUT",
+	responses: {
+		200: { headersMapper: oy },
+		default: {
+			bodyMapper: V,
+			headersMapper: sy
+		}
+	},
+	queryParameters: [
+		U,
+		E4,
+		L4
+	],
+	urlParameters: [H],
+	headerParameters: [
+		W,
+		G,
+		K,
+		R4,
+		z4
+	],
+	isXML: !0,
+	serializer: Z6
+}, ob = {
 	path: "/{containerName}",
 	httpMethod: "POST",
 	responses: {
@@ -30728,37 +30865,6 @@ var V0 = /* @__PURE__ */ pe({
 				type: { name: "Stream" },
 				serializedName: "parsedResponse"
 			},
-			headersMapper: oy
-		},
-		default: {
-			bodyMapper: V,
-			headersMapper: sy
-		}
-	},
-	requestBody: v4,
-	queryParameters: [
-		U,
-		y4,
-		w4
-	],
-	urlParameters: [H],
-	headerParameters: [
-		o4,
-		W,
-		G,
-		b4,
-		x4
-	],
-	isXML: !0,
-	contentType: "application/xml; charset=utf-8",
-	mediaType: "xml",
-	serializer: Y6
-}, ab = {
-	path: "/{containerName}",
-	httpMethod: "GET",
-	responses: {
-		200: {
-			bodyMapper: tv,
 			headersMapper: cy
 		},
 		default: {
@@ -30766,13 +30872,44 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: ly
 		}
 	},
+	requestBody: b4,
 	queryParameters: [
 		U,
-		f4,
-		p4,
+		x4,
+		E4
+	],
+	urlParameters: [H],
+	headerParameters: [
+		c4,
+		W,
+		G,
 		S4,
-		C4,
-		w4
+		C4
+	],
+	isXML: !0,
+	contentType: "application/xml; charset=utf-8",
+	mediaType: "xml",
+	serializer: Z6
+}, sb = {
+	path: "/{containerName}",
+	httpMethod: "GET",
+	responses: {
+		200: {
+			bodyMapper: rv,
+			headersMapper: uy
+		},
+		default: {
+			bodyMapper: V,
+			headersMapper: dy
+		}
+	},
+	queryParameters: [
+		U,
+		m4,
+		h4,
+		w4,
+		T4,
+		E4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30781,40 +30918,12 @@ var V0 = /* @__PURE__ */ pe({
 		K
 	],
 	isXML: !0,
-	serializer: Y6
-}, ob = {
+	serializer: Z6
+}, cb = {
 	path: "/{containerName}",
 	httpMethod: "PUT",
 	responses: {
-		201: { headersMapper: uy },
-		default: {
-			bodyMapper: V,
-			headersMapper: dy
-		}
-	},
-	queryParameters: [
-		U,
-		w4,
-		R4
-	],
-	urlParameters: [H],
-	headerParameters: [
-		W,
-		G,
-		K,
-		J,
-		Y,
-		z4,
-		B4,
-		V4
-	],
-	isXML: !0,
-	serializer: Y6
-}, sb = {
-	path: "/{containerName}",
-	httpMethod: "PUT",
-	responses: {
-		200: { headersMapper: fy },
+		201: { headersMapper: fy },
 		default: {
 			bodyMapper: V,
 			headersMapper: py
@@ -30822,8 +30931,8 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		w4,
-		R4
+		E4,
+		B4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30832,12 +30941,13 @@ var V0 = /* @__PURE__ */ pe({
 		K,
 		J,
 		Y,
+		V4,
 		H4,
 		U4
 	],
 	isXML: !0,
-	serializer: Y6
-}, cb = {
+	serializer: Z6
+}, lb = {
 	path: "/{containerName}",
 	httpMethod: "PUT",
 	responses: {
@@ -30849,8 +30959,8 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		w4,
-		R4
+		E4,
+		B4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30859,16 +30969,16 @@ var V0 = /* @__PURE__ */ pe({
 		K,
 		J,
 		Y,
-		U4,
-		W4
+		W4,
+		G4
 	],
 	isXML: !0,
-	serializer: Y6
-}, lb = {
+	serializer: Z6
+}, ub = {
 	path: "/{containerName}",
 	httpMethod: "PUT",
 	responses: {
-		202: { headersMapper: gy },
+		200: { headersMapper: gy },
 		default: {
 			bodyMapper: V,
 			headersMapper: _y
@@ -30876,8 +30986,8 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		w4,
-		R4
+		E4,
+		B4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30890,12 +31000,12 @@ var V0 = /* @__PURE__ */ pe({
 		K4
 	],
 	isXML: !0,
-	serializer: Y6
-}, ub = {
+	serializer: Z6
+}, db = {
 	path: "/{containerName}",
 	httpMethod: "PUT",
 	responses: {
-		200: { headersMapper: vy },
+		202: { headersMapper: vy },
 		default: {
 			bodyMapper: V,
 			headersMapper: yy
@@ -30903,8 +31013,8 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		w4,
-		R4
+		E4,
+		B4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30913,20 +31023,16 @@ var V0 = /* @__PURE__ */ pe({
 		K,
 		J,
 		Y,
-		U4,
 		q4,
 		J4
 	],
 	isXML: !0,
-	serializer: Y6
-}, db = {
+	serializer: Z6
+}, fb = {
 	path: "/{containerName}",
-	httpMethod: "GET",
+	httpMethod: "PUT",
 	responses: {
-		200: {
-			bodyMapper: sv,
-			headersMapper: by
-		},
+		200: { headersMapper: by },
 		default: {
 			bodyMapper: V,
 			headersMapper: xy
@@ -30934,28 +31040,28 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		u4,
-		d4,
-		f4,
-		p4,
-		w4,
-		Y4,
-		X4
+		E4,
+		B4
 	],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		K
+		K,
+		J,
+		Y,
+		G4,
+		Y4,
+		X4
 	],
 	isXML: !0,
-	serializer: Y6
-}, fb = {
+	serializer: Z6
+}, pb = {
 	path: "/{containerName}",
 	httpMethod: "GET",
 	responses: {
 		200: {
-			bodyMapper: fv,
+			bodyMapper: lv,
 			headersMapper: Sy
 		},
 		default: {
@@ -30965,14 +31071,13 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		u4,
-		d4,
 		f4,
 		p4,
-		w4,
-		Y4,
-		X4,
-		Z4
+		m4,
+		h4,
+		E4,
+		Z4,
+		Q4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -30981,21 +31086,30 @@ var V0 = /* @__PURE__ */ pe({
 		K
 	],
 	isXML: !0,
-	serializer: Y6
-}, pb = {
+	serializer: Z6
+}, mb = {
 	path: "/{containerName}",
 	httpMethod: "GET",
 	responses: {
-		200: { headersMapper: wy },
+		200: {
+			bodyMapper: mv,
+			headersMapper: wy
+		},
 		default: {
 			bodyMapper: V,
 			headersMapper: Ty
 		}
 	},
 	queryParameters: [
-		c4,
 		U,
-		_4
+		f4,
+		p4,
+		m4,
+		h4,
+		E4,
+		Z4,
+		Q4,
+		$4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -31004,113 +31118,136 @@ var V0 = /* @__PURE__ */ pe({
 		K
 	],
 	isXML: !0,
-	serializer: Y6
-}, mb = class {
+	serializer: Z6
+}, hb = {
+	path: "/{containerName}",
+	httpMethod: "GET",
+	responses: {
+		200: { headersMapper: Ey },
+		default: {
+			bodyMapper: V,
+			headersMapper: Dy
+		}
+	},
+	queryParameters: [
+		u4,
+		U,
+		y4
+	],
+	urlParameters: [H],
+	headerParameters: [
+		W,
+		G,
+		K
+	],
+	isXML: !0,
+	serializer: Z6
+}, gb = class {
 	client;
 	constructor(e) {
 		this.client = e;
 	}
 	download(e) {
-		return this.client.sendOperationRequest({ options: e }, gb);
-	}
-	getProperties(e) {
-		return this.client.sendOperationRequest({ options: e }, _b);
-	}
-	delete(e) {
 		return this.client.sendOperationRequest({ options: e }, vb);
 	}
-	undelete(e) {
+	getProperties(e) {
 		return this.client.sendOperationRequest({ options: e }, yb);
+	}
+	delete(e) {
+		return this.client.sendOperationRequest({ options: e }, bb);
+	}
+	undelete(e) {
+		return this.client.sendOperationRequest({ options: e }, xb);
 	}
 	setExpiry(e, t) {
 		return this.client.sendOperationRequest({
 			expiryOptions: e,
 			options: t
-		}, bb);
+		}, Sb);
 	}
 	setHttpHeaders(e) {
-		return this.client.sendOperationRequest({ options: e }, xb);
+		return this.client.sendOperationRequest({ options: e }, Cb);
 	}
 	setImmutabilityPolicy(e) {
-		return this.client.sendOperationRequest({ options: e }, Sb);
+		return this.client.sendOperationRequest({ options: e }, wb);
 	}
 	deleteImmutabilityPolicy(e) {
-		return this.client.sendOperationRequest({ options: e }, Cb);
+		return this.client.sendOperationRequest({ options: e }, Tb);
 	}
 	setLegalHold(e, t) {
 		return this.client.sendOperationRequest({
 			legalHold: e,
 			options: t
-		}, wb);
+		}, Eb);
 	}
 	setMetadata(e) {
-		return this.client.sendOperationRequest({ options: e }, Tb);
+		return this.client.sendOperationRequest({ options: e }, Db);
 	}
 	acquireLease(e) {
-		return this.client.sendOperationRequest({ options: e }, Eb);
+		return this.client.sendOperationRequest({ options: e }, Ob);
 	}
 	releaseLease(e, t) {
 		return this.client.sendOperationRequest({
 			leaseId: e,
 			options: t
-		}, Db);
+		}, kb);
 	}
 	renewLease(e, t) {
 		return this.client.sendOperationRequest({
 			leaseId: e,
 			options: t
-		}, Ob);
+		}, Ab);
 	}
 	changeLease(e, t, n) {
 		return this.client.sendOperationRequest({
 			leaseId: e,
 			proposedLeaseId: t,
 			options: n
-		}, kb);
+		}, jb);
 	}
 	breakLease(e) {
-		return this.client.sendOperationRequest({ options: e }, Ab);
+		return this.client.sendOperationRequest({ options: e }, Mb);
 	}
 	createSnapshot(e) {
-		return this.client.sendOperationRequest({ options: e }, jb);
+		return this.client.sendOperationRequest({ options: e }, Nb);
 	}
 	startCopyFromURL(e, t) {
 		return this.client.sendOperationRequest({
 			copySource: e,
 			options: t
-		}, Mb);
+		}, Pb);
 	}
 	copyFromURL(e, t) {
 		return this.client.sendOperationRequest({
 			copySource: e,
 			options: t
-		}, Nb);
+		}, Fb);
 	}
 	abortCopyFromURL(e, t) {
 		return this.client.sendOperationRequest({
 			copyId: e,
 			options: t
-		}, Pb);
+		}, Ib);
 	}
 	setTier(e, t) {
 		return this.client.sendOperationRequest({
 			tier: e,
 			options: t
-		}, Fb);
+		}, Lb);
 	}
 	getAccountInfo(e) {
-		return this.client.sendOperationRequest({ options: e }, Ib);
-	}
-	query(e) {
-		return this.client.sendOperationRequest({ options: e }, Lb);
-	}
-	getTags(e) {
 		return this.client.sendOperationRequest({ options: e }, Rb);
 	}
-	setTags(e) {
+	query(e) {
 		return this.client.sendOperationRequest({ options: e }, zb);
 	}
-}, hb = Ap(V0, !0), gb = {
+	getTags(e) {
+		return this.client.sendOperationRequest({ options: e }, Bb);
+	}
+	setTags(e) {
+		return this.client.sendOperationRequest({ options: e }, Vb);
+	}
+}, _b = Mp(U0, !0), vb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "GET",
 	responses: {
@@ -31119,50 +31256,15 @@ var V0 = /* @__PURE__ */ pe({
 				type: { name: "Stream" },
 				serializedName: "parsedResponse"
 			},
-			headersMapper: Ey
+			headersMapper: Oy
 		},
 		206: {
 			bodyMapper: {
 				type: { name: "Stream" },
 				serializedName: "parsedResponse"
 			},
-			headersMapper: Ey
+			headersMapper: Oy
 		},
-		default: {
-			bodyMapper: V,
-			headersMapper: Dy
-		}
-	},
-	queryParameters: [
-		U,
-		Q4,
-		$4
-	],
-	urlParameters: [H],
-	headerParameters: [
-		W,
-		G,
-		K,
-		q,
-		J,
-		Y,
-		e3,
-		t3,
-		n3,
-		r3,
-		i3,
-		a3,
-		o3,
-		s3,
-		c3
-	],
-	isXML: !0,
-	serializer: hb
-}, _b = {
-	path: "/{containerName}/{blob}",
-	httpMethod: "HEAD",
-	responses: {
-		200: { headersMapper: Oy },
 		default: {
 			bodyMapper: V,
 			headersMapper: ky
@@ -31170,8 +31272,8 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		Q4,
-		$4
+		e3,
+		t3
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -31181,20 +31283,23 @@ var V0 = /* @__PURE__ */ pe({
 		q,
 		J,
 		Y,
+		n3,
 		r3,
 		i3,
 		a3,
 		o3,
 		s3,
-		c3
+		c3,
+		l3,
+		u3
 	],
 	isXML: !0,
-	serializer: hb
-}, vb = {
+	serializer: _b
+}, yb = {
 	path: "/{containerName}/{blob}",
-	httpMethod: "DELETE",
+	httpMethod: "HEAD",
 	responses: {
-		202: { headersMapper: Ay },
+		200: { headersMapper: Ay },
 		default: {
 			bodyMapper: V,
 			headersMapper: jy
@@ -31202,9 +31307,8 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		Q4,
-		$4,
-		u3
+		e3,
+		t3
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -31214,33 +31318,47 @@ var V0 = /* @__PURE__ */ pe({
 		q,
 		J,
 		Y,
+		a3,
 		o3,
 		s3,
 		c3,
-		l3
+		l3,
+		u3
 	],
 	isXML: !0,
-	serializer: hb
-}, yb = {
+	serializer: _b
+}, bb = {
 	path: "/{containerName}/{blob}",
-	httpMethod: "PUT",
+	httpMethod: "DELETE",
 	responses: {
-		200: { headersMapper: My },
+		202: { headersMapper: My },
 		default: {
 			bodyMapper: V,
 			headersMapper: Ny
 		}
 	},
-	queryParameters: [U, M4],
+	queryParameters: [
+		U,
+		e3,
+		t3,
+		f3
+	],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		K
+		K,
+		q,
+		J,
+		Y,
+		c3,
+		l3,
+		u3,
+		d3
 	],
 	isXML: !0,
-	serializer: hb
-}, bb = {
+	serializer: _b
+}, xb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -31250,18 +31368,16 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: Fy
 		}
 	},
-	queryParameters: [U, d3],
+	queryParameters: [U, P4],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		K,
-		f3,
-		p3
+		K
 	],
 	isXML: !0,
-	serializer: hb
-}, xb = {
+	serializer: _b
+}, Sb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -31271,28 +31387,18 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: Ly
 		}
 	},
-	queryParameters: [c4, U],
+	queryParameters: [U, p3],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
-		q,
-		J,
-		Y,
-		o3,
-		s3,
-		c3,
 		m3,
-		h3,
-		g3,
-		_3,
-		v3,
-		y3
+		h3
 	],
 	isXML: !0,
-	serializer: hb
-}, Sb = {
+	serializer: _b
+}, Cb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -31302,26 +31408,30 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: zy
 		}
 	},
-	queryParameters: [
-		U,
-		Q4,
-		$4,
-		b3
-	],
+	queryParameters: [u4, U],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
+		q,
+		J,
 		Y,
-		x3,
-		S3
+		c3,
+		l3,
+		u3,
+		g3,
+		_3,
+		v3,
+		y3,
+		b3,
+		x3
 	],
 	isXML: !0,
-	serializer: hb
-}, Cb = {
+	serializer: _b
+}, wb = {
 	path: "/{containerName}/{blob}",
-	httpMethod: "DELETE",
+	httpMethod: "PUT",
 	responses: {
 		200: { headersMapper: By },
 		default: {
@@ -31331,21 +31441,24 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		Q4,
-		$4,
-		b3
+		e3,
+		t3,
+		S3
 	],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		K
+		K,
+		Y,
+		C3,
+		w3
 	],
 	isXML: !0,
-	serializer: hb
-}, wb = {
+	serializer: _b
+}, Tb = {
 	path: "/{containerName}/{blob}",
-	httpMethod: "PUT",
+	httpMethod: "DELETE",
 	responses: {
 		200: { headersMapper: Hy },
 		default: {
@@ -31355,20 +31468,19 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		Q4,
-		$4,
-		C3
+		e3,
+		t3,
+		S3
 	],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		K,
-		w3
+		K
 	],
 	isXML: !0,
-	serializer: hb
-}, Tb = {
+	serializer: _b
+}, Eb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -31378,64 +31490,62 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: Gy
 		}
 	},
-	queryParameters: [U, k4],
+	queryParameters: [
+		U,
+		e3,
+		t3,
+		T3
+	],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
-		T4,
-		q,
-		J,
-		Y,
-		r3,
-		i3,
-		a3,
-		o3,
-		s3,
-		c3,
-		T3
+		E3
 	],
 	isXML: !0,
-	serializer: hb
-}, Eb = {
+	serializer: _b
+}, Db = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
-		201: { headersMapper: Ky },
+		200: { headersMapper: Ky },
 		default: {
 			bodyMapper: V,
 			headersMapper: qy
 		}
 	},
-	queryParameters: [U, R4],
+	queryParameters: [U, j4],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
+		D4,
+		q,
 		J,
 		Y,
-		z4,
-		B4,
-		V4,
+		a3,
 		o3,
 		s3,
-		c3
+		c3,
+		l3,
+		u3,
+		D3
 	],
 	isXML: !0,
-	serializer: hb
-}, Db = {
+	serializer: _b
+}, Ob = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
-		200: { headersMapper: Jy },
+		201: { headersMapper: Jy },
 		default: {
 			bodyMapper: V,
 			headersMapper: Yy
 		}
 	},
-	queryParameters: [U, R4],
+	queryParameters: [U, B4],
 	urlParameters: [H],
 	headerParameters: [
 		W,
@@ -31443,15 +31553,16 @@ var V0 = /* @__PURE__ */ pe({
 		K,
 		J,
 		Y,
+		V4,
 		H4,
 		U4,
-		o3,
-		s3,
-		c3
+		c3,
+		l3,
+		u3
 	],
 	isXML: !0,
-	serializer: hb
-}, Ob = {
+	serializer: _b
+}, kb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -31461,7 +31572,7 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: Zy
 		}
 	},
-	queryParameters: [U, R4],
+	queryParameters: [U, B4],
 	urlParameters: [H],
 	headerParameters: [
 		W,
@@ -31469,15 +31580,15 @@ var V0 = /* @__PURE__ */ pe({
 		K,
 		J,
 		Y,
-		U4,
 		W4,
-		o3,
-		s3,
-		c3
+		G4,
+		c3,
+		l3,
+		u3
 	],
 	isXML: !0,
-	serializer: hb
-}, kb = {
+	serializer: _b
+}, Ab = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -31487,34 +31598,7 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: $y
 		}
 	},
-	queryParameters: [U, R4],
-	urlParameters: [H],
-	headerParameters: [
-		W,
-		G,
-		K,
-		J,
-		Y,
-		U4,
-		q4,
-		J4,
-		o3,
-		s3,
-		c3
-	],
-	isXML: !0,
-	serializer: hb
-}, Ab = {
-	path: "/{containerName}/{blob}",
-	httpMethod: "PUT",
-	responses: {
-		202: { headersMapper: e2 },
-		default: {
-			bodyMapper: V,
-			headersMapper: t2
-		}
-	},
-	queryParameters: [U, R4],
+	queryParameters: [U, B4],
 	urlParameters: [H],
 	headerParameters: [
 		W,
@@ -31524,82 +31608,96 @@ var V0 = /* @__PURE__ */ pe({
 		Y,
 		G4,
 		K4,
-		o3,
-		s3,
-		c3
+		c3,
+		l3,
+		u3
 	],
 	isXML: !0,
-	serializer: hb
+	serializer: _b
 }, jb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
-		201: { headersMapper: n2 },
+		200: { headersMapper: e2 },
+		default: {
+			bodyMapper: V,
+			headersMapper: t2
+		}
+	},
+	queryParameters: [U, B4],
+	urlParameters: [H],
+	headerParameters: [
+		W,
+		G,
+		K,
+		J,
+		Y,
+		G4,
+		Y4,
+		X4,
+		c3,
+		l3,
+		u3
+	],
+	isXML: !0,
+	serializer: _b
+}, Mb = {
+	path: "/{containerName}/{blob}",
+	httpMethod: "PUT",
+	responses: {
+		202: { headersMapper: n2 },
 		default: {
 			bodyMapper: V,
 			headersMapper: r2
 		}
 	},
-	queryParameters: [U, E3],
+	queryParameters: [U, B4],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
-		T4,
-		q,
 		J,
 		Y,
-		r3,
-		i3,
-		a3,
-		o3,
-		s3,
+		q4,
+		J4,
 		c3,
-		T3
+		l3,
+		u3
 	],
 	isXML: !0,
-	serializer: hb
-}, Mb = {
+	serializer: _b
+}, Nb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
-		202: { headersMapper: i2 },
+		201: { headersMapper: i2 },
 		default: {
 			bodyMapper: V,
 			headersMapper: a2
 		}
 	},
-	queryParameters: [U],
+	queryParameters: [U, O3],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
-		T4,
+		D4,
 		q,
 		J,
 		Y,
+		a3,
 		o3,
 		s3,
 		c3,
-		x3,
-		S3,
-		D3,
-		O3,
-		k3,
-		A3,
-		j3,
-		M3,
-		N3,
-		P3,
-		F3,
-		I3,
-		L3
+		l3,
+		u3,
+		D3
 	],
 	isXML: !0,
-	serializer: hb
-}, Nb = {
+	serializer: _b
+}, Pb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -31615,63 +31713,76 @@ var V0 = /* @__PURE__ */ pe({
 		W,
 		G,
 		K,
-		T4,
+		D4,
 		q,
 		J,
 		Y,
-		o3,
-		s3,
 		c3,
-		x3,
-		S3,
-		T3,
-		D3,
+		l3,
+		u3,
+		C3,
+		w3,
 		k3,
 		A3,
 		j3,
 		M3,
+		N3,
 		P3,
 		F3,
+		I3,
 		L3,
 		R3,
-		z3,
-		B3,
-		V3,
-		H3
+		z3
 	],
 	isXML: !0,
-	serializer: hb
-}, Pb = {
+	serializer: _b
+}, Fb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
-		204: { headersMapper: c2 },
+		202: { headersMapper: c2 },
 		default: {
 			bodyMapper: V,
 			headersMapper: l2
 		}
 	},
-	queryParameters: [
-		U,
-		U3,
-		G3
-	],
+	queryParameters: [U],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
+		D4,
 		q,
+		J,
+		Y,
+		c3,
+		l3,
+		u3,
+		C3,
+		w3,
+		D3,
+		k3,
+		j3,
+		M3,
+		N3,
+		P3,
+		I3,
+		L3,
+		z3,
+		B3,
+		V3,
+		H3,
+		U3,
 		W3
 	],
 	isXML: !0,
-	serializer: hb
-}, Fb = {
+	serializer: _b
+}, Ib = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
-		200: { headersMapper: u2 },
-		202: { headersMapper: u2 },
+		204: { headersMapper: u2 },
 		default: {
 			bodyMapper: V,
 			headersMapper: d2
@@ -31679,9 +31790,8 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		Q4,
-		$4,
-		K3
+		G3,
+		q3
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -31689,26 +31799,53 @@ var V0 = /* @__PURE__ */ pe({
 		G,
 		K,
 		q,
-		c3,
-		O3,
-		q3
+		K3
 	],
 	isXML: !0,
-	serializer: hb
-}, Ib = {
+	serializer: _b
+}, Lb = {
 	path: "/{containerName}/{blob}",
-	httpMethod: "GET",
+	httpMethod: "PUT",
 	responses: {
 		200: { headersMapper: f2 },
+		202: { headersMapper: f2 },
 		default: {
 			bodyMapper: V,
 			headersMapper: p2
 		}
 	},
 	queryParameters: [
-		c4,
 		U,
-		_4
+		e3,
+		t3,
+		J3
+	],
+	urlParameters: [H],
+	headerParameters: [
+		W,
+		G,
+		K,
+		q,
+		u3,
+		A3,
+		Y3
+	],
+	isXML: !0,
+	serializer: _b
+}, Rb = {
+	path: "/{containerName}/{blob}",
+	httpMethod: "GET",
+	responses: {
+		200: { headersMapper: m2 },
+		default: {
+			bodyMapper: V,
+			headersMapper: h2
+		}
+	},
+	queryParameters: [
+		u4,
+		U,
+		y4
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -31717,8 +31854,8 @@ var V0 = /* @__PURE__ */ pe({
 		K
 	],
 	isXML: !0,
-	serializer: hb
-}, Lb = {
+	serializer: _b
+}, zb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "POST",
 	responses: {
@@ -31727,52 +31864,13 @@ var V0 = /* @__PURE__ */ pe({
 				type: { name: "Stream" },
 				serializedName: "parsedResponse"
 			},
-			headersMapper: m2
+			headersMapper: g2
 		},
 		206: {
 			bodyMapper: {
 				type: { name: "Stream" },
 				serializedName: "parsedResponse"
 			},
-			headersMapper: m2
-		},
-		default: {
-			bodyMapper: V,
-			headersMapper: h2
-		}
-	},
-	requestBody: J3,
-	queryParameters: [
-		U,
-		Q4,
-		Y3
-	],
-	urlParameters: [H],
-	headerParameters: [
-		i4,
-		o4,
-		W,
-		G,
-		q,
-		J,
-		Y,
-		r3,
-		i3,
-		a3,
-		o3,
-		s3,
-		c3
-	],
-	isXML: !0,
-	contentType: "application/xml; charset=utf-8",
-	mediaType: "xml",
-	serializer: hb
-}, Rb = {
-	path: "/{containerName}/{blob}",
-	httpMethod: "GET",
-	responses: {
-		200: {
-			bodyMapper: rv,
 			headersMapper: g2
 		},
 		default: {
@@ -31780,11 +31878,50 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: _2
 		}
 	},
+	requestBody: X3,
 	queryParameters: [
 		U,
-		Q4,
-		$4,
-		X3
+		e3,
+		Z3
+	],
+	urlParameters: [H],
+	headerParameters: [
+		o4,
+		c4,
+		W,
+		G,
+		q,
+		J,
+		Y,
+		a3,
+		o3,
+		s3,
+		c3,
+		l3,
+		u3
+	],
+	isXML: !0,
+	contentType: "application/xml; charset=utf-8",
+	mediaType: "xml",
+	serializer: _b
+}, Bb = {
+	path: "/{containerName}/{blob}",
+	httpMethod: "GET",
+	responses: {
+		200: {
+			bodyMapper: av,
+			headersMapper: v2
+		},
+		default: {
+			bodyMapper: V,
+			headersMapper: y2
+		}
+	},
+	queryParameters: [
+		U,
+		e3,
+		t3,
+		Q3
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -31792,50 +31929,50 @@ var V0 = /* @__PURE__ */ pe({
 		G,
 		K,
 		q,
-		c3,
-		Z3,
-		Q3,
+		u3,
 		$3,
-		e6
+		e6,
+		t6,
+		n6
 	],
 	isXML: !0,
-	serializer: hb
-}, zb = {
+	serializer: _b
+}, Vb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
-		204: { headersMapper: v2 },
+		204: { headersMapper: b2 },
 		default: {
 			bodyMapper: V,
-			headersMapper: y2
+			headersMapper: x2
 		}
 	},
-	requestBody: t6,
+	requestBody: r6,
 	queryParameters: [
 		U,
-		$4,
-		X3
+		t3,
+		Q3
 	],
 	urlParameters: [H],
 	headerParameters: [
-		i4,
 		o4,
+		c4,
 		W,
 		G,
 		q,
-		c3,
-		Z3,
-		Q3,
+		u3,
 		$3,
 		e6,
+		t6,
 		n6,
-		r6
+		i6,
+		a6
 	],
 	isXML: !0,
 	contentType: "application/xml; charset=utf-8",
 	mediaType: "xml",
-	serializer: hb
-}, Bb = class {
+	serializer: _b
+}, Hb = class {
 	client;
 	constructor(e) {
 		this.client = e;
@@ -31845,20 +31982,20 @@ var V0 = /* @__PURE__ */ pe({
 			contentLength: e,
 			blobContentLength: t,
 			options: n
-		}, Hb);
+		}, Wb);
 	}
 	uploadPages(e, t, n) {
 		return this.client.sendOperationRequest({
 			contentLength: e,
 			body: t,
 			options: n
-		}, Ub);
+		}, Gb);
 	}
 	clearPages(e, t) {
 		return this.client.sendOperationRequest({
 			contentLength: e,
 			options: t
-		}, Wb);
+		}, Kb);
 	}
 	uploadPagesFromURL(e, t, n, r, i) {
 		return this.client.sendOperationRequest({
@@ -31867,78 +32004,33 @@ var V0 = /* @__PURE__ */ pe({
 			contentLength: n,
 			range: r,
 			options: i
-		}, Gb);
+		}, qb);
 	}
 	getPageRanges(e) {
-		return this.client.sendOperationRequest({ options: e }, Kb);
+		return this.client.sendOperationRequest({ options: e }, Jb);
 	}
 	getPageRangesDiff(e) {
-		return this.client.sendOperationRequest({ options: e }, qb);
+		return this.client.sendOperationRequest({ options: e }, Yb);
 	}
 	resize(e, t) {
 		return this.client.sendOperationRequest({
 			blobContentLength: e,
 			options: t
-		}, Jb);
+		}, Xb);
 	}
 	updateSequenceNumber(e, t) {
 		return this.client.sendOperationRequest({
 			sequenceNumberAction: e,
 			options: t
-		}, Yb);
+		}, Zb);
 	}
 	copyIncremental(e, t) {
 		return this.client.sendOperationRequest({
 			copySource: e,
 			options: t
-		}, Xb);
+		}, Qb);
 	}
-}, Vb = Ap(V0, !0), Hb = {
-	path: "/{containerName}/{blob}",
-	httpMethod: "PUT",
-	responses: {
-		201: { headersMapper: b2 },
-		default: {
-			bodyMapper: V,
-			headersMapper: x2
-		}
-	},
-	queryParameters: [U],
-	urlParameters: [H],
-	headerParameters: [
-		W,
-		G,
-		K,
-		b4,
-		T4,
-		q,
-		J,
-		Y,
-		r3,
-		i3,
-		a3,
-		o3,
-		s3,
-		c3,
-		m3,
-		h3,
-		g3,
-		_3,
-		v3,
-		y3,
-		x3,
-		S3,
-		T3,
-		D3,
-		F3,
-		L3,
-		i6,
-		a6,
-		o6
-	],
-	isXML: !0,
-	serializer: Vb
-}, Ub = {
+}, Ub = Mp(U0, !0), Wb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -31948,38 +32040,42 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: C2
 		}
 	},
-	requestBody: c6,
-	queryParameters: [U, u6],
+	queryParameters: [U],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		b4,
+		K,
+		S4,
+		D4,
 		q,
 		J,
 		Y,
-		e3,
-		r3,
-		i3,
 		a3,
 		o3,
 		s3,
 		c3,
-		T3,
-		n6,
-		r6,
+		l3,
+		u3,
+		g3,
+		_3,
+		v3,
+		y3,
+		b3,
+		x3,
+		C3,
+		w3,
+		D3,
+		k3,
+		L3,
+		z3,
+		o6,
 		s6,
-		l6,
-		d6,
-		f6,
-		p6,
-		m6
+		c6
 	],
 	isXML: !0,
-	contentType: "application/xml; charset=utf-8",
-	mediaType: "binary",
-	serializer: Vb
-}, Wb = {
+	serializer: Ub
+}, Gb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -31989,32 +32085,38 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: T2
 		}
 	},
-	queryParameters: [U, u6],
+	requestBody: u6,
+	queryParameters: [U, f6],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		K,
-		b4,
+		S4,
 		q,
 		J,
 		Y,
-		e3,
-		r3,
-		i3,
+		n3,
 		a3,
 		o3,
 		s3,
 		c3,
-		T3,
-		f6,
+		l3,
+		u3,
+		D3,
+		i6,
+		a6,
+		l6,
+		d6,
 		p6,
 		m6,
-		h6
+		h6,
+		g6
 	],
 	isXML: !0,
-	serializer: Vb
-}, Gb = {
+	contentType: "application/xml; charset=utf-8",
+	mediaType: "binary",
+	serializer: Ub
+}, Kb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -32024,82 +32126,82 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: D2
 		}
 	},
-	queryParameters: [U, u6],
+	queryParameters: [U, f6],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
-		b4,
+		S4,
 		q,
 		J,
 		Y,
-		r3,
-		i3,
+		n3,
 		a3,
 		o3,
 		s3,
 		c3,
-		T3,
-		k3,
-		A3,
-		j3,
-		M3,
-		z3,
-		B3,
-		H3,
-		d6,
-		f6,
-		p6,
+		l3,
+		u3,
+		D3,
 		m6,
+		h6,
 		g6,
-		_6,
-		v6,
-		y6
+		_6
 	],
 	isXML: !0,
-	serializer: Vb
-}, Kb = {
+	serializer: Ub
+}, qb = {
 	path: "/{containerName}/{blob}",
-	httpMethod: "GET",
+	httpMethod: "PUT",
 	responses: {
-		200: {
-			bodyMapper: vv,
-			headersMapper: O2
-		},
+		201: { headersMapper: O2 },
 		default: {
 			bodyMapper: V,
 			headersMapper: k2
 		}
 	},
-	queryParameters: [
-		U,
-		f4,
-		p4,
-		Q4,
-		b6
-	],
+	queryParameters: [U, f6],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
 		K,
+		S4,
 		q,
 		J,
 		Y,
-		e3,
+		a3,
 		o3,
 		s3,
-		c3
+		c3,
+		l3,
+		u3,
+		D3,
+		j3,
+		M3,
+		N3,
+		P3,
+		V3,
+		H3,
+		W3,
+		p6,
+		m6,
+		h6,
+		g6,
+		v6,
+		y6,
+		b6,
+		x6
 	],
 	isXML: !0,
-	serializer: Vb
-}, qb = {
+	serializer: Ub
+}, Jb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "GET",
 	responses: {
 		200: {
-			bodyMapper: vv,
+			bodyMapper: bv,
 			headersMapper: A2
 		},
 		default: {
@@ -32109,11 +32211,10 @@ var V0 = /* @__PURE__ */ pe({
 	},
 	queryParameters: [
 		U,
-		f4,
-		p4,
-		Q4,
-		b6,
-		x6
+		m4,
+		h4,
+		e3,
+		S6
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -32123,25 +32224,34 @@ var V0 = /* @__PURE__ */ pe({
 		q,
 		J,
 		Y,
-		e3,
-		o3,
-		s3,
+		n3,
 		c3,
-		S6
+		l3,
+		u3
 	],
 	isXML: !0,
-	serializer: Vb
-}, Jb = {
+	serializer: Ub
+}, Yb = {
 	path: "/{containerName}/{blob}",
-	httpMethod: "PUT",
+	httpMethod: "GET",
 	responses: {
-		200: { headersMapper: M2 },
+		200: {
+			bodyMapper: bv,
+			headersMapper: M2
+		},
 		default: {
 			bodyMapper: V,
 			headersMapper: N2
 		}
 	},
-	queryParameters: [c4, U],
+	queryParameters: [
+		U,
+		m4,
+		h4,
+		e3,
+		S6,
+		C6
+	],
 	urlParameters: [H],
 	headerParameters: [
 		W,
@@ -32150,18 +32260,15 @@ var V0 = /* @__PURE__ */ pe({
 		q,
 		J,
 		Y,
-		r3,
-		i3,
-		a3,
-		o3,
-		s3,
+		n3,
 		c3,
-		T3,
-		a6
+		l3,
+		u3,
+		w6
 	],
 	isXML: !0,
-	serializer: Vb
-}, Yb = {
+	serializer: Ub
+}, Xb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -32171,7 +32278,7 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: F2
 		}
 	},
-	queryParameters: [c4, U],
+	queryParameters: [u4, U],
 	urlParameters: [H],
 	headerParameters: [
 		W,
@@ -32180,25 +32287,55 @@ var V0 = /* @__PURE__ */ pe({
 		q,
 		J,
 		Y,
+		a3,
 		o3,
 		s3,
 		c3,
-		o6,
-		C6
+		l3,
+		u3,
+		D3,
+		s6
 	],
 	isXML: !0,
-	serializer: Vb
-}, Xb = {
+	serializer: Ub
+}, Zb = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
-		202: { headersMapper: I2 },
+		200: { headersMapper: I2 },
 		default: {
 			bodyMapper: V,
 			headersMapper: L2
 		}
 	},
-	queryParameters: [U, w6],
+	queryParameters: [u4, U],
+	urlParameters: [H],
+	headerParameters: [
+		W,
+		G,
+		K,
+		q,
+		J,
+		Y,
+		c3,
+		l3,
+		u3,
+		c6,
+		T6
+	],
+	isXML: !0,
+	serializer: Ub
+}, Qb = {
+	path: "/{containerName}/{blob}",
+	httpMethod: "PUT",
+	responses: {
+		202: { headersMapper: R2 },
+		default: {
+			bodyMapper: V,
+			headersMapper: z2
+		}
+	},
+	queryParameters: [U, E6],
 	urlParameters: [H],
 	headerParameters: [
 		W,
@@ -32206,14 +32343,14 @@ var V0 = /* @__PURE__ */ pe({
 		K,
 		J,
 		Y,
-		o3,
-		s3,
 		c3,
-		P3
+		l3,
+		u3,
+		I3
 	],
 	isXML: !0,
-	serializer: Vb
-}, Zb = class {
+	serializer: Ub
+}, $b = class {
 	client;
 	constructor(e) {
 		this.client = e;
@@ -32222,68 +32359,26 @@ var V0 = /* @__PURE__ */ pe({
 		return this.client.sendOperationRequest({
 			contentLength: e,
 			options: t
-		}, $b);
+		}, t8);
 	}
 	appendBlock(e, t, n) {
 		return this.client.sendOperationRequest({
 			contentLength: e,
 			body: t,
 			options: n
-		}, e8);
+		}, n8);
 	}
 	appendBlockFromUrl(e, t, n) {
 		return this.client.sendOperationRequest({
 			sourceUrl: e,
 			contentLength: t,
 			options: n
-		}, t8);
+		}, r8);
 	}
 	seal(e) {
-		return this.client.sendOperationRequest({ options: e }, n8);
+		return this.client.sendOperationRequest({ options: e }, i8);
 	}
-}, Qb = Ap(V0, !0), $b = {
-	path: "/{containerName}/{blob}",
-	httpMethod: "PUT",
-	responses: {
-		201: { headersMapper: R2 },
-		default: {
-			bodyMapper: V,
-			headersMapper: z2
-		}
-	},
-	queryParameters: [U],
-	urlParameters: [H],
-	headerParameters: [
-		W,
-		G,
-		K,
-		b4,
-		T4,
-		q,
-		J,
-		Y,
-		r3,
-		i3,
-		a3,
-		o3,
-		s3,
-		c3,
-		m3,
-		h3,
-		g3,
-		_3,
-		v3,
-		y3,
-		x3,
-		S3,
-		T3,
-		F3,
-		L3,
-		T6
-	],
-	isXML: !0,
-	serializer: Qb
-}, e8 = {
+}, e8 = Mp(U0, !0), t8 = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -32293,35 +32388,39 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: V2
 		}
 	},
-	requestBody: c6,
-	queryParameters: [U, E6],
+	queryParameters: [U],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		b4,
+		K,
+		S4,
+		D4,
 		q,
 		J,
 		Y,
-		r3,
-		i3,
 		a3,
 		o3,
 		s3,
 		c3,
-		T3,
-		n6,
-		r6,
-		s6,
-		l6,
-		D6,
-		O6
+		l3,
+		u3,
+		g3,
+		_3,
+		v3,
+		y3,
+		b3,
+		x3,
+		C3,
+		w3,
+		D3,
+		L3,
+		z3,
+		D6
 	],
 	isXML: !0,
-	contentType: "application/xml; charset=utf-8",
-	mediaType: "binary",
-	serializer: Qb
-}, t8 = {
+	serializer: e8
+}, n8 = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -32331,50 +32430,88 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: U2
 		}
 	},
-	queryParameters: [U, E6],
+	requestBody: u6,
+	queryParameters: [U, O6],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		K,
-		b4,
+		S4,
 		q,
 		J,
 		Y,
-		r3,
-		i3,
 		a3,
 		o3,
 		s3,
 		c3,
-		T3,
-		k3,
-		A3,
-		j3,
-		M3,
-		z3,
-		B3,
-		H3,
-		n6,
-		g6,
-		v6,
-		D6,
-		O6,
-		k6
+		l3,
+		u3,
+		D3,
+		i6,
+		a6,
+		l6,
+		d6,
+		k6,
+		A6
 	],
 	isXML: !0,
-	serializer: Qb
-}, n8 = {
+	contentType: "application/xml; charset=utf-8",
+	mediaType: "binary",
+	serializer: e8
+}, r8 = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
-		200: { headersMapper: W2 },
+		201: { headersMapper: W2 },
 		default: {
 			bodyMapper: V,
 			headersMapper: G2
 		}
 	},
-	queryParameters: [U, A6],
+	queryParameters: [U, O6],
+	urlParameters: [H],
+	headerParameters: [
+		W,
+		G,
+		K,
+		S4,
+		q,
+		J,
+		Y,
+		a3,
+		o3,
+		s3,
+		c3,
+		l3,
+		u3,
+		D3,
+		j3,
+		M3,
+		N3,
+		P3,
+		V3,
+		H3,
+		W3,
+		i6,
+		v6,
+		b6,
+		k6,
+		A6,
+		j6
+	],
+	isXML: !0,
+	serializer: e8
+}, i8 = {
+	path: "/{containerName}/{blob}",
+	httpMethod: "PUT",
+	responses: {
+		200: { headersMapper: K2 },
+		default: {
+			bodyMapper: V,
+			headersMapper: q2
+		}
+	},
+	queryParameters: [U, M6],
 	urlParameters: [H],
 	headerParameters: [
 		W,
@@ -32383,13 +32520,13 @@ var V0 = /* @__PURE__ */ pe({
 		q,
 		J,
 		Y,
-		o3,
-		s3,
-		O6
+		c3,
+		l3,
+		A6
 	],
 	isXML: !0,
-	serializer: Qb
-}, r8 = class {
+	serializer: e8
+}, a8 = class {
 	client;
 	constructor(e) {
 		this.client = e;
@@ -32399,14 +32536,14 @@ var V0 = /* @__PURE__ */ pe({
 			contentLength: e,
 			body: t,
 			options: n
-		}, a8);
+		}, s8);
 	}
 	putBlobFromUrl(e, t, n) {
 		return this.client.sendOperationRequest({
 			contentLength: e,
 			copySource: t,
 			options: n
-		}, o8);
+		}, c8);
 	}
 	stageBlock(e, t, n, r) {
 		return this.client.sendOperationRequest({
@@ -32414,7 +32551,7 @@ var V0 = /* @__PURE__ */ pe({
 			contentLength: t,
 			body: n,
 			options: r
-		}, s8);
+		}, l8);
 	}
 	stageBlockFromURL(e, t, n, r) {
 		return this.client.sendOperationRequest({
@@ -32422,70 +32559,21 @@ var V0 = /* @__PURE__ */ pe({
 			contentLength: t,
 			sourceUrl: n,
 			options: r
-		}, c8);
+		}, u8);
 	}
 	commitBlockList(e, t) {
 		return this.client.sendOperationRequest({
 			blocks: e,
 			options: t
-		}, l8);
+		}, d8);
 	}
 	getBlockList(e, t) {
 		return this.client.sendOperationRequest({
 			listType: e,
 			options: t
-		}, u8);
+		}, f8);
 	}
-}, i8 = Ap(V0, !0), a8 = {
-	path: "/{containerName}/{blob}",
-	httpMethod: "PUT",
-	responses: {
-		201: { headersMapper: K2 },
-		default: {
-			bodyMapper: V,
-			headersMapper: q2
-		}
-	},
-	requestBody: c6,
-	queryParameters: [U],
-	urlParameters: [H],
-	headerParameters: [
-		W,
-		G,
-		b4,
-		T4,
-		q,
-		J,
-		Y,
-		r3,
-		i3,
-		a3,
-		o3,
-		s3,
-		c3,
-		m3,
-		h3,
-		g3,
-		_3,
-		v3,
-		y3,
-		x3,
-		S3,
-		T3,
-		D3,
-		F3,
-		L3,
-		n6,
-		r6,
-		s6,
-		l6,
-		j6
-	],
-	isXML: !0,
-	contentType: "application/xml; charset=utf-8",
-	mediaType: "binary",
-	serializer: i8
-}, o8 = {
+}, o8 = Mp(U0, !0), s8 = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -32495,49 +32583,46 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: Y2
 		}
 	},
+	requestBody: u6,
 	queryParameters: [U],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		K,
-		b4,
-		T4,
+		S4,
+		D4,
 		q,
 		J,
 		Y,
-		r3,
-		i3,
 		a3,
 		o3,
 		s3,
 		c3,
-		m3,
-		h3,
+		l3,
+		u3,
 		g3,
 		_3,
 		v3,
 		y3,
-		T3,
+		b3,
+		x3,
+		C3,
+		w3,
 		D3,
 		k3,
-		A3,
-		j3,
-		M3,
-		N3,
-		P3,
-		F3,
+		L3,
 		z3,
-		B3,
-		V3,
-		H3,
-		n6,
-		j6,
-		M6
+		i6,
+		a6,
+		l6,
+		d6,
+		N6
 	],
 	isXML: !0,
-	serializer: i8
-}, s8 = {
+	contentType: "application/xml; charset=utf-8",
+	mediaType: "binary",
+	serializer: o8
+}, c8 = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -32547,32 +32632,49 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: Z2
 		}
 	},
-	requestBody: c6,
-	queryParameters: [
-		U,
-		N6,
-		P6
-	],
+	queryParameters: [U],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		b4,
+		K,
+		S4,
+		D4,
 		q,
-		r3,
-		i3,
+		J,
+		Y,
 		a3,
-		T3,
-		n6,
-		r6,
-		s6,
-		l6
+		o3,
+		s3,
+		c3,
+		l3,
+		u3,
+		g3,
+		_3,
+		v3,
+		y3,
+		b3,
+		x3,
+		D3,
+		k3,
+		j3,
+		M3,
+		N3,
+		P3,
+		F3,
+		I3,
+		L3,
+		V3,
+		H3,
+		U3,
+		W3,
+		i6,
+		N6,
+		P6
 	],
 	isXML: !0,
-	contentType: "application/xml; charset=utf-8",
-	mediaType: "binary",
-	serializer: i8
-}, c8 = {
+	serializer: o8
+}, l8 = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -32582,36 +32684,32 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: $2
 		}
 	},
+	requestBody: u6,
 	queryParameters: [
 		U,
-		N6,
-		P6
+		F6,
+		I6
 	],
 	urlParameters: [H],
 	headerParameters: [
 		W,
 		G,
-		K,
-		b4,
+		S4,
 		q,
-		r3,
-		i3,
 		a3,
-		T3,
-		k3,
-		A3,
-		j3,
-		M3,
-		z3,
-		B3,
-		H3,
-		g6,
-		v6,
-		k6
+		o3,
+		s3,
+		D3,
+		i6,
+		a6,
+		l6,
+		d6
 	],
 	isXML: !0,
-	serializer: i8
-}, l8 = {
+	contentType: "application/xml; charset=utf-8",
+	mediaType: "binary",
+	serializer: o8
+}, u8 = {
 	path: "/{containerName}/{blob}",
 	httpMethod: "PUT",
 	responses: {
@@ -32621,61 +32719,100 @@ var V0 = /* @__PURE__ */ pe({
 			headersMapper: t4
 		}
 	},
-	requestBody: F6,
-	queryParameters: [U, I6],
+	queryParameters: [
+		U,
+		F6,
+		I6
+	],
 	urlParameters: [H],
 	headerParameters: [
-		i4,
-		o4,
 		W,
 		G,
-		T4,
+		K,
+		S4,
 		q,
-		J,
-		Y,
-		r3,
-		i3,
 		a3,
 		o3,
 		s3,
-		c3,
-		m3,
-		h3,
-		g3,
-		_3,
-		v3,
-		y3,
-		x3,
-		S3,
-		T3,
 		D3,
-		F3,
-		L3,
-		n6,
-		r6
+		j3,
+		M3,
+		N3,
+		P3,
+		V3,
+		H3,
+		W3,
+		v6,
+		b6,
+		j6
 	],
 	isXML: !0,
-	contentType: "application/xml; charset=utf-8",
-	mediaType: "xml",
-	serializer: i8
-}, u8 = {
+	serializer: o8
+}, d8 = {
 	path: "/{containerName}/{blob}",
-	httpMethod: "GET",
+	httpMethod: "PUT",
 	responses: {
-		200: {
-			bodyMapper: gv,
-			headersMapper: n4
-		},
+		201: { headersMapper: n4 },
 		default: {
 			bodyMapper: V,
 			headersMapper: r4
 		}
 	},
+	requestBody: L6,
+	queryParameters: [U, R6],
+	urlParameters: [H],
+	headerParameters: [
+		o4,
+		c4,
+		W,
+		G,
+		D4,
+		q,
+		J,
+		Y,
+		a3,
+		o3,
+		s3,
+		c3,
+		l3,
+		u3,
+		g3,
+		_3,
+		v3,
+		y3,
+		b3,
+		x3,
+		C3,
+		w3,
+		D3,
+		k3,
+		L3,
+		z3,
+		i6,
+		a6
+	],
+	isXML: !0,
+	contentType: "application/xml; charset=utf-8",
+	mediaType: "xml",
+	serializer: o8
+}, f8 = {
+	path: "/{containerName}/{blob}",
+	httpMethod: "GET",
+	responses: {
+		200: {
+			bodyMapper: vv,
+			headersMapper: i4
+		},
+		default: {
+			bodyMapper: V,
+			headersMapper: a4
+		}
+	},
 	queryParameters: [
 		U,
-		Q4,
-		I6,
-		L6
+		e3,
+		R6,
+		z6
 	],
 	urlParameters: [H],
 	headerParameters: [
@@ -32683,11 +32820,11 @@ var V0 = /* @__PURE__ */ pe({
 		G,
 		K,
 		q,
-		c3
+		u3
 	],
 	isXML: !0,
-	serializer: i8
-}, d8 = class extends ch {
+	serializer: o8
+}, p8 = class extends uh {
 	url;
 	version;
 	constructor(e, t) {
@@ -32699,7 +32836,7 @@ var V0 = /* @__PURE__ */ pe({
 			userAgentOptions: { userAgentPrefix: i },
 			endpoint: t.endpoint ?? t.baseUri ?? "{url}"
 		};
-		super(a), this.url = e, this.version = t.version || "2026-02-06", this.service = new R6(this), this.container = new J6(this), this.blob = new mb(this), this.pageBlob = new Bb(this), this.appendBlob = new Zb(this), this.blockBlob = new r8(this);
+		super(a), this.url = e, this.version = t.version || "2026-02-06", this.service = new B6(this), this.container = new X6(this), this.blob = new gb(this), this.pageBlob = new Hb(this), this.appendBlob = new $b(this), this.blockBlob = new a8(this);
 	}
 	service;
 	container;
@@ -32707,17 +32844,17 @@ var V0 = /* @__PURE__ */ pe({
 	pageBlob;
 	appendBlob;
 	blockBlob;
-}, f8 = class extends d8 {
+}, m8 = class extends p8 {
 	async sendOperationRequest(e, t) {
 		let n = { ...t };
 		return (n.path === "/{containerName}" || n.path === "/{containerName}/{blob}") && (n.path = ""), super.sendOperationRequest(e, n);
 	}
 };
-function p8(e) {
+function h8(e) {
 	let t = new URL(e), n = t.pathname;
-	return n ||= "/", n = _8(n), t.pathname = n, t.toString();
+	return n ||= "/", n = y8(n), t.pathname = n, t.toString();
 }
-function m8(e) {
+function g8(e) {
 	let t = "";
 	if (e.search("DevelopmentStorageProxyUri=") !== -1) {
 		let n = e.split(";");
@@ -32725,22 +32862,22 @@ function m8(e) {
 	}
 	return t;
 }
-function h8(e, t) {
+function _8(e, t) {
 	let n = e.split(";");
 	for (let e of n) if (e.trim().startsWith(t)) return e.trim().match(t + "=(.*)")[1];
 	return "";
 }
-function g8(e) {
+function v8(e) {
 	let t = "";
-	e.startsWith("UseDevelopmentStorage=true") && (t = m8(e), e = C0);
-	let n = h8(e, "BlobEndpoint");
+	e.startsWith("UseDevelopmentStorage=true") && (t = g8(e), e = T0);
+	let n = _8(e, "BlobEndpoint");
 	if (n = n.endsWith("/") ? n.slice(0, -1) : n, e.search("DefaultEndpointsProtocol=") !== -1 && e.search("AccountKey=") !== -1) {
 		let r = "", i = "", a = Buffer.from("accountKey", "base64"), o = "";
-		if (i = h8(e, "AccountName"), a = Buffer.from(h8(e, "AccountKey"), "base64"), !n) {
-			r = h8(e, "DefaultEndpointsProtocol");
+		if (i = _8(e, "AccountName"), a = Buffer.from(_8(e, "AccountKey"), "base64"), !n) {
+			r = _8(e, "DefaultEndpointsProtocol");
 			let t = r.toLowerCase();
 			if (t !== "https" && t !== "http") throw Error("Invalid DefaultEndpointsProtocol in the provided Connection String. Expecting 'https' or 'http'");
-			if (o = h8(e, "EndpointSuffix"), !o) throw Error("Invalid EndpointSuffix in the provided Connection String");
+			if (o = _8(e, "EndpointSuffix"), !o) throw Error("Invalid EndpointSuffix in the provided Connection String");
 			n = `${r}://${i}.blob.${o}`;
 		}
 		if (!i) throw Error("Invalid AccountName in the provided Connection String");
@@ -32754,8 +32891,8 @@ function g8(e) {
 		};
 	}
 	{
-		let t = h8(e, "SharedAccessSignature"), r = h8(e, "AccountName");
-		if (r ||= O8(n), !n) throw Error("Invalid BlobEndpoint in the provided SAS Connection String");
+		let t = _8(e, "SharedAccessSignature"), r = _8(e, "AccountName");
+		if (r ||= A8(n), !n) throw Error("Invalid BlobEndpoint in the provided SAS Connection String");
 		if (!t) throw Error("Invalid SharedAccessSignature in the provided SAS Connection String");
 		return t.startsWith("?") && (t = t.substring(1)), {
 			kind: "SASConnString",
@@ -32765,14 +32902,14 @@ function g8(e) {
 		};
 	}
 }
-function _8(e) {
+function y8(e) {
 	return encodeURIComponent(e).replace(/%2F/g, "/").replace(/'/g, "%27").replace(/\+/g, "%20").replace(/%25/g, "%");
 }
-function v8(e, t) {
+function b8(e, t) {
 	let n = new URL(e), r = n.pathname;
 	return r = r ? r.endsWith("/") ? `${r}${t}` : `${r}/${t}` : t, n.pathname = r, n.toString();
 }
-function y8(e, t, n) {
+function x8(e, t, n) {
 	let r = new URL(e), i = encodeURIComponent(t), a = n ? encodeURIComponent(n) : void 0, o = r.search === "" ? "?" : r.search, s = [];
 	for (let e of o.slice(1).split("&")) if (e) {
 		let [t] = e.split("=", 2);
@@ -32780,10 +32917,10 @@ function y8(e, t, n) {
 	}
 	return a && s.push(`${i}=${a}`), r.search = s.length ? `?${s.join("&")}` : "", r.toString();
 }
-function b8(e, t) {
+function S8(e, t) {
 	return new URL(e).searchParams.get(t) ?? void 0;
 }
-function x8(e) {
+function C8(e) {
 	try {
 		let t = new URL(e);
 		return t.protocol.endsWith(":") ? t.protocol.slice(0, -1) : t.protocol;
@@ -32791,39 +32928,39 @@ function x8(e) {
 		return;
 	}
 }
-function S8(e, t) {
+function w8(e, t) {
 	let n = new URL(e), r = n.search;
 	return r ? r += "&" + t : r = t, n.search = r, n.toString();
 }
-function C8(e, t = !0) {
+function T8(e, t = !0) {
 	let n = e.toISOString();
 	return t ? n.substring(0, n.length - 1) + "0000Z" : n.substring(0, n.length - 5) + "Z";
 }
-function w8(e) {
-	return bf ? Buffer.from(e).toString("base64") : btoa(e);
-}
-function T8(e, t) {
-	return e.length > 42 && (e = e.slice(0, 42)), w8(e + E8(t.toString(), 48 - e.length, "0"));
-}
-function E8(e, t, n = " ") {
-	return String.prototype.padStart ? e.padStart(t, n) : (n ||= " ", e.length > t ? e : (t -= e.length, t > n.length && (n += n.repeat(t / n.length)), n.slice(0, t) + e));
+function E8(e) {
+	return Sf ? Buffer.from(e).toString("base64") : btoa(e);
 }
 function D8(e, t) {
+	return e.length > 42 && (e = e.slice(0, 42)), E8(e + O8(t.toString(), 48 - e.length, "0"));
+}
+function O8(e, t, n = " ") {
+	return String.prototype.padStart ? e.padStart(t, n) : (n ||= " ", e.length > t ? e : (t -= e.length, t > n.length && (n += n.repeat(t / n.length)), n.slice(0, t) + e));
+}
+function k8(e, t) {
 	return e.toLocaleLowerCase() === t.toLocaleLowerCase();
 }
-function O8(e) {
+function A8(e) {
 	let t = new URL(e);
 	try {
-		return t.hostname.split(".")[1] === "blob" ? t.hostname.split(".")[0] : k8(t) ? t.pathname.split("/")[1] : "";
+		return t.hostname.split(".")[1] === "blob" ? t.hostname.split(".")[0] : j8(t) ? t.pathname.split("/")[1] : "";
 	} catch {
 		throw Error("Unable to extract accountName with provided information.");
 	}
 }
-function k8(e) {
+function j8(e) {
 	let t = e.host;
-	return /^.*:.*:.*$|^(localhost|host.docker.internal)(:[0-9]+)?$|^(\d|[1-9]\d|1\d\d|2[0-4]\d|25[0-5])(\.(\d|[1-9]\d|1\d\d|2[0-4]\d|25[0-5])){3}(:[0-9]+)?$/.test(t) || !!e.port && E0.includes(e.port);
+	return /^.*:.*:.*$|^(localhost|host.docker.internal)(:[0-9]+)?$|^(\d|[1-9]\d|1\d\d|2[0-4]\d|25[0-5])(\.(\d|[1-9]\d|1\d\d|2[0-4]\d|25[0-5])){3}(:[0-9]+)?$/.test(t) || !!e.port && O0.includes(e.port);
 }
-function A8(e) {
+function M8(e) {
 	if (e === void 0) return;
 	let t = [];
 	for (let n in e) if (Object.prototype.hasOwnProperty.call(e, n)) {
@@ -32832,7 +32969,7 @@ function A8(e) {
 	}
 	return t.join("&");
 }
-function j8(e) {
+function N8(e) {
 	if (e === void 0) return;
 	let t = { blobTagSet: [] };
 	for (let n in e) if (Object.prototype.hasOwnProperty.call(e, n)) {
@@ -32844,13 +32981,13 @@ function j8(e) {
 	}
 	return t;
 }
-function M8(e) {
+function P8(e) {
 	if (e === void 0) return;
 	let t = {};
 	for (let n of e.blobTagSet) t[n.key] = n.value;
 	return t;
 }
-function N8(e) {
+function F8(e) {
 	if (e !== void 0) switch (e.kind) {
 		case "csv": return { format: {
 			type: "delimited",
@@ -32874,7 +33011,7 @@ function N8(e) {
 		default: throw Error("Invalid BlobQueryTextConfiguration.");
 	}
 }
-function P8(e) {
+function I8(e) {
 	if (!e || "policy-id" in e) return;
 	let t = [];
 	for (let n in e) {
@@ -32891,10 +33028,10 @@ function P8(e) {
 	}
 	return t;
 }
-function F8(e) {
+function L8(e) {
 	return e ? e.scheme + " " + e.value : void 0;
 }
-function* I8(e) {
+function* R8(e) {
 	let t = [], n = [];
 	e.pageRange && (t = e.pageRange), e.clearRange && (n = e.clearRange);
 	let r = 0, i = 0;
@@ -32922,7 +33059,7 @@ function X(e) {
 	if ("_response" in e) return e;
 	throw TypeError(`Unexpected response object ${e}`);
 }
-var L8 = class {
+var z8 = class {
 	url;
 	accountName;
 	pipeline;
@@ -32930,15 +33067,15 @@ var L8 = class {
 	storageClientContext;
 	isHttps;
 	constructor(e, t) {
-		this.url = p8(e), this.accountName = O8(e), this.pipeline = t, this.storageClientContext = new f8(this.url, j0(t)), this.isHttps = D8(x8(this.url) || "", "https"), this.credential = M0(t);
+		this.url = h8(e), this.accountName = A8(e), this.pipeline = t, this.storageClientContext = new m8(this.url, N0(t)), this.isHttps = k8(C8(this.url) || "", "https"), this.credential = P0(t);
 		let n = this.storageClientContext;
 		n.requestContentType = void 0;
 	}
-}, Z = Uf({
+}, Z = Gf({
 	packageName: "@azure/storage-blob",
-	packageVersion: p0,
+	packageVersion: h0,
 	namespace: "Microsoft.Storage"
-}), R8 = class e {
+}), B8 = class e {
 	static parse(t) {
 		let n = new e();
 		for (let e of t) switch (e) {
@@ -32998,7 +33135,7 @@ var L8 = class {
 		let e = [];
 		return this.read && e.push("r"), this.add && e.push("a"), this.create && e.push("c"), this.write && e.push("w"), this.delete && e.push("d"), this.deleteVersion && e.push("x"), this.tag && e.push("t"), this.move && e.push("m"), this.execute && e.push("e"), this.setImmutabilityPolicy && e.push("i"), this.permanentDelete && e.push("y"), e.join("");
 	}
-}, z8 = class e {
+}, V8 = class e {
 	static parse(t) {
 		let n = new e();
 		for (let e of t) switch (e) {
@@ -33067,14 +33204,14 @@ var L8 = class {
 		return this.read && e.push("r"), this.add && e.push("a"), this.create && e.push("c"), this.write && e.push("w"), this.delete && e.push("d"), this.deleteVersion && e.push("x"), this.list && e.push("l"), this.tag && e.push("t"), this.move && e.push("m"), this.execute && e.push("e"), this.setImmutabilityPolicy && e.push("i"), this.permanentDelete && e.push("y"), this.filterByTags && e.push("f"), e.join("");
 	}
 };
-function B8(e) {
+function H8(e) {
 	return e.end ? `${e.start}-${e.end}` : e.start;
 }
-var V8;
+var U8;
 (function(e) {
 	e.Https = "https", e.HttpsAndHttp = "https,http";
-})(V8 ||= {});
-var H8 = class {
+})(U8 ||= {});
+var W8 = class {
 	version;
 	protocol;
 	startsOn;
@@ -33126,13 +33263,13 @@ var H8 = class {
 				this.tryAppendQueryParameter(t, n, this.protocol);
 				break;
 			case "st":
-				this.tryAppendQueryParameter(t, n, this.startsOn ? C8(this.startsOn, !1) : void 0);
+				this.tryAppendQueryParameter(t, n, this.startsOn ? T8(this.startsOn, !1) : void 0);
 				break;
 			case "se":
-				this.tryAppendQueryParameter(t, n, this.expiresOn ? C8(this.expiresOn, !1) : void 0);
+				this.tryAppendQueryParameter(t, n, this.expiresOn ? T8(this.expiresOn, !1) : void 0);
 				break;
 			case "sip":
-				this.tryAppendQueryParameter(t, n, this.ipRange ? B8(this.ipRange) : void 0);
+				this.tryAppendQueryParameter(t, n, this.ipRange ? H8(this.ipRange) : void 0);
 				break;
 			case "si":
 				this.tryAppendQueryParameter(t, n, this.identifier);
@@ -33147,10 +33284,10 @@ var H8 = class {
 				this.tryAppendQueryParameter(t, n, this.signedTenantId);
 				break;
 			case "skt":
-				this.tryAppendQueryParameter(t, n, this.signedStartsOn ? C8(this.signedStartsOn, !1) : void 0);
+				this.tryAppendQueryParameter(t, n, this.signedStartsOn ? T8(this.signedStartsOn, !1) : void 0);
 				break;
 			case "ske":
-				this.tryAppendQueryParameter(t, n, this.signedExpiresOn ? C8(this.signedExpiresOn, !1) : void 0);
+				this.tryAppendQueryParameter(t, n, this.signedExpiresOn ? T8(this.signedExpiresOn, !1) : void 0);
 				break;
 			case "sks":
 				this.tryAppendQueryParameter(t, n, this.signedService);
@@ -33196,33 +33333,33 @@ var H8 = class {
 		n && (t = encodeURIComponent(t), n = encodeURIComponent(n), t.length > 0 && n.length > 0 && e.push(`${t}=${n}`));
 	}
 };
-function U8(e, t, n) {
-	return W8(e, t, n).sasQueryParameters;
+function G8(e, t, n) {
+	return K8(e, t, n).sasQueryParameters;
 }
-function W8(e, t, n) {
-	let r = e.version ? e.version : m0, i = t instanceof K1 ? t : void 0, a;
-	if (i === void 0 && n !== void 0 && (a = new f0(n, t)), i === void 0 && a === void 0) throw TypeError("Invalid sharedKeyCredential, userDelegationKey or accountName.");
-	if (r >= "2020-12-06") return i === void 0 ? r >= "2025-07-05" ? Z8(e, a) : X8(e, a) : q8(e, i);
-	if (r >= "2018-11-09") return i === void 0 ? r >= "2020-02-10" ? Y8(e, a) : J8(e, a) : K8(e, i);
+function K8(e, t, n) {
+	let r = e.version ? e.version : g0, i = t instanceof J1 ? t : void 0, a;
+	if (i === void 0 && n !== void 0 && (a = new m0(n, t)), i === void 0 && a === void 0) throw TypeError("Invalid sharedKeyCredential, userDelegationKey or accountName.");
+	if (r >= "2020-12-06") return i === void 0 ? r >= "2025-07-05" ? $8(e, a) : Q8(e, a) : Y8(e, i);
+	if (r >= "2018-11-09") return i === void 0 ? r >= "2020-02-10" ? Z8(e, a) : X8(e, a) : J8(e, i);
 	if (r >= "2015-04-05") {
-		if (i !== void 0) return G8(e, i);
+		if (i !== void 0) return q8(e, i);
 		throw RangeError("'version' must be >= '2018-11-09' when generating user delegation SAS using user delegation key.");
 	}
 	throw RangeError("'version' must be >= '2015-04-05'.");
 }
-function G8(e, t) {
-	if (e = $8(e), !e.identifier && !(e.permissions && e.expiresOn)) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when 'identifier' is not provided.");
+function q8(e, t) {
+	if (e = tx(e), !e.identifier && !(e.permissions && e.expiresOn)) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when 'identifier' is not provided.");
 	let n = "c";
 	e.blobName && (n = "b");
 	let r;
-	e.permissions && (r = e.blobName ? R8.parse(e.permissions.toString()).toString() : z8.parse(e.permissions.toString()).toString());
+	e.permissions && (r = e.blobName ? B8.parse(e.permissions.toString()).toString() : V8.parse(e.permissions.toString()).toString());
 	let i = [
 		r || "",
-		e.startsOn ? C8(e.startsOn, !1) : "",
-		e.expiresOn ? C8(e.expiresOn, !1) : "",
-		Q8(t.accountName, e.containerName, e.blobName),
+		e.startsOn ? T8(e.startsOn, !1) : "",
+		e.expiresOn ? T8(e.expiresOn, !1) : "",
+		ex(t.accountName, e.containerName, e.blobName),
 		e.identifier,
-		e.ipRange ? B8(e.ipRange) : "",
+		e.ipRange ? H8(e.ipRange) : "",
 		e.protocol ? e.protocol : "",
 		e.version,
 		e.cacheControl ? e.cacheControl : "",
@@ -33232,121 +33369,85 @@ function G8(e, t) {
 		e.contentType ? e.contentType : ""
 	].join("\n"), a = t.computeHMACSHA256(i);
 	return {
-		sasQueryParameters: new H8(e.version, a, r, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType),
+		sasQueryParameters: new W8(e.version, a, r, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType),
 		stringToSign: i
 	};
 }
-function K8(e, t) {
-	if (e = $8(e), !e.identifier && !(e.permissions && e.expiresOn)) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when 'identifier' is not provided.");
-	let n = "c", r = e.snapshotTime;
-	e.blobName && (n = "b", e.snapshotTime ? n = "bs" : e.versionId && (n = "bv", r = e.versionId));
-	let i;
-	e.permissions && (i = e.blobName ? R8.parse(e.permissions.toString()).toString() : z8.parse(e.permissions.toString()).toString());
-	let a = [
-		i || "",
-		e.startsOn ? C8(e.startsOn, !1) : "",
-		e.expiresOn ? C8(e.expiresOn, !1) : "",
-		Q8(t.accountName, e.containerName, e.blobName),
-		e.identifier,
-		e.ipRange ? B8(e.ipRange) : "",
-		e.protocol ? e.protocol : "",
-		e.version,
-		n,
-		r,
-		e.cacheControl ? e.cacheControl : "",
-		e.contentDisposition ? e.contentDisposition : "",
-		e.contentEncoding ? e.contentEncoding : "",
-		e.contentLanguage ? e.contentLanguage : "",
-		e.contentType ? e.contentType : ""
-	].join("\n"), o = t.computeHMACSHA256(a);
-	return {
-		sasQueryParameters: new H8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType),
-		stringToSign: a
-	};
-}
-function q8(e, t) {
-	if (e = $8(e), !e.identifier && !(e.permissions && e.expiresOn)) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when 'identifier' is not provided.");
-	let n = "c", r = e.snapshotTime;
-	e.blobName && (n = "b", e.snapshotTime ? n = "bs" : e.versionId && (n = "bv", r = e.versionId));
-	let i;
-	e.permissions && (i = e.blobName ? R8.parse(e.permissions.toString()).toString() : z8.parse(e.permissions.toString()).toString());
-	let a = [
-		i || "",
-		e.startsOn ? C8(e.startsOn, !1) : "",
-		e.expiresOn ? C8(e.expiresOn, !1) : "",
-		Q8(t.accountName, e.containerName, e.blobName),
-		e.identifier,
-		e.ipRange ? B8(e.ipRange) : "",
-		e.protocol ? e.protocol : "",
-		e.version,
-		n,
-		r,
-		e.encryptionScope,
-		e.cacheControl ? e.cacheControl : "",
-		e.contentDisposition ? e.contentDisposition : "",
-		e.contentEncoding ? e.contentEncoding : "",
-		e.contentLanguage ? e.contentLanguage : "",
-		e.contentType ? e.contentType : ""
-	].join("\n"), o = t.computeHMACSHA256(a);
-	return {
-		sasQueryParameters: new H8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType, void 0, void 0, void 0, e.encryptionScope),
-		stringToSign: a
-	};
-}
 function J8(e, t) {
-	if (e = $8(e), !e.permissions || !e.expiresOn) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when generating user delegation SAS.");
+	if (e = tx(e), !e.identifier && !(e.permissions && e.expiresOn)) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when 'identifier' is not provided.");
 	let n = "c", r = e.snapshotTime;
 	e.blobName && (n = "b", e.snapshotTime ? n = "bs" : e.versionId && (n = "bv", r = e.versionId));
 	let i;
-	e.permissions && (i = e.blobName ? R8.parse(e.permissions.toString()).toString() : z8.parse(e.permissions.toString()).toString());
+	e.permissions && (i = e.blobName ? B8.parse(e.permissions.toString()).toString() : V8.parse(e.permissions.toString()).toString());
 	let a = [
 		i || "",
-		e.startsOn ? C8(e.startsOn, !1) : "",
-		e.expiresOn ? C8(e.expiresOn, !1) : "",
-		Q8(t.accountName, e.containerName, e.blobName),
-		t.userDelegationKey.signedObjectId,
-		t.userDelegationKey.signedTenantId,
-		t.userDelegationKey.signedStartsOn ? C8(t.userDelegationKey.signedStartsOn, !1) : "",
-		t.userDelegationKey.signedExpiresOn ? C8(t.userDelegationKey.signedExpiresOn, !1) : "",
-		t.userDelegationKey.signedService,
-		t.userDelegationKey.signedVersion,
-		e.ipRange ? B8(e.ipRange) : "",
+		e.startsOn ? T8(e.startsOn, !1) : "",
+		e.expiresOn ? T8(e.expiresOn, !1) : "",
+		ex(t.accountName, e.containerName, e.blobName),
+		e.identifier,
+		e.ipRange ? H8(e.ipRange) : "",
 		e.protocol ? e.protocol : "",
 		e.version,
 		n,
 		r,
-		e.cacheControl,
-		e.contentDisposition,
-		e.contentEncoding,
-		e.contentLanguage,
-		e.contentType
+		e.cacheControl ? e.cacheControl : "",
+		e.contentDisposition ? e.contentDisposition : "",
+		e.contentEncoding ? e.contentEncoding : "",
+		e.contentLanguage ? e.contentLanguage : "",
+		e.contentType ? e.contentType : ""
 	].join("\n"), o = t.computeHMACSHA256(a);
 	return {
-		sasQueryParameters: new H8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType, t.userDelegationKey),
+		sasQueryParameters: new W8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType),
 		stringToSign: a
 	};
 }
 function Y8(e, t) {
-	if (e = $8(e), !e.permissions || !e.expiresOn) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when generating user delegation SAS.");
+	if (e = tx(e), !e.identifier && !(e.permissions && e.expiresOn)) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when 'identifier' is not provided.");
 	let n = "c", r = e.snapshotTime;
 	e.blobName && (n = "b", e.snapshotTime ? n = "bs" : e.versionId && (n = "bv", r = e.versionId));
 	let i;
-	e.permissions && (i = e.blobName ? R8.parse(e.permissions.toString()).toString() : z8.parse(e.permissions.toString()).toString());
+	e.permissions && (i = e.blobName ? B8.parse(e.permissions.toString()).toString() : V8.parse(e.permissions.toString()).toString());
 	let a = [
 		i || "",
-		e.startsOn ? C8(e.startsOn, !1) : "",
-		e.expiresOn ? C8(e.expiresOn, !1) : "",
-		Q8(t.accountName, e.containerName, e.blobName),
+		e.startsOn ? T8(e.startsOn, !1) : "",
+		e.expiresOn ? T8(e.expiresOn, !1) : "",
+		ex(t.accountName, e.containerName, e.blobName),
+		e.identifier,
+		e.ipRange ? H8(e.ipRange) : "",
+		e.protocol ? e.protocol : "",
+		e.version,
+		n,
+		r,
+		e.encryptionScope,
+		e.cacheControl ? e.cacheControl : "",
+		e.contentDisposition ? e.contentDisposition : "",
+		e.contentEncoding ? e.contentEncoding : "",
+		e.contentLanguage ? e.contentLanguage : "",
+		e.contentType ? e.contentType : ""
+	].join("\n"), o = t.computeHMACSHA256(a);
+	return {
+		sasQueryParameters: new W8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType, void 0, void 0, void 0, e.encryptionScope),
+		stringToSign: a
+	};
+}
+function X8(e, t) {
+	if (e = tx(e), !e.permissions || !e.expiresOn) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when generating user delegation SAS.");
+	let n = "c", r = e.snapshotTime;
+	e.blobName && (n = "b", e.snapshotTime ? n = "bs" : e.versionId && (n = "bv", r = e.versionId));
+	let i;
+	e.permissions && (i = e.blobName ? B8.parse(e.permissions.toString()).toString() : V8.parse(e.permissions.toString()).toString());
+	let a = [
+		i || "",
+		e.startsOn ? T8(e.startsOn, !1) : "",
+		e.expiresOn ? T8(e.expiresOn, !1) : "",
+		ex(t.accountName, e.containerName, e.blobName),
 		t.userDelegationKey.signedObjectId,
 		t.userDelegationKey.signedTenantId,
-		t.userDelegationKey.signedStartsOn ? C8(t.userDelegationKey.signedStartsOn, !1) : "",
-		t.userDelegationKey.signedExpiresOn ? C8(t.userDelegationKey.signedExpiresOn, !1) : "",
+		t.userDelegationKey.signedStartsOn ? T8(t.userDelegationKey.signedStartsOn, !1) : "",
+		t.userDelegationKey.signedExpiresOn ? T8(t.userDelegationKey.signedExpiresOn, !1) : "",
 		t.userDelegationKey.signedService,
 		t.userDelegationKey.signedVersion,
-		e.preauthorizedAgentObjectId,
-		void 0,
-		e.correlationId,
-		e.ipRange ? B8(e.ipRange) : "",
+		e.ipRange ? H8(e.ipRange) : "",
 		e.protocol ? e.protocol : "",
 		e.version,
 		n,
@@ -33358,31 +33459,67 @@ function Y8(e, t) {
 		e.contentType
 	].join("\n"), o = t.computeHMACSHA256(a);
 	return {
-		sasQueryParameters: new H8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType, t.userDelegationKey, e.preauthorizedAgentObjectId, e.correlationId),
+		sasQueryParameters: new W8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType, t.userDelegationKey),
 		stringToSign: a
 	};
 }
-function X8(e, t) {
-	if (e = $8(e), !e.permissions || !e.expiresOn) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when generating user delegation SAS.");
+function Z8(e, t) {
+	if (e = tx(e), !e.permissions || !e.expiresOn) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when generating user delegation SAS.");
 	let n = "c", r = e.snapshotTime;
 	e.blobName && (n = "b", e.snapshotTime ? n = "bs" : e.versionId && (n = "bv", r = e.versionId));
 	let i;
-	e.permissions && (i = e.blobName ? R8.parse(e.permissions.toString()).toString() : z8.parse(e.permissions.toString()).toString());
+	e.permissions && (i = e.blobName ? B8.parse(e.permissions.toString()).toString() : V8.parse(e.permissions.toString()).toString());
 	let a = [
 		i || "",
-		e.startsOn ? C8(e.startsOn, !1) : "",
-		e.expiresOn ? C8(e.expiresOn, !1) : "",
-		Q8(t.accountName, e.containerName, e.blobName),
+		e.startsOn ? T8(e.startsOn, !1) : "",
+		e.expiresOn ? T8(e.expiresOn, !1) : "",
+		ex(t.accountName, e.containerName, e.blobName),
 		t.userDelegationKey.signedObjectId,
 		t.userDelegationKey.signedTenantId,
-		t.userDelegationKey.signedStartsOn ? C8(t.userDelegationKey.signedStartsOn, !1) : "",
-		t.userDelegationKey.signedExpiresOn ? C8(t.userDelegationKey.signedExpiresOn, !1) : "",
+		t.userDelegationKey.signedStartsOn ? T8(t.userDelegationKey.signedStartsOn, !1) : "",
+		t.userDelegationKey.signedExpiresOn ? T8(t.userDelegationKey.signedExpiresOn, !1) : "",
 		t.userDelegationKey.signedService,
 		t.userDelegationKey.signedVersion,
 		e.preauthorizedAgentObjectId,
 		void 0,
 		e.correlationId,
-		e.ipRange ? B8(e.ipRange) : "",
+		e.ipRange ? H8(e.ipRange) : "",
+		e.protocol ? e.protocol : "",
+		e.version,
+		n,
+		r,
+		e.cacheControl,
+		e.contentDisposition,
+		e.contentEncoding,
+		e.contentLanguage,
+		e.contentType
+	].join("\n"), o = t.computeHMACSHA256(a);
+	return {
+		sasQueryParameters: new W8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType, t.userDelegationKey, e.preauthorizedAgentObjectId, e.correlationId),
+		stringToSign: a
+	};
+}
+function Q8(e, t) {
+	if (e = tx(e), !e.permissions || !e.expiresOn) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when generating user delegation SAS.");
+	let n = "c", r = e.snapshotTime;
+	e.blobName && (n = "b", e.snapshotTime ? n = "bs" : e.versionId && (n = "bv", r = e.versionId));
+	let i;
+	e.permissions && (i = e.blobName ? B8.parse(e.permissions.toString()).toString() : V8.parse(e.permissions.toString()).toString());
+	let a = [
+		i || "",
+		e.startsOn ? T8(e.startsOn, !1) : "",
+		e.expiresOn ? T8(e.expiresOn, !1) : "",
+		ex(t.accountName, e.containerName, e.blobName),
+		t.userDelegationKey.signedObjectId,
+		t.userDelegationKey.signedTenantId,
+		t.userDelegationKey.signedStartsOn ? T8(t.userDelegationKey.signedStartsOn, !1) : "",
+		t.userDelegationKey.signedExpiresOn ? T8(t.userDelegationKey.signedExpiresOn, !1) : "",
+		t.userDelegationKey.signedService,
+		t.userDelegationKey.signedVersion,
+		e.preauthorizedAgentObjectId,
+		void 0,
+		e.correlationId,
+		e.ipRange ? H8(e.ipRange) : "",
 		e.protocol ? e.protocol : "",
 		e.version,
 		n,
@@ -33395,25 +33532,25 @@ function X8(e, t) {
 		e.contentType
 	].join("\n"), o = t.computeHMACSHA256(a);
 	return {
-		sasQueryParameters: new H8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType, t.userDelegationKey, e.preauthorizedAgentObjectId, e.correlationId, e.encryptionScope),
+		sasQueryParameters: new W8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType, t.userDelegationKey, e.preauthorizedAgentObjectId, e.correlationId, e.encryptionScope),
 		stringToSign: a
 	};
 }
-function Z8(e, t) {
-	if (e = $8(e), !e.permissions || !e.expiresOn) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when generating user delegation SAS.");
+function $8(e, t) {
+	if (e = tx(e), !e.permissions || !e.expiresOn) throw RangeError("Must provide 'permissions' and 'expiresOn' for Blob SAS generation when generating user delegation SAS.");
 	let n = "c", r = e.snapshotTime;
 	e.blobName && (n = "b", e.snapshotTime ? n = "bs" : e.versionId && (n = "bv", r = e.versionId));
 	let i;
-	e.permissions && (i = e.blobName ? R8.parse(e.permissions.toString()).toString() : z8.parse(e.permissions.toString()).toString());
+	e.permissions && (i = e.blobName ? B8.parse(e.permissions.toString()).toString() : V8.parse(e.permissions.toString()).toString());
 	let a = [
 		i || "",
-		e.startsOn ? C8(e.startsOn, !1) : "",
-		e.expiresOn ? C8(e.expiresOn, !1) : "",
-		Q8(t.accountName, e.containerName, e.blobName),
+		e.startsOn ? T8(e.startsOn, !1) : "",
+		e.expiresOn ? T8(e.expiresOn, !1) : "",
+		ex(t.accountName, e.containerName, e.blobName),
 		t.userDelegationKey.signedObjectId,
 		t.userDelegationKey.signedTenantId,
-		t.userDelegationKey.signedStartsOn ? C8(t.userDelegationKey.signedStartsOn, !1) : "",
-		t.userDelegationKey.signedExpiresOn ? C8(t.userDelegationKey.signedExpiresOn, !1) : "",
+		t.userDelegationKey.signedStartsOn ? T8(t.userDelegationKey.signedStartsOn, !1) : "",
+		t.userDelegationKey.signedExpiresOn ? T8(t.userDelegationKey.signedExpiresOn, !1) : "",
 		t.userDelegationKey.signedService,
 		t.userDelegationKey.signedVersion,
 		e.preauthorizedAgentObjectId,
@@ -33421,7 +33558,7 @@ function Z8(e, t) {
 		e.correlationId,
 		void 0,
 		e.delegatedUserObjectId,
-		e.ipRange ? B8(e.ipRange) : "",
+		e.ipRange ? H8(e.ipRange) : "",
 		e.protocol ? e.protocol : "",
 		e.version,
 		n,
@@ -33434,16 +33571,16 @@ function Z8(e, t) {
 		e.contentType
 	].join("\n"), o = t.computeHMACSHA256(a);
 	return {
-		sasQueryParameters: new H8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType, t.userDelegationKey, e.preauthorizedAgentObjectId, e.correlationId, e.encryptionScope, e.delegatedUserObjectId),
+		sasQueryParameters: new W8(e.version, o, i, void 0, void 0, e.protocol, e.startsOn, e.expiresOn, e.ipRange, e.identifier, n, e.cacheControl, e.contentDisposition, e.contentEncoding, e.contentLanguage, e.contentType, t.userDelegationKey, e.preauthorizedAgentObjectId, e.correlationId, e.encryptionScope, e.delegatedUserObjectId),
 		stringToSign: a
 	};
 }
-function Q8(e, t, n) {
+function ex(e, t, n) {
 	let r = [`/blob/${e}/${t}`];
 	return n && r.push(`/${n}`), r.join("");
 }
-function $8(e) {
-	let t = e.version ? e.version : m0;
+function tx(e) {
+	let t = e.version ? e.version : g0;
 	if (e.snapshotTime && t < "2018-11-09") throw RangeError("'version' must be >= '2018-11-09' when providing 'snapshotTime'.");
 	if (e.blobName === void 0 && e.snapshotTime) throw RangeError("Must provide 'blobName' when providing 'snapshotTime'.");
 	if (e.versionId && t < "2019-10-10") throw RangeError("'version' must be >= '2019-10-10' when providing 'versionId'.");
@@ -33458,7 +33595,7 @@ function $8(e) {
 	if (e.encryptionScope && t < "2020-12-06") throw RangeError("'version' must be >= '2020-12-06' when provided 'encryptionScope' in SAS.");
 	return e.version = t, e;
 }
-var ex = class {
+var nx = class {
 	_leaseId;
 	_url;
 	_containerOrBlobOperation;
@@ -33471,7 +33608,7 @@ var ex = class {
 	}
 	constructor(e, t) {
 		let n = e.storageClientContext;
-		this._url = e.url, e.name === void 0 ? (this._isContainer = !0, this._containerOrBlobOperation = n.container) : (this._isContainer = !1, this._containerOrBlobOperation = n.blob), t ||= yf(), this._leaseId = t;
+		this._url = e.url, e.name === void 0 ? (this._isContainer = !0, this._containerOrBlobOperation = n.container) : (this._isContainer = !1, this._containerOrBlobOperation = n.blob), t ||= xf(), this._leaseId = t;
 	}
 	async acquireLease(e, t = {}) {
 		if (this._isContainer && (t.conditions?.ifMatch && t.conditions?.ifMatch !== "" || t.conditions?.ifNoneMatch && t.conditions?.ifNoneMatch !== "" || t.conditions?.tagConditions)) throw RangeError("The IfMatch, IfNoneMatch and tags access conditions are ignored by the service. Values other than undefined or their default values are not acceptable.");
@@ -33537,7 +33674,7 @@ var ex = class {
 			return X(await this._containerOrBlobOperation.breakLease(r));
 		});
 	}
-}, tx = class extends w {
+}, rx = class extends w {
 	start;
 	offset;
 	end;
@@ -33563,7 +33700,7 @@ var ex = class {
 		this.options.doInjectErrorOnce ? (this.options.doInjectErrorOnce = void 0, this.source.pause(), this.sourceErrorOrEndHandler(), this.source.destroy()) : (this.offset += e.length, this.onProgress && this.onProgress({ loadedBytes: this.offset - this.start }), this.push(e) || this.source.pause());
 	};
 	sourceAbortedHandler = () => {
-		let e = new pf("The operation was aborted.");
+		let e = new hf("The operation was aborted.");
 		this.destroy(e);
 	};
 	sourceErrorOrEndHandler = (e) => {
@@ -33576,7 +33713,7 @@ var ex = class {
 	_destroy(e, t) {
 		this.removeSourceEventHandlers(), this.source.destroy(), t(e === null ? void 0 : e);
 	}
-}, nx = class {
+}, ix = class {
 	get acceptRanges() {
 		return this.originalResponse.acceptRanges;
 	}
@@ -33713,7 +33850,7 @@ var ex = class {
 		return this.originalResponse.blobBody;
 	}
 	get readableStreamBody() {
-		return bf ? this.blobDownloadStream : void 0;
+		return Sf ? this.blobDownloadStream : void 0;
 	}
 	get _response() {
 		return this.originalResponse._response;
@@ -33721,14 +33858,14 @@ var ex = class {
 	originalResponse;
 	blobDownloadStream;
 	constructor(e, t, n, r, i = {}) {
-		this.originalResponse = e, this.blobDownloadStream = new tx(this.originalResponse.readableStreamBody, t, n, r, i);
+		this.originalResponse = e, this.blobDownloadStream = new rx(this.originalResponse.readableStreamBody, t, n, r, i);
 	}
-}, rx = new Uint8Array([
+}, ax = new Uint8Array([
 	79,
 	98,
 	106,
 	1
-]), ix = "avro.codec", ax = "avro.schema", ox = class e {
+]), ox = "avro.codec", sx = "avro.schema", cx = class e {
 	static async readFixedBytes(e, t, n = {}) {
 		let r = await e.read(t, { abortSignal: n.abortSignal });
 		if (r.length !== t) throw Error("Hit stream end.");
@@ -33804,33 +33941,33 @@ var ex = class {
 		}
 		return i;
 	}
-}, sx;
+}, lx;
 (function(e) {
 	e.RECORD = "record", e.ENUM = "enum", e.ARRAY = "array", e.MAP = "map", e.UNION = "union", e.FIXED = "fixed";
-})(sx ||= {});
-var cx;
+})(lx ||= {});
+var ux;
 (function(e) {
 	e.NULL = "null", e.BOOLEAN = "boolean", e.INT = "int", e.LONG = "long", e.FLOAT = "float", e.DOUBLE = "double", e.BYTES = "bytes", e.STRING = "string";
-})(cx ||= {});
-var lx = class e {
+})(ux ||= {});
+var dx = class e {
 	static fromSchema(t) {
 		return typeof t == "string" ? e.fromStringSchema(t) : Array.isArray(t) ? e.fromArraySchema(t) : e.fromObjectSchema(t);
 	}
 	static fromStringSchema(e) {
 		switch (e) {
-			case cx.NULL:
-			case cx.BOOLEAN:
-			case cx.INT:
-			case cx.LONG:
-			case cx.FLOAT:
-			case cx.DOUBLE:
-			case cx.BYTES:
-			case cx.STRING: return new ux(e);
+			case ux.NULL:
+			case ux.BOOLEAN:
+			case ux.INT:
+			case ux.LONG:
+			case ux.FLOAT:
+			case ux.DOUBLE:
+			case ux.BYTES:
+			case ux.STRING: return new fx(e);
 			default: throw Error(`Unexpected Avro type ${e}`);
 		}
 	}
 	static fromArraySchema(t) {
-		return new fx(t.map(e.fromSchema));
+		return new mx(t.map(e.fromSchema));
 	}
 	static fromObjectSchema(t) {
 		let n = t.type;
@@ -33838,70 +33975,70 @@ var lx = class e {
 			return e.fromStringSchema(n);
 		} catch {}
 		switch (n) {
-			case sx.RECORD:
+			case lx.RECORD:
 				if (t.aliases) throw Error(`aliases currently is not supported, schema: ${t}`);
 				if (!t.name) throw Error(`Required attribute 'name' doesn't exist on schema: ${t}`);
 				let r = {};
 				if (!t.fields) throw Error(`Required attribute 'fields' doesn't exist on schema: ${t}`);
 				for (let n of t.fields) r[n.name] = e.fromSchema(n.type);
-				return new mx(r, t.name);
-			case sx.ENUM:
+				return new gx(r, t.name);
+			case lx.ENUM:
 				if (t.aliases) throw Error(`aliases currently is not supported, schema: ${t}`);
 				if (!t.symbols) throw Error(`Required attribute 'symbols' doesn't exist on schema: ${t}`);
-				return new dx(t.symbols);
-			case sx.MAP:
+				return new px(t.symbols);
+			case lx.MAP:
 				if (!t.values) throw Error(`Required attribute 'values' doesn't exist on schema: ${t}`);
-				return new px(e.fromSchema(t.values));
-			case sx.ARRAY:
-			case sx.FIXED:
+				return new hx(e.fromSchema(t.values));
+			case lx.ARRAY:
+			case lx.FIXED:
 			default: throw Error(`Unexpected Avro type ${n} in ${t}`);
 		}
 	}
-}, ux = class extends lx {
+}, fx = class extends dx {
 	_primitive;
 	constructor(e) {
 		super(), this._primitive = e;
 	}
 	read(e, t = {}) {
 		switch (this._primitive) {
-			case cx.NULL: return ox.readNull();
-			case cx.BOOLEAN: return ox.readBoolean(e, t);
-			case cx.INT: return ox.readInt(e, t);
-			case cx.LONG: return ox.readLong(e, t);
-			case cx.FLOAT: return ox.readFloat(e, t);
-			case cx.DOUBLE: return ox.readDouble(e, t);
-			case cx.BYTES: return ox.readBytes(e, t);
-			case cx.STRING: return ox.readString(e, t);
+			case ux.NULL: return cx.readNull();
+			case ux.BOOLEAN: return cx.readBoolean(e, t);
+			case ux.INT: return cx.readInt(e, t);
+			case ux.LONG: return cx.readLong(e, t);
+			case ux.FLOAT: return cx.readFloat(e, t);
+			case ux.DOUBLE: return cx.readDouble(e, t);
+			case ux.BYTES: return cx.readBytes(e, t);
+			case ux.STRING: return cx.readString(e, t);
 			default: throw Error("Unknown Avro Primitive");
 		}
 	}
-}, dx = class extends lx {
+}, px = class extends dx {
 	_symbols;
 	constructor(e) {
 		super(), this._symbols = e;
 	}
 	async read(e, t = {}) {
-		let n = await ox.readInt(e, t);
+		let n = await cx.readInt(e, t);
 		return this._symbols[n];
 	}
-}, fx = class extends lx {
+}, mx = class extends dx {
 	_types;
 	constructor(e) {
 		super(), this._types = e;
 	}
 	async read(e, t = {}) {
-		let n = await ox.readInt(e, t);
+		let n = await cx.readInt(e, t);
 		return this._types[n].read(e, t);
 	}
-}, px = class extends lx {
+}, hx = class extends dx {
 	_itemType;
 	constructor(e) {
 		super(), this._itemType = e;
 	}
 	read(e, t = {}) {
-		return ox.readMap(e, (e, t) => this._itemType.read(e, t), t);
+		return cx.readMap(e, (e, t) => this._itemType.read(e, t), t);
 	}
-}, mx = class extends lx {
+}, gx = class extends dx {
 	_name;
 	_fields;
 	constructor(e, t) {
@@ -33914,13 +34051,13 @@ var lx = class e {
 		return n;
 	}
 };
-function hx(e, t) {
+function _x(e, t) {
 	if (e === t) return !0;
 	if (e == null || t == null || e.length !== t.length) return !1;
 	for (let n = 0; n < e.length; ++n) if (e[n] !== t[n]) return !1;
 	return !0;
 }
-var gx = class {
+var vx = class {
 	_dataStream;
 	_headerStream;
 	_syncMarker;
@@ -33941,13 +34078,13 @@ var gx = class {
 		this._dataStream = e, this._headerStream = t || e, this._initialized = !1, this._blockOffset = n || 0, this._objectIndex = r || 0, this._initialBlockOffset = n || 0;
 	}
 	async initialize(e = {}) {
-		if (!hx(await ox.readFixedBytes(this._headerStream, rx.length, { abortSignal: e.abortSignal }), rx)) throw Error("Stream is not an Avro file.");
-		this._metadata = await ox.readMap(this._headerStream, ox.readString, { abortSignal: e.abortSignal });
-		let t = this._metadata[ix];
+		if (!_x(await cx.readFixedBytes(this._headerStream, ax.length, { abortSignal: e.abortSignal }), ax)) throw Error("Stream is not an Avro file.");
+		this._metadata = await cx.readMap(this._headerStream, cx.readString, { abortSignal: e.abortSignal });
+		let t = this._metadata[ox];
 		if (t != null && t !== "null") throw Error("Codecs are not supported");
-		this._syncMarker = await ox.readFixedBytes(this._headerStream, 16, { abortSignal: e.abortSignal });
-		let n = JSON.parse(this._metadata[ax]);
-		if (this._itemType = lx.fromSchema(n), this._blockOffset === 0 && (this._blockOffset = this._initialBlockOffset + this._dataStream.position), this._itemsRemainingInBlock = await ox.readLong(this._dataStream, { abortSignal: e.abortSignal }), await ox.readLong(this._dataStream, { abortSignal: e.abortSignal }), this._initialized = !0, this._objectIndex && this._objectIndex > 0) for (let t = 0; t < this._objectIndex; t++) await this._itemType.read(this._dataStream, { abortSignal: e.abortSignal }), this._itemsRemainingInBlock--;
+		this._syncMarker = await cx.readFixedBytes(this._headerStream, 16, { abortSignal: e.abortSignal });
+		let n = JSON.parse(this._metadata[sx]);
+		if (this._itemType = dx.fromSchema(n), this._blockOffset === 0 && (this._blockOffset = this._initialBlockOffset + this._dataStream.position), this._itemsRemainingInBlock = await cx.readLong(this._dataStream, { abortSignal: e.abortSignal }), await cx.readLong(this._dataStream, { abortSignal: e.abortSignal }), this._initialized = !0, this._objectIndex && this._objectIndex > 0) for (let t = 0; t < this._objectIndex; t++) await this._itemType.read(this._dataStream, { abortSignal: e.abortSignal }), this._itemsRemainingInBlock--;
 	}
 	hasNext() {
 		return !this._initialized || this._itemsRemainingInBlock > 0;
@@ -33956,19 +34093,19 @@ var gx = class {
 		for (this._initialized || await this.initialize(e); this.hasNext();) {
 			let t = await this._itemType.read(this._dataStream, { abortSignal: e.abortSignal });
 			if (this._itemsRemainingInBlock--, this._objectIndex++, this._itemsRemainingInBlock === 0) {
-				let t = await ox.readFixedBytes(this._dataStream, 16, { abortSignal: e.abortSignal });
-				if (this._blockOffset = this._initialBlockOffset + this._dataStream.position, this._objectIndex = 0, !hx(this._syncMarker, t)) throw Error("Stream is not a valid Avro file.");
+				let t = await cx.readFixedBytes(this._dataStream, 16, { abortSignal: e.abortSignal });
+				if (this._blockOffset = this._initialBlockOffset + this._dataStream.position, this._objectIndex = 0, !_x(this._syncMarker, t)) throw Error("Stream is not a valid Avro file.");
 				try {
-					this._itemsRemainingInBlock = await ox.readLong(this._dataStream, { abortSignal: e.abortSignal });
+					this._itemsRemainingInBlock = await cx.readLong(this._dataStream, { abortSignal: e.abortSignal });
 				} catch {
 					this._itemsRemainingInBlock = 0;
 				}
-				this._itemsRemainingInBlock > 0 && await ox.readLong(this._dataStream, { abortSignal: e.abortSignal });
+				this._itemsRemainingInBlock > 0 && await cx.readLong(this._dataStream, { abortSignal: e.abortSignal });
 			}
 			yield t;
 		}
 	}
-}, _x = class {}, vx = new pf("Reading from the avro stream was aborted."), yx = class extends _x {
+}, yx = class {}, bx = new hf("Reading from the avro stream was aborted."), xx = class extends yx {
 	_position;
 	_readable;
 	toUint8Array(e) {
@@ -33981,7 +34118,7 @@ var gx = class {
 		return this._position;
 	}
 	async read(e, t = {}) {
-		if (t.abortSignal?.aborted) throw vx;
+		if (t.abortSignal?.aborted) throw bx;
 		if (e < 0) throw Error(`size parameter should be positive: ${e}`);
 		if (e === 0) return /* @__PURE__ */ new Uint8Array();
 		if (!this._readable.readable) throw Error("Stream no longer readable.");
@@ -33995,12 +34132,12 @@ var gx = class {
 			}, o = () => {
 				i(), r();
 			}, s = () => {
-				i(), r(vx);
+				i(), r(bx);
 			};
 			this._readable.on("readable", a), this._readable.once("error", o), this._readable.once("end", o), this._readable.once("close", o), t.abortSignal && t.abortSignal.addEventListener("abort", s);
 		});
 	}
-}, bx = class extends w {
+}, Sx = class extends w {
 	source;
 	avroReader;
 	avroIter;
@@ -34008,7 +34145,7 @@ var gx = class {
 	onProgress;
 	onError;
 	constructor(e, t = {}) {
-		super(), this.source = e, this.onProgress = t.onProgress, this.onError = t.onError, this.avroReader = new gx(new yx(this.source)), this.avroIter = this.avroReader.parseObjects({ abortSignal: t.abortSignal });
+		super(), this.source = e, this.onProgress = t.onProgress, this.onError = t.onError, this.avroReader = new vx(new xx(this.source)), this.avroIter = this.avroReader.parseObjects({ abortSignal: t.abortSignal });
 	}
 	_read() {
 		this.avroPaused && this.readInternal().catch((e) => {
@@ -34067,7 +34204,7 @@ var gx = class {
 			}
 		} while (!e.done && !this.avroPaused);
 	}
-}, xx = class {
+}, Cx = class {
 	get acceptRanges() {
 		return this.originalResponse.acceptRanges;
 	}
@@ -34167,7 +34304,7 @@ var gx = class {
 	}
 	get blobBody() {}
 	get readableStreamBody() {
-		return bf ? this.blobDownloadStream : void 0;
+		return Sf ? this.blobDownloadStream : void 0;
 	}
 	get _response() {
 		return this.originalResponse._response;
@@ -34175,28 +34312,28 @@ var gx = class {
 	originalResponse;
 	blobDownloadStream;
 	constructor(e, t = {}) {
-		this.originalResponse = e, this.blobDownloadStream = new bx(this.originalResponse.readableStreamBody, t);
+		this.originalResponse = e, this.blobDownloadStream = new Sx(this.originalResponse.readableStreamBody, t);
 	}
-}, Sx;
+}, wx;
 (function(e) {
 	e.Hot = "Hot", e.Cool = "Cool", e.Cold = "Cold", e.Archive = "Archive";
-})(Sx ||= {});
-var Cx;
+})(wx ||= {});
+var Tx;
 (function(e) {
 	e.P4 = "P4", e.P6 = "P6", e.P10 = "P10", e.P15 = "P15", e.P20 = "P20", e.P30 = "P30", e.P40 = "P40", e.P50 = "P50", e.P60 = "P60", e.P70 = "P70", e.P80 = "P80";
-})(Cx ||= {});
-function wx(e) {
+})(Tx ||= {});
+function Ex(e) {
 	if (e !== void 0) return e;
 }
-function Tx(e, t) {
+function Dx(e, t) {
 	if (e && !t) throw RangeError("Customer-provided encryption key must be used over HTTPS.");
-	e && !e.encryptionAlgorithm && (e.encryptionAlgorithm = S0);
+	e && !e.encryptionAlgorithm && (e.encryptionAlgorithm = w0);
 }
-var Ex;
+var Ox;
 (function(e) {
 	e.StorageOAuthScopes = "https://storage.azure.com/.default", e.DiskComputeOAuthScopes = "https://disk.compute.azure.com/.default";
-})(Ex ||= {});
-function Dx(e) {
+})(Ox ||= {});
+function kx(e) {
 	let t = (e._response.parsedBody.pageRange || []).map((e) => ({
 		offset: e.start,
 		count: e.end - e.start
@@ -34217,15 +34354,15 @@ function Dx(e) {
 		}
 	};
 }
-var Ox = class e extends Error {
+var Ax = class e extends Error {
 	constructor(t) {
 		super(t), this.name = "PollerStoppedError", Object.setPrototypeOf(this, e.prototype);
 	}
-}, kx = class e extends Error {
+}, jx = class e extends Error {
 	constructor(t) {
 		super(t), this.name = "PollerCancelledError", Object.setPrototypeOf(this, e.prototype);
 	}
-}, Ax = class {
+}, Mx = class {
 	constructor(e) {
 		this.resolveOnUnsuccessful = !1, this.stopped = !0, this.pollProgressCallbacks = [], this.operation = e, this.promise = new Promise((e, t) => {
 			this.resolve = e, this.reject = t;
@@ -34259,7 +34396,7 @@ var Ox = class e extends Error {
 	processUpdatedState() {
 		if (this.operation.state.error && (this.stopped = !0, !this.resolveOnUnsuccessful)) throw this.reject(this.operation.state.error), this.operation.state.error;
 		if (this.operation.state.isCancelled && (this.stopped = !0, !this.resolveOnUnsuccessful)) {
-			let e = new kx("Operation was canceled");
+			let e = new jx("Operation was canceled");
 			throw this.reject(e), e;
 		}
 		this.isDone() && this.resolve && this.resolve(this.getResult());
@@ -34277,7 +34414,7 @@ var Ox = class e extends Error {
 		return !!(e.isCompleted || e.isCancelled || e.error);
 	}
 	stopPolling() {
-		this.stopped || (this.stopped = !0, this.reject && this.reject(new Ox("This poller is already stopped")));
+		this.stopped || (this.stopped = !0, this.reject && this.reject(new Ax("This poller is already stopped")));
 	}
 	isStopped() {
 		return this.stopped;
@@ -34296,12 +34433,12 @@ var Ox = class e extends Error {
 	toString() {
 		return this.operation.toString();
 	}
-}, jx = class extends Ax {
+}, Nx = class extends Mx {
 	intervalInMs;
 	constructor(e) {
 		let { blobClient: t, copySource: n, intervalInMs: r = 15e3, onProgress: i, resumeFrom: a, startCopyFromURLOptions: o } = e, s;
 		a && (s = JSON.parse(a).state);
-		let c = Fx({
+		let c = Lx({
 			...s,
 			blobClient: t,
 			copySource: n,
@@ -34310,12 +34447,12 @@ var Ox = class e extends Error {
 		super(c), typeof i == "function" && this.onProgress(i), this.intervalInMs = r;
 	}
 	delay() {
-		return gf(this.intervalInMs);
+		return vf(this.intervalInMs);
 	}
-}, Mx = async function(e = {}) {
+}, Px = async function(e = {}) {
 	let t = this.state, { copyId: n } = t;
-	return t.isCompleted ? Fx(t) : n ? (await t.blobClient.abortCopyFromURL(n, { abortSignal: e.abortSignal }), t.isCancelled = !0, Fx(t)) : (t.isCancelled = !0, Fx(t));
-}, Nx = async function(e = {}) {
+	return t.isCompleted ? Lx(t) : n ? (await t.blobClient.abortCopyFromURL(n, { abortSignal: e.abortSignal }), t.isCancelled = !0, Lx(t)) : (t.isCancelled = !0, Lx(t));
+}, Fx = async function(e = {}) {
 	let t = this.state, { blobClient: n, copySource: r, startCopyFromURLOptions: i } = t;
 	if (!t.isStarted) {
 		t.isStarted = !0;
@@ -34327,36 +34464,36 @@ var Ox = class e extends Error {
 	} catch (e) {
 		t.error = e, t.isCompleted = !0;
 	}
-	return Fx(t);
-}, Px = function() {
+	return Lx(t);
+}, Ix = function() {
 	return JSON.stringify({ state: this.state }, (e, t) => {
 		if (e !== "blobClient") return t;
 	});
 };
-function Fx(e) {
+function Lx(e) {
 	return {
 		state: { ...e },
-		cancel: Mx,
-		toString: Px,
-		update: Nx
+		cancel: Px,
+		toString: Ix,
+		update: Fx
 	};
 }
-function Ix(e) {
+function Rx(e) {
 	if (e.offset < 0) throw RangeError("Range.offset cannot be smaller than 0.");
 	if (e.count && e.count <= 0) throw RangeError("Range.count must be larger than 0. Leave it undefined if you want a range from offset to the end.");
 	return e.count ? `bytes=${e.offset}-${e.offset + e.count - 1}` : `bytes=${e.offset}-`;
 }
-var Lx;
+var zx;
 (function(e) {
 	e[e.Good = 0] = "Good", e[e.Error = 1] = "Error";
-})(Lx ||= {});
-var Rx = class {
+})(zx ||= {});
+var Bx = class {
 	concurrency;
 	actives = 0;
 	completed = 0;
 	offset = 0;
 	operations = [];
-	state = Lx.Good;
+	state = zx.Good;
 	emitter;
 	constructor(e = 5) {
 		if (e < 1) throw RangeError("concurrency must be larger than 0");
@@ -34374,7 +34511,7 @@ var Rx = class {
 	async do() {
 		return this.operations.length === 0 ? Promise.resolve() : (this.parallelExecute(), new Promise((e, t) => {
 			this.emitter.on("finish", e), this.emitter.on("error", (e) => {
-				this.state = Lx.Error, t(e);
+				this.state = zx.Error, t(e);
 			});
 		}));
 	}
@@ -34382,7 +34519,7 @@ var Rx = class {
 		return this.offset < this.operations.length ? this.operations[this.offset++] : null;
 	}
 	parallelExecute() {
-		if (this.state !== Lx.Error) {
+		if (this.state !== zx.Error) {
 			if (this.completed >= this.operations.length) this.emitter.emit("finish");
 			else for (; this.actives < this.concurrency;) {
 				let e = this.nextOperation();
@@ -34392,10 +34529,10 @@ var Rx = class {
 		}
 	}
 };
-async function zx(e, t, n, r, i) {
+async function Vx(e, t, n, r, i) {
 	let a = 0, o = r - n;
 	return new Promise((r, s) => {
-		let c = setTimeout(() => s(/* @__PURE__ */ Error("The operation cannot be completed in timeout.")), b0);
+		let c = setTimeout(() => s(/* @__PURE__ */ Error("The operation cannot be completed in timeout.")), S0);
 		e.on("readable", () => {
 			if (a >= o) {
 				clearTimeout(c), r();
@@ -34413,7 +34550,7 @@ async function zx(e, t, n, r, i) {
 		});
 	});
 }
-async function Bx(e, t) {
+async function Hx(e, t) {
 	return new Promise((n, r) => {
 		let i = ae.createWriteStream(t);
 		e.on("error", (e) => {
@@ -34423,7 +34560,7 @@ async function Bx(e, t) {
 		}), i.on("close", n), e.pipe(i);
 	});
 }
-var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8 {
+var Ux = x.promisify(ae.stat), Wx = ae.createReadStream, Gx = class e extends z8 {
 	blobContext;
 	_name;
 	_containerName;
@@ -34438,38 +34575,38 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 	constructor(e, t, n, r) {
 		r ||= {};
 		let i, a;
-		if (D0(t)) a = e, i = t;
-		else if (bf && t instanceof K1 || t instanceof z1 || gp(t)) a = e, r = n, i = k0(t, r);
-		else if (!t && typeof t != "string") a = e, n && typeof n != "string" && (r = n), i = k0(new z1(), r);
+		if (k0(t)) a = e, i = t;
+		else if (Sf && t instanceof J1 || t instanceof V1 || vp(t)) a = e, r = n, i = j0(t, r);
+		else if (!t && typeof t != "string") a = e, n && typeof n != "string" && (r = n), i = j0(new V1(), r);
 		else if (t && typeof t == "string" && n && typeof n == "string") {
-			let o = t, s = n, c = g8(e);
+			let o = t, s = n, c = v8(e);
 			if (c.kind === "AccountConnString") {
-				if (bf) {
-					let e = new K1(c.accountName, c.accountKey);
-					a = v8(v8(c.url, encodeURIComponent(o)), encodeURIComponent(s)), r.proxyOptions || (r.proxyOptions = Af(c.proxyUri)), i = k0(e, r);
+				if (Sf) {
+					let e = new J1(c.accountName, c.accountKey);
+					a = b8(b8(c.url, encodeURIComponent(o)), encodeURIComponent(s)), r.proxyOptions || (r.proxyOptions = Mf(c.proxyUri)), i = j0(e, r);
 				} else throw Error("Account connection string is only supported in Node.js environment");
-			} else if (c.kind === "SASConnString") a = v8(v8(c.url, encodeURIComponent(o)), encodeURIComponent(s)) + "?" + c.accountSas, i = k0(new z1(), r);
+			} else if (c.kind === "SASConnString") a = b8(b8(c.url, encodeURIComponent(o)), encodeURIComponent(s)) + "?" + c.accountSas, i = j0(new V1(), r);
 			else throw Error("Connection string must be either an Account connection string or a SAS connection string");
 		} else throw Error("Expecting non-empty strings for containerName and blobName parameters");
-		super(a, i), {blobName: this._name, containerName: this._containerName} = this.getBlobAndContainerNamesFromUrl(), this.blobContext = this.storageClientContext.blob, this._snapshot = b8(this.url, x0.Parameters.SNAPSHOT), this._versionId = b8(this.url, x0.Parameters.VERSIONID);
+		super(a, i), {blobName: this._name, containerName: this._containerName} = this.getBlobAndContainerNamesFromUrl(), this.blobContext = this.storageClientContext.blob, this._snapshot = S8(this.url, C0.Parameters.SNAPSHOT), this._versionId = S8(this.url, C0.Parameters.VERSIONID);
 	}
 	withSnapshot(t) {
-		return new e(y8(this.url, x0.Parameters.SNAPSHOT, t.length === 0 ? void 0 : t), this.pipeline);
+		return new e(x8(this.url, C0.Parameters.SNAPSHOT, t.length === 0 ? void 0 : t), this.pipeline);
 	}
 	withVersion(t) {
-		return new e(y8(this.url, x0.Parameters.VERSIONID, t.length === 0 ? void 0 : t), this.pipeline);
+		return new e(x8(this.url, C0.Parameters.VERSIONID, t.length === 0 ? void 0 : t), this.pipeline);
 	}
 	getAppendBlobClient() {
-		return new Wx(this.url, this.pipeline);
-	}
-	getBlockBlobClient() {
-		return new Gx(this.url, this.pipeline);
-	}
-	getPageBlobClient() {
 		return new Kx(this.url, this.pipeline);
 	}
+	getBlockBlobClient() {
+		return new qx(this.url, this.pipeline);
+	}
+	getPageBlobClient() {
+		return new Jx(this.url, this.pipeline);
+	}
 	async download(e = 0, t, n = {}) {
-		return n.conditions = n.conditions || {}, n.conditions = n.conditions || {}, Tx(n.customerProvidedKey, this.isHttps), Z.withSpan("BlobClient-download", n, async (r) => {
+		return n.conditions = n.conditions || {}, n.conditions = n.conditions || {}, Dx(n.customerProvidedKey, this.isHttps), Z.withSpan("BlobClient-download", n, async (r) => {
 			let i = X(await this.blobContext.download({
 				abortSignal: n.abortSignal,
 				leaseAccessConditions: n.conditions,
@@ -34477,8 +34614,8 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 					...n.conditions,
 					ifTags: n.conditions?.tagConditions
 				},
-				requestOptions: { onDownloadProgress: bf ? void 0 : n.onProgress },
-				range: e === 0 && !t ? void 0 : Ix({
+				requestOptions: { onDownloadProgress: Sf ? void 0 : n.onProgress },
+				range: e === 0 && !t ? void 0 : Rx({
 					offset: e,
 					count: t
 				}),
@@ -34491,12 +34628,12 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				...i,
 				_response: i._response,
 				objectReplicationDestinationPolicyId: i.objectReplicationPolicyId,
-				objectReplicationSourceProperties: P8(i.objectReplicationRules)
+				objectReplicationSourceProperties: I8(i.objectReplicationRules)
 			};
-			if (!bf) return a;
+			if (!Sf) return a;
 			if ((n.maxRetryRequests === void 0 || n.maxRetryRequests < 0) && (n.maxRetryRequests = 5), i.contentLength === void 0) throw RangeError("File download response doesn't contain valid content length header");
 			if (!i.etag) throw RangeError("File download response doesn't contain valid etag header");
-			return new nx(a, async (t) => {
+			return new ix(a, async (t) => {
 				let r = {
 					leaseAccessConditions: n.conditions,
 					modifiedAccessConditions: {
@@ -34506,7 +34643,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 						ifUnmodifiedSince: n.conditions.ifUnmodifiedSince,
 						ifTags: n.conditions?.tagConditions
 					},
-					range: Ix({
+					range: Rx({
 						count: e + i.contentLength - t,
 						offset: t
 					}),
@@ -34528,7 +34665,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 	async exists(e = {}) {
 		return Z.withSpan("BlobClient-exists", e, async (t) => {
 			try {
-				return Tx(e.customerProvidedKey, this.isHttps), await this.getProperties({
+				return Dx(e.customerProvidedKey, this.isHttps), await this.getProperties({
 					abortSignal: e.abortSignal,
 					customerProvidedKey: e.customerProvidedKey,
 					conditions: e.conditions,
@@ -34542,7 +34679,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		});
 	}
 	async getProperties(e = {}) {
-		return e.conditions = e.conditions || {}, Tx(e.customerProvidedKey, this.isHttps), Z.withSpan("BlobClient-getProperties", e, async (t) => {
+		return e.conditions = e.conditions || {}, Dx(e.customerProvidedKey, this.isHttps), Z.withSpan("BlobClient-getProperties", e, async (t) => {
 			let n = X(await this.blobContext.getProperties({
 				abortSignal: e.abortSignal,
 				leaseAccessConditions: e.conditions,
@@ -34557,7 +34694,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				...n,
 				_response: n._response,
 				objectReplicationDestinationPolicyId: n.objectReplicationPolicyId,
-				objectReplicationSourceProperties: P8(n.objectReplicationRules)
+				objectReplicationSourceProperties: I8(n.objectReplicationRules)
 			};
 		});
 	}
@@ -34599,7 +34736,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		})));
 	}
 	async setHTTPHeaders(e, t = {}) {
-		return t.conditions = t.conditions || {}, Tx(t.customerProvidedKey, this.isHttps), Z.withSpan("BlobClient-setHTTPHeaders", t, async (n) => X(await this.blobContext.setHttpHeaders({
+		return t.conditions = t.conditions || {}, Dx(t.customerProvidedKey, this.isHttps), Z.withSpan("BlobClient-setHTTPHeaders", t, async (n) => X(await this.blobContext.setHttpHeaders({
 			abortSignal: t.abortSignal,
 			blobHttpHeaders: e,
 			leaseAccessConditions: t.conditions,
@@ -34611,7 +34748,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		})));
 	}
 	async setMetadata(e, t = {}) {
-		return t.conditions = t.conditions || {}, Tx(t.customerProvidedKey, this.isHttps), Z.withSpan("BlobClient-setMetadata", t, async (n) => X(await this.blobContext.setMetadata({
+		return t.conditions = t.conditions || {}, Dx(t.customerProvidedKey, this.isHttps), Z.withSpan("BlobClient-setMetadata", t, async (n) => X(await this.blobContext.setMetadata({
 			abortSignal: t.abortSignal,
 			leaseAccessConditions: t.conditions,
 			metadata: e,
@@ -34634,7 +34771,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			},
 			blobModifiedAccessConditions: t.conditions,
 			tracingOptions: n.tracingOptions,
-			tags: j8(e)
+			tags: N8(e)
 		})));
 	}
 	async getTags(e = {}) {
@@ -34652,15 +34789,15 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			return {
 				...n,
 				_response: n._response,
-				tags: M8({ blobTagSet: n.blobTagSet }) || {}
+				tags: P8({ blobTagSet: n.blobTagSet }) || {}
 			};
 		});
 	}
 	getBlobLeaseClient(e) {
-		return new ex(this, e);
+		return new nx(this, e);
 	}
 	async createSnapshot(e = {}) {
-		return e.conditions = e.conditions || {}, Tx(e.customerProvidedKey, this.isHttps), Z.withSpan("BlobClient-createSnapshot", e, async (t) => X(await this.blobContext.createSnapshot({
+		return e.conditions = e.conditions || {}, Dx(e.customerProvidedKey, this.isHttps), Z.withSpan("BlobClient-createSnapshot", e, async (t) => X(await this.blobContext.createSnapshot({
 			abortSignal: e.abortSignal,
 			leaseAccessConditions: e.conditions,
 			metadata: e.metadata,
@@ -34674,7 +34811,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		})));
 	}
 	async beginCopyFromURL(e, t = {}) {
-		let n = new jx({
+		let n = new Nx({
 			blobClient: {
 				abortCopyFromURL: (...e) => this.abortCopyFromURL(...e),
 				getProperties: (...e) => this.getProperties(...e),
@@ -34711,9 +34848,9 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				sourceIfUnmodifiedSince: t.sourceConditions?.ifUnmodifiedSince
 			},
 			sourceContentMD5: t.sourceContentMD5,
-			copySourceAuthorization: F8(t.sourceAuthorization),
-			tier: wx(t.tier),
-			blobTagsString: A8(t.tags),
+			copySourceAuthorization: L8(t.sourceAuthorization),
+			tier: Ex(t.tier),
+			blobTagsString: M8(t.tags),
 			immutabilityPolicyExpiry: t.immutabilityPolicy?.expiriesOn,
 			immutabilityPolicyMode: t.immutabilityPolicy?.policyMode,
 			legalHold: t.legalHold,
@@ -34724,7 +34861,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		})));
 	}
 	async setAccessTier(e, t = {}) {
-		return Z.withSpan("BlobClient-setAccessTier", t, async (n) => X(await this.blobContext.setTier(wx(e), {
+		return Z.withSpan("BlobClient-setAccessTier", t, async (n) => X(await this.blobContext.setTier(Ex(e), {
 			abortSignal: t.abortSignal,
 			leaseAccessConditions: t.conditions,
 			modifiedAccessConditions: {
@@ -34740,7 +34877,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		e instanceof Buffer ? (i = e, a = t || 0, o = typeof n == "number" ? n : 0) : (a = typeof e == "number" ? e : 0, o = typeof t == "number" ? t : 0, s = n || {});
 		let c = s.blockSize ?? 0;
 		if (c < 0) throw RangeError("blockSize option must be >= 0");
-		if (c === 0 && (c = y0), a < 0) throw RangeError("offset option must be >= 0");
+		if (c === 0 && (c = x0), a < 0) throw RangeError("offset option must be >= 0");
 		if (o && o <= 0) throw RangeError("count option must be greater than 0");
 		return s.conditions || (s.conditions = {}), Z.withSpan("BlobClient-downloadToBuffer", s, async (e) => {
 			if (!o) {
@@ -34756,10 +34893,10 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				throw Error(`Unable to allocate the buffer of size: ${o}(in bytes). Please try passing your own buffer to the "downloadToBuffer" method or try using other methods like "download" or "downloadToFile".\t ${e.message}`);
 			}
 			if (i.length < o) throw RangeError(`The buffer's size should be equal to or larger than the request count of bytes: ${o}`);
-			let t = 0, n = new Rx(s.concurrency);
+			let t = 0, n = new Bx(s.concurrency);
 			for (let r = a; r < a + o; r += c) n.addOperation(async () => {
 				let n = a + o;
-				r + c < n && (n = r + c), await zx((await this.download(r, n - r, {
+				r + c < n && (n = r + c), await Vx((await this.download(r, n - r, {
 					abortSignal: s.abortSignal,
 					conditions: s.conditions,
 					maxRetryRequests: s.maxRetryRequestsPerBlock,
@@ -34776,7 +34913,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				...r,
 				tracingOptions: i.tracingOptions
 			});
-			return a.readableStreamBody && await Bx(a.readableStreamBody, e), a.blobDownloadStream = void 0, a;
+			return a.readableStreamBody && await Hx(a.readableStreamBody, e), a.blobDownloadStream = void 0, a;
 		});
 	}
 	getBlobAndContainerNamesFromUrl() {
@@ -34786,7 +34923,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			if (n.host.split(".")[1] === "blob") {
 				let r = n.pathname.match("/([^/]*)(/(.*))?");
 				e = r[1], t = r[3];
-			} else if (k8(n)) {
+			} else if (j8(n)) {
 				let r = n.pathname.match("/([^/]*)/([^/]*)(/(.*))?");
 				e = r[2], t = r[4];
 			} else {
@@ -34822,28 +34959,28 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			immutabilityPolicyMode: t.immutabilityPolicy?.policyMode,
 			legalHold: t.legalHold,
 			rehydratePriority: t.rehydratePriority,
-			tier: wx(t.tier),
-			blobTagsString: A8(t.tags),
+			tier: Ex(t.tier),
+			blobTagsString: M8(t.tags),
 			sealBlob: t.sealBlob,
 			tracingOptions: n.tracingOptions
 		}))));
 	}
 	generateSasUrl(e) {
 		return new Promise((t) => {
-			if (!(this.credential instanceof K1)) throw RangeError("Can only generate the SAS when the client is initialized with a shared key credential");
-			let n = U8({
+			if (!(this.credential instanceof J1)) throw RangeError("Can only generate the SAS when the client is initialized with a shared key credential");
+			let n = G8({
 				containerName: this._containerName,
 				blobName: this._name,
 				snapshotTime: this._snapshot,
 				versionId: this._versionId,
 				...e
 			}, this.credential).toString();
-			t(S8(this.url, n));
+			t(w8(this.url, n));
 		});
 	}
 	generateSasStringToSign(e) {
-		if (!(this.credential instanceof K1)) throw RangeError("Can only generate the SAS when the client is initialized with a shared key credential");
-		return W8({
+		if (!(this.credential instanceof J1)) throw RangeError("Can only generate the SAS when the client is initialized with a shared key credential");
+		return K8({
 			containerName: this._containerName,
 			blobName: this._name,
 			snapshotTime: this._snapshot,
@@ -34853,18 +34990,18 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 	}
 	generateUserDelegationSasUrl(e, t) {
 		return new Promise((n) => {
-			let r = U8({
+			let r = G8({
 				containerName: this._containerName,
 				blobName: this._name,
 				snapshotTime: this._snapshot,
 				versionId: this._versionId,
 				...e
 			}, t, this.accountName).toString();
-			n(S8(this.url, r));
+			n(w8(this.url, r));
 		});
 	}
 	generateUserDelegationSasStringToSign(e, t) {
-		return W8({
+		return K8({
 			containerName: this._containerName,
 			blobName: this._name,
 			snapshotTime: this._snapshot,
@@ -34891,30 +35028,30 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			tracingOptions: t.tracingOptions
 		})));
 	}
-}, Wx = class e extends Ux {
+}, Kx = class e extends Gx {
 	appendBlobContext;
 	constructor(e, t, n, r) {
 		let i, a;
-		if (r ||= {}, D0(t)) a = e, i = t;
-		else if (bf && t instanceof K1 || t instanceof z1 || gp(t)) a = e, r = n, i = k0(t, r);
-		else if (!t && typeof t != "string") a = e, i = k0(new z1(), r);
+		if (r ||= {}, k0(t)) a = e, i = t;
+		else if (Sf && t instanceof J1 || t instanceof V1 || vp(t)) a = e, r = n, i = j0(t, r);
+		else if (!t && typeof t != "string") a = e, i = j0(new V1(), r);
 		else if (t && typeof t == "string" && n && typeof n == "string") {
-			let o = t, s = n, c = g8(e);
+			let o = t, s = n, c = v8(e);
 			if (c.kind === "AccountConnString") {
-				if (bf) {
-					let e = new K1(c.accountName, c.accountKey);
-					a = v8(v8(c.url, encodeURIComponent(o)), encodeURIComponent(s)), r.proxyOptions || (r.proxyOptions = Af(c.proxyUri)), i = k0(e, r);
+				if (Sf) {
+					let e = new J1(c.accountName, c.accountKey);
+					a = b8(b8(c.url, encodeURIComponent(o)), encodeURIComponent(s)), r.proxyOptions || (r.proxyOptions = Mf(c.proxyUri)), i = j0(e, r);
 				} else throw Error("Account connection string is only supported in Node.js environment");
-			} else if (c.kind === "SASConnString") a = v8(v8(c.url, encodeURIComponent(o)), encodeURIComponent(s)) + "?" + c.accountSas, i = k0(new z1(), r);
+			} else if (c.kind === "SASConnString") a = b8(b8(c.url, encodeURIComponent(o)), encodeURIComponent(s)) + "?" + c.accountSas, i = j0(new V1(), r);
 			else throw Error("Connection string must be either an Account connection string or a SAS connection string");
 		} else throw Error("Expecting non-empty strings for containerName and blobName parameters");
 		super(a, i), this.appendBlobContext = this.storageClientContext.appendBlob;
 	}
 	withSnapshot(t) {
-		return new e(y8(this.url, x0.Parameters.SNAPSHOT, t.length === 0 ? void 0 : t), this.pipeline);
+		return new e(x8(this.url, C0.Parameters.SNAPSHOT, t.length === 0 ? void 0 : t), this.pipeline);
 	}
 	async create(e = {}) {
-		return e.conditions = e.conditions || {}, Tx(e.customerProvidedKey, this.isHttps), Z.withSpan("AppendBlobClient-create", e, async (t) => X(await this.appendBlobContext.create(0, {
+		return e.conditions = e.conditions || {}, Dx(e.customerProvidedKey, this.isHttps), Z.withSpan("AppendBlobClient-create", e, async (t) => X(await this.appendBlobContext.create(0, {
 			abortSignal: e.abortSignal,
 			blobHttpHeaders: e.blobHTTPHeaders,
 			leaseAccessConditions: e.conditions,
@@ -34928,7 +35065,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			immutabilityPolicyExpiry: e.immutabilityPolicy?.expiriesOn,
 			immutabilityPolicyMode: e.immutabilityPolicy?.policyMode,
 			legalHold: e.legalHold,
-			blobTagsString: A8(e.tags),
+			blobTagsString: M8(e.tags),
 			tracingOptions: t.tracingOptions
 		})));
 	}
@@ -34968,7 +35105,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		})));
 	}
 	async appendBlock(e, t, n = {}) {
-		return n.conditions = n.conditions || {}, Tx(n.customerProvidedKey, this.isHttps), Z.withSpan("AppendBlobClient-appendBlock", n, async (r) => X(await this.appendBlobContext.appendBlock(t, e, {
+		return n.conditions = n.conditions || {}, Dx(n.customerProvidedKey, this.isHttps), Z.withSpan("AppendBlobClient-appendBlock", n, async (r) => X(await this.appendBlobContext.appendBlock(t, e, {
 			abortSignal: n.abortSignal,
 			appendPositionAccessConditions: n.conditions,
 			leaseAccessConditions: n.conditions,
@@ -34985,9 +35122,9 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		})));
 	}
 	async appendBlockFromURL(e, t, n, r = {}) {
-		return r.conditions = r.conditions || {}, r.sourceConditions = r.sourceConditions || {}, Tx(r.customerProvidedKey, this.isHttps), Z.withSpan("AppendBlobClient-appendBlockFromURL", r, async (i) => X(await this.appendBlobContext.appendBlockFromUrl(e, 0, {
+		return r.conditions = r.conditions || {}, r.sourceConditions = r.sourceConditions || {}, Dx(r.customerProvidedKey, this.isHttps), Z.withSpan("AppendBlobClient-appendBlockFromURL", r, async (i) => X(await this.appendBlobContext.appendBlockFromUrl(e, 0, {
 			abortSignal: r.abortSignal,
-			sourceRange: Ix({
+			sourceRange: Rx({
 				offset: t,
 				count: n
 			}),
@@ -35005,45 +35142,45 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				sourceIfNoneMatch: r.sourceConditions?.ifNoneMatch,
 				sourceIfUnmodifiedSince: r.sourceConditions?.ifUnmodifiedSince
 			},
-			copySourceAuthorization: F8(r.sourceAuthorization),
+			copySourceAuthorization: L8(r.sourceAuthorization),
 			cpkInfo: r.customerProvidedKey,
 			encryptionScope: r.encryptionScope,
 			fileRequestIntent: r.sourceShareTokenIntent,
 			tracingOptions: i.tracingOptions
 		})));
 	}
-}, Gx = class e extends Ux {
+}, qx = class e extends Gx {
 	_blobContext;
 	blockBlobContext;
 	constructor(e, t, n, r) {
 		let i, a;
-		if (r ||= {}, D0(t)) a = e, i = t;
-		else if (bf && t instanceof K1 || t instanceof z1 || gp(t)) a = e, r = n, i = k0(t, r);
-		else if (!t && typeof t != "string") a = e, n && typeof n != "string" && (r = n), i = k0(new z1(), r);
+		if (r ||= {}, k0(t)) a = e, i = t;
+		else if (Sf && t instanceof J1 || t instanceof V1 || vp(t)) a = e, r = n, i = j0(t, r);
+		else if (!t && typeof t != "string") a = e, n && typeof n != "string" && (r = n), i = j0(new V1(), r);
 		else if (t && typeof t == "string" && n && typeof n == "string") {
-			let o = t, s = n, c = g8(e);
+			let o = t, s = n, c = v8(e);
 			if (c.kind === "AccountConnString") {
-				if (bf) {
-					let e = new K1(c.accountName, c.accountKey);
-					a = v8(v8(c.url, encodeURIComponent(o)), encodeURIComponent(s)), r.proxyOptions || (r.proxyOptions = Af(c.proxyUri)), i = k0(e, r);
+				if (Sf) {
+					let e = new J1(c.accountName, c.accountKey);
+					a = b8(b8(c.url, encodeURIComponent(o)), encodeURIComponent(s)), r.proxyOptions || (r.proxyOptions = Mf(c.proxyUri)), i = j0(e, r);
 				} else throw Error("Account connection string is only supported in Node.js environment");
-			} else if (c.kind === "SASConnString") a = v8(v8(c.url, encodeURIComponent(o)), encodeURIComponent(s)) + "?" + c.accountSas, i = k0(new z1(), r);
+			} else if (c.kind === "SASConnString") a = b8(b8(c.url, encodeURIComponent(o)), encodeURIComponent(s)) + "?" + c.accountSas, i = j0(new V1(), r);
 			else throw Error("Connection string must be either an Account connection string or a SAS connection string");
 		} else throw Error("Expecting non-empty strings for containerName and blobName parameters");
 		super(a, i), this.blockBlobContext = this.storageClientContext.blockBlob, this._blobContext = this.storageClientContext.blob;
 	}
 	withSnapshot(t) {
-		return new e(y8(this.url, x0.Parameters.SNAPSHOT, t.length === 0 ? void 0 : t), this.pipeline);
+		return new e(x8(this.url, C0.Parameters.SNAPSHOT, t.length === 0 ? void 0 : t), this.pipeline);
 	}
 	async query(e, t = {}) {
-		if (Tx(t.customerProvidedKey, this.isHttps), !bf) throw Error("This operation currently is only supported in Node.js.");
-		return Z.withSpan("BlockBlobClient-query", t, async (n) => new xx(X(await this._blobContext.query({
+		if (Dx(t.customerProvidedKey, this.isHttps), !Sf) throw Error("This operation currently is only supported in Node.js.");
+		return Z.withSpan("BlockBlobClient-query", t, async (n) => new Cx(X(await this._blobContext.query({
 			abortSignal: t.abortSignal,
 			queryRequest: {
 				queryType: "SQL",
 				expression: e,
-				inputSerialization: N8(t.inputTextConfiguration),
-				outputSerialization: N8(t.outputTextConfiguration)
+				inputSerialization: F8(t.inputTextConfiguration),
+				outputSerialization: F8(t.outputTextConfiguration)
 			},
 			leaseAccessConditions: t.conditions,
 			modifiedAccessConditions: {
@@ -35059,7 +35196,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		}));
 	}
 	async upload(e, t, n = {}) {
-		return n.conditions = n.conditions || {}, Tx(n.customerProvidedKey, this.isHttps), Z.withSpan("BlockBlobClient-upload", n, async (r) => X(await this.blockBlobContext.upload(t, e, {
+		return n.conditions = n.conditions || {}, Dx(n.customerProvidedKey, this.isHttps), Z.withSpan("BlockBlobClient-upload", n, async (r) => X(await this.blockBlobContext.upload(t, e, {
 			abortSignal: n.abortSignal,
 			blobHttpHeaders: n.blobHTTPHeaders,
 			leaseAccessConditions: n.conditions,
@@ -35074,13 +35211,13 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			immutabilityPolicyExpiry: n.immutabilityPolicy?.expiriesOn,
 			immutabilityPolicyMode: n.immutabilityPolicy?.policyMode,
 			legalHold: n.legalHold,
-			tier: wx(n.tier),
-			blobTagsString: A8(n.tags),
+			tier: Ex(n.tier),
+			blobTagsString: M8(n.tags),
 			tracingOptions: r.tracingOptions
 		})));
 	}
 	async syncUploadFromURL(e, t = {}) {
-		return t.conditions = t.conditions || {}, Tx(t.customerProvidedKey, this.isHttps), Z.withSpan("BlockBlobClient-syncUploadFromURL", t, async (n) => X(await this.blockBlobContext.putBlobFromUrl(0, e, {
+		return t.conditions = t.conditions || {}, Dx(t.customerProvidedKey, this.isHttps), Z.withSpan("BlockBlobClient-syncUploadFromURL", t, async (n) => X(await this.blockBlobContext.putBlobFromUrl(0, e, {
 			...t,
 			blobHttpHeaders: t.blobHTTPHeaders,
 			leaseAccessConditions: t.conditions,
@@ -35096,16 +35233,16 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				sourceIfTags: t.sourceConditions?.tagConditions
 			},
 			cpkInfo: t.customerProvidedKey,
-			copySourceAuthorization: F8(t.sourceAuthorization),
-			tier: wx(t.tier),
-			blobTagsString: A8(t.tags),
+			copySourceAuthorization: L8(t.sourceAuthorization),
+			tier: Ex(t.tier),
+			blobTagsString: M8(t.tags),
 			copySourceTags: t.copySourceTags,
 			fileRequestIntent: t.sourceShareTokenIntent,
 			tracingOptions: n.tracingOptions
 		})));
 	}
 	async stageBlock(e, t, n, r = {}) {
-		return Tx(r.customerProvidedKey, this.isHttps), Z.withSpan("BlockBlobClient-stageBlock", r, async (i) => X(await this.blockBlobContext.stageBlock(e, n, t, {
+		return Dx(r.customerProvidedKey, this.isHttps), Z.withSpan("BlockBlobClient-stageBlock", r, async (i) => X(await this.blockBlobContext.stageBlock(e, n, t, {
 			abortSignal: r.abortSignal,
 			leaseAccessConditions: r.conditions,
 			requestOptions: { onUploadProgress: r.onProgress },
@@ -35117,24 +35254,24 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		})));
 	}
 	async stageBlockFromURL(e, t, n = 0, r, i = {}) {
-		return Tx(i.customerProvidedKey, this.isHttps), Z.withSpan("BlockBlobClient-stageBlockFromURL", i, async (a) => X(await this.blockBlobContext.stageBlockFromURL(e, 0, t, {
+		return Dx(i.customerProvidedKey, this.isHttps), Z.withSpan("BlockBlobClient-stageBlockFromURL", i, async (a) => X(await this.blockBlobContext.stageBlockFromURL(e, 0, t, {
 			abortSignal: i.abortSignal,
 			leaseAccessConditions: i.conditions,
 			sourceContentMD5: i.sourceContentMD5,
 			sourceContentCrc64: i.sourceContentCrc64,
-			sourceRange: n === 0 && !r ? void 0 : Ix({
+			sourceRange: n === 0 && !r ? void 0 : Rx({
 				offset: n,
 				count: r
 			}),
 			cpkInfo: i.customerProvidedKey,
 			encryptionScope: i.encryptionScope,
-			copySourceAuthorization: F8(i.sourceAuthorization),
+			copySourceAuthorization: L8(i.sourceAuthorization),
 			fileRequestIntent: i.sourceShareTokenIntent,
 			tracingOptions: a.tracingOptions
 		})));
 	}
 	async commitBlockList(e, t = {}) {
-		return t.conditions = t.conditions || {}, Tx(t.customerProvidedKey, this.isHttps), Z.withSpan("BlockBlobClient-commitBlockList", t, async (n) => X(await this.blockBlobContext.commitBlockList({ latest: e }, {
+		return t.conditions = t.conditions || {}, Dx(t.customerProvidedKey, this.isHttps), Z.withSpan("BlockBlobClient-commitBlockList", t, async (n) => X(await this.blockBlobContext.commitBlockList({ latest: e }, {
 			abortSignal: t.abortSignal,
 			blobHttpHeaders: t.blobHTTPHeaders,
 			leaseAccessConditions: t.conditions,
@@ -35148,8 +35285,8 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			immutabilityPolicyExpiry: t.immutabilityPolicy?.expiriesOn,
 			immutabilityPolicyMode: t.immutabilityPolicy?.policyMode,
 			legalHold: t.legalHold,
-			tier: wx(t.tier),
-			blobTagsString: A8(t.tags),
+			tier: Ex(t.tier),
+			blobTagsString: M8(t.tags),
 			tracingOptions: n.tracingOptions
 		})));
 	}
@@ -35169,7 +35306,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 	}
 	async uploadData(e, t = {}) {
 		return Z.withSpan("BlockBlobClient-uploadData", t, async (t) => {
-			if (bf) {
+			if (Sf) {
 				let n;
 				return e instanceof Buffer ? n = e : e instanceof ArrayBuffer ? n = Buffer.from(e) : (e = e, n = Buffer.from(e.buffer, e.byteOffset, e.byteLength)), this.uploadSeekableInternal((e, t) => n.slice(e, e + t), n.byteLength, t);
 			}
@@ -35187,20 +35324,20 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 	}
 	async uploadSeekableInternal(e, t, n = {}) {
 		let r = n.blockSize ?? 0;
-		if (r < 0 || r > 4194304e3) throw RangeError(`blockSize option must be >= 0 and <= ${g0}`);
+		if (r < 0 || r > 4194304e3) throw RangeError(`blockSize option must be >= 0 and <= ${v0}`);
 		let i = n.maxSingleShotSize ?? 268435456;
-		if (i < 0 || i > 268435456) throw RangeError(`maxSingleShotSize option must be >= 0 and <= ${h0}`);
+		if (i < 0 || i > 268435456) throw RangeError(`maxSingleShotSize option must be >= 0 and <= ${_0}`);
 		if (r === 0) {
 			if (t > 2097152e8) throw RangeError(`${t} is too larger to upload to a block blob.`);
-			t > i && (r = Math.ceil(t / _0), r < 4194304 && (r = y0));
+			t > i && (r = Math.ceil(t / y0), r < 4194304 && (r = x0));
 		}
 		return n.blobHTTPHeaders ||= {}, n.conditions ||= {}, Z.withSpan("BlockBlobClient-uploadSeekableInternal", n, async (a) => {
 			if (t <= i) return X(await this.upload(e(0, t), t, a));
 			let o = Math.floor((t - 1) / r) + 1;
-			if (o > 5e4) throw RangeError(`The buffer's size is too big or the BlockSize is too small;the number of blocks must be <= ${_0}`);
-			let s = [], c = yf(), l = 0, u = new Rx(n.concurrency);
+			if (o > 5e4) throw RangeError(`The buffer's size is too big or the BlockSize is too small;the number of blocks must be <= ${y0}`);
+			let s = [], c = xf(), l = 0, u = new Bx(n.concurrency);
 			for (let i = 0; i < o; i++) u.addOperation(async () => {
-				let u = T8(c, i), d = r * i, f = (i === o - 1 ? t : d + r) - d;
+				let u = D8(c, i), d = r * i, f = (i === o - 1 ? t : d + r) - d;
 				s.push(u), await this.stageBlock(u, e(d, f), f, {
 					abortSignal: n.abortSignal,
 					conditions: n.conditions,
@@ -35213,8 +35350,8 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 	}
 	async uploadFile(e, t = {}) {
 		return Z.withSpan("BlockBlobClient-uploadFile", t, async (n) => {
-			let r = (await Vx(e)).size;
-			return this.uploadSeekableInternal((t, n) => () => Hx(e, {
+			let r = (await Ux(e)).size;
+			return this.uploadSeekableInternal((t, n) => () => Wx(e, {
 				autoClose: !0,
 				end: n ? t + n - 1 : 1e400,
 				start: t
@@ -35224,11 +35361,11 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			});
 		});
 	}
-	async uploadStream(e, t = v0, n = 5, r = {}) {
+	async uploadStream(e, t = b0, n = 5, r = {}) {
 		return r.blobHTTPHeaders ||= {}, r.conditions ||= {}, Z.withSpan("BlockBlobClient-uploadStream", r, async (i) => {
-			let a = 0, o = yf(), s = 0, c = [];
-			return await new w1(e, t, n, async (e, t) => {
-				let n = T8(o, a);
+			let a = 0, o = xf(), s = 0, c = [];
+			return await new E1(e, t, n, async (e, t) => {
+				let n = D8(o, a);
 				c.push(n), a++, await this.stageBlock(n, e, t, {
 					customerProvidedKey: r.customerProvidedKey,
 					conditions: r.conditions,
@@ -35241,30 +35378,30 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			}));
 		});
 	}
-}, Kx = class e extends Ux {
+}, Jx = class e extends Gx {
 	pageBlobContext;
 	constructor(e, t, n, r) {
 		let i, a;
-		if (r ||= {}, D0(t)) a = e, i = t;
-		else if (bf && t instanceof K1 || t instanceof z1 || gp(t)) a = e, r = n, i = k0(t, r);
-		else if (!t && typeof t != "string") a = e, i = k0(new z1(), r);
+		if (r ||= {}, k0(t)) a = e, i = t;
+		else if (Sf && t instanceof J1 || t instanceof V1 || vp(t)) a = e, r = n, i = j0(t, r);
+		else if (!t && typeof t != "string") a = e, i = j0(new V1(), r);
 		else if (t && typeof t == "string" && n && typeof n == "string") {
-			let o = t, s = n, c = g8(e);
+			let o = t, s = n, c = v8(e);
 			if (c.kind === "AccountConnString") {
-				if (bf) {
-					let e = new K1(c.accountName, c.accountKey);
-					a = v8(v8(c.url, encodeURIComponent(o)), encodeURIComponent(s)), r.proxyOptions || (r.proxyOptions = Af(c.proxyUri)), i = k0(e, r);
+				if (Sf) {
+					let e = new J1(c.accountName, c.accountKey);
+					a = b8(b8(c.url, encodeURIComponent(o)), encodeURIComponent(s)), r.proxyOptions || (r.proxyOptions = Mf(c.proxyUri)), i = j0(e, r);
 				} else throw Error("Account connection string is only supported in Node.js environment");
-			} else if (c.kind === "SASConnString") a = v8(v8(c.url, encodeURIComponent(o)), encodeURIComponent(s)) + "?" + c.accountSas, i = k0(new z1(), r);
+			} else if (c.kind === "SASConnString") a = b8(b8(c.url, encodeURIComponent(o)), encodeURIComponent(s)) + "?" + c.accountSas, i = j0(new V1(), r);
 			else throw Error("Connection string must be either an Account connection string or a SAS connection string");
 		} else throw Error("Expecting non-empty strings for containerName and blobName parameters");
 		super(a, i), this.pageBlobContext = this.storageClientContext.pageBlob;
 	}
 	withSnapshot(t) {
-		return new e(y8(this.url, x0.Parameters.SNAPSHOT, t.length === 0 ? void 0 : t), this.pipeline);
+		return new e(x8(this.url, C0.Parameters.SNAPSHOT, t.length === 0 ? void 0 : t), this.pipeline);
 	}
 	async create(e, t = {}) {
-		return t.conditions = t.conditions || {}, Tx(t.customerProvidedKey, this.isHttps), Z.withSpan("PageBlobClient-create", t, async (n) => X(await this.pageBlobContext.create(0, e, {
+		return t.conditions = t.conditions || {}, Dx(t.customerProvidedKey, this.isHttps), Z.withSpan("PageBlobClient-create", t, async (n) => X(await this.pageBlobContext.create(0, e, {
 			abortSignal: t.abortSignal,
 			blobHttpHeaders: t.blobHTTPHeaders,
 			blobSequenceNumber: t.blobSequenceNumber,
@@ -35279,8 +35416,8 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			immutabilityPolicyExpiry: t.immutabilityPolicy?.expiriesOn,
 			immutabilityPolicyMode: t.immutabilityPolicy?.policyMode,
 			legalHold: t.legalHold,
-			tier: wx(t.tier),
-			blobTagsString: A8(t.tags),
+			tier: Ex(t.tier),
+			blobTagsString: M8(t.tags),
 			tracingOptions: n.tracingOptions
 		})));
 	}
@@ -35308,7 +35445,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		});
 	}
 	async uploadPages(e, t, n, r = {}) {
-		return r.conditions = r.conditions || {}, Tx(r.customerProvidedKey, this.isHttps), Z.withSpan("PageBlobClient-uploadPages", r, async (i) => X(await this.pageBlobContext.uploadPages(n, e, {
+		return r.conditions = r.conditions || {}, Dx(r.customerProvidedKey, this.isHttps), Z.withSpan("PageBlobClient-uploadPages", r, async (i) => X(await this.pageBlobContext.uploadPages(n, e, {
 			abortSignal: r.abortSignal,
 			leaseAccessConditions: r.conditions,
 			modifiedAccessConditions: {
@@ -35316,7 +35453,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				ifTags: r.conditions?.tagConditions
 			},
 			requestOptions: { onUploadProgress: r.onProgress },
-			range: Ix({
+			range: Rx({
 				offset: t,
 				count: n
 			}),
@@ -35329,10 +35466,10 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		})));
 	}
 	async uploadPagesFromURL(e, t, n, r, i = {}) {
-		return i.conditions = i.conditions || {}, i.sourceConditions = i.sourceConditions || {}, Tx(i.customerProvidedKey, this.isHttps), Z.withSpan("PageBlobClient-uploadPagesFromURL", i, async (a) => X(await this.pageBlobContext.uploadPagesFromURL(e, Ix({
+		return i.conditions = i.conditions || {}, i.sourceConditions = i.sourceConditions || {}, Dx(i.customerProvidedKey, this.isHttps), Z.withSpan("PageBlobClient-uploadPagesFromURL", i, async (a) => X(await this.pageBlobContext.uploadPagesFromURL(e, Rx({
 			offset: t,
 			count: r
-		}), 0, Ix({
+		}), 0, Rx({
 			offset: n,
 			count: r
 		}), {
@@ -35353,7 +35490,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			},
 			cpkInfo: i.customerProvidedKey,
 			encryptionScope: i.encryptionScope,
-			copySourceAuthorization: F8(i.sourceAuthorization),
+			copySourceAuthorization: L8(i.sourceAuthorization),
 			fileRequestIntent: i.sourceShareTokenIntent,
 			tracingOptions: a.tracingOptions
 		})));
@@ -35366,7 +35503,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				...n.conditions,
 				ifTags: n.conditions?.tagConditions
 			},
-			range: Ix({
+			range: Rx({
 				offset: e,
 				count: t
 			}),
@@ -35377,14 +35514,14 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		})));
 	}
 	async getPageRanges(e = 0, t, n = {}) {
-		return n.conditions = n.conditions || {}, Z.withSpan("PageBlobClient-getPageRanges", n, async (r) => Dx(X(await this.pageBlobContext.getPageRanges({
+		return n.conditions = n.conditions || {}, Z.withSpan("PageBlobClient-getPageRanges", n, async (r) => kx(X(await this.pageBlobContext.getPageRanges({
 			abortSignal: n.abortSignal,
 			leaseAccessConditions: n.conditions,
 			modifiedAccessConditions: {
 				...n.conditions,
 				ifTags: n.conditions?.tagConditions
 			},
-			range: Ix({
+			range: Rx({
 				offset: e,
 				count: t
 			}),
@@ -35399,7 +35536,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				...r.conditions,
 				ifTags: r.conditions?.tagConditions
 			},
-			range: Ix({
+			range: Rx({
 				offset: e,
 				count: t
 			}),
@@ -35416,7 +35553,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 	}
 	async *listPageRangeItems(e = 0, t, n = {}) {
 		let r;
-		for await (let i of this.listPageRangeItemSegments(e, t, r, n)) yield* I8(i);
+		for await (let i of this.listPageRangeItemSegments(e, t, r, n)) yield* R8(i);
 	}
 	listPageRanges(e = 0, t, n = {}) {
 		n.conditions = n.conditions || {};
@@ -35435,7 +35572,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		};
 	}
 	async getPageRangesDiff(e, t, n, r = {}) {
-		return r.conditions = r.conditions || {}, Z.withSpan("PageBlobClient-getPageRangesDiff", r, async (i) => Dx(X(await this.pageBlobContext.getPageRangesDiff({
+		return r.conditions = r.conditions || {}, Z.withSpan("PageBlobClient-getPageRangesDiff", r, async (i) => kx(X(await this.pageBlobContext.getPageRangesDiff({
 			abortSignal: r.abortSignal,
 			leaseAccessConditions: r.conditions,
 			modifiedAccessConditions: {
@@ -35443,7 +35580,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				ifTags: r.conditions?.tagConditions
 			},
 			prevsnapshot: n,
-			range: Ix({
+			range: Rx({
 				offset: e,
 				count: t
 			}),
@@ -35459,7 +35596,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				ifTags: i?.conditions?.tagConditions
 			},
 			prevsnapshot: n,
-			range: Ix({
+			range: Rx({
 				offset: e,
 				count: t
 			}),
@@ -35476,7 +35613,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 	}
 	async *listPageRangeDiffItems(e, t, n, r) {
 		let i;
-		for await (let a of this.listPageRangeDiffItemSegments(e, t, n, i, r)) yield* I8(a);
+		for await (let a of this.listPageRangeDiffItemSegments(e, t, n, i, r)) yield* R8(a);
 	}
 	listPageRangesDiff(e, t, n, r = {}) {
 		r.conditions = r.conditions || {};
@@ -35495,7 +35632,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 		};
 	}
 	async getPageRangesDiffForManagedDisks(e, t, n, r = {}) {
-		return r.conditions = r.conditions || {}, Z.withSpan("PageBlobClient-GetPageRangesDiffForManagedDisks", r, async (i) => Dx(X(await this.pageBlobContext.getPageRangesDiff({
+		return r.conditions = r.conditions || {}, Z.withSpan("PageBlobClient-GetPageRangesDiffForManagedDisks", r, async (i) => kx(X(await this.pageBlobContext.getPageRangesDiff({
 			abortSignal: r.abortSignal,
 			leaseAccessConditions: r.conditions,
 			modifiedAccessConditions: {
@@ -35503,7 +35640,7 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 				ifTags: r.conditions?.tagConditions
 			},
 			prevSnapshotUrl: n,
-			range: Ix({
+			range: Rx({
 				offset: e,
 				count: t
 			}),
@@ -35544,34 +35681,34 @@ var Vx = x.promisify(ae.stat), Hx = ae.createReadStream, Ux = class e extends L8
 			tracingOptions: n.tracingOptions
 		})));
 	}
-}, qx = class extends Error {
+}, Yx = class extends Error {
 	constructor(e) {
 		super(e), this.name = "InvalidResponseError";
 	}
-}, Jx = class extends Error {
+}, Xx = class extends Error {
 	constructor(e) {
 		let t = `Unable to make request: ${e}\nIf you are using self-hosted runners, please make sure your runner has access to all GitHub endpoints: https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/about-self-hosted-runners#communication-between-self-hosted-runners-and-github`;
 		super(t), this.code = e, this.name = "NetworkError";
 	}
 };
-Jx.isNetworkErrorCode = (e) => e ? [
+Xx.isNetworkErrorCode = (e) => e ? [
 	"ECONNRESET",
 	"ENOTFOUND",
 	"ETIMEDOUT",
 	"ECONNREFUSED",
 	"EHOSTUNREACH"
 ].includes(e) : !1;
-var Yx = class extends Error {
+var Zx = class extends Error {
 	constructor() {
 		super("Cache storage quota has been hit. Unable to upload any new cache entries.\nMore info on storage limits: https://docs.github.com/en/billing/managing-billing-for-github-actions/about-billing-for-github-actions#calculating-minute-and-storage-spending"), this.name = "UsageError";
 	}
 };
-Yx.isUsageErrorMessage = (e) => e ? e.includes("insufficient usage") : !1;
-var Xx = class extends Error {
+Zx.isUsageErrorMessage = (e) => e ? e.includes("insufficient usage") : !1;
+var Qx = class extends Error {
 	constructor(e) {
 		super(e), this.name = "RateLimitError";
 	}
-}, Zx = function(e, t, n, r) {
+}, $x = function(e, t, n, r) {
 	function i(e) {
 		return e instanceof n ? e : new n(function(t) {
 			t(e);
@@ -35597,7 +35734,7 @@ var Xx = class extends Error {
 		}
 		c((r = r.apply(e, t || [])).next());
 	});
-}, Qx = class {
+}, e5 = class {
 	constructor(e) {
 		this.contentLength = e, this.sentBytes = 0, this.displayedComplete = !1, this.startTime = Date.now();
 	}
@@ -35630,9 +35767,9 @@ var Xx = class extends Error {
 		this.timeoutHandle &&= (clearTimeout(this.timeoutHandle), void 0), this.display();
 	}
 };
-function $x(e, t, n) {
-	return Zx(this, void 0, void 0, function* () {
-		let r = new Ux(e), i = r.getBlockBlobClient(), a = new Qx(n?.archiveSizeBytes ?? 0), o = {
+function t5(e, t, n) {
+	return $x(this, void 0, void 0, function* () {
+		let r = new Gx(e), i = r.getBlockBlobClient(), a = new e5(n?.archiveSizeBytes ?? 0), o = {
 			blockSize: n?.uploadChunkSize,
 			concurrency: n?.uploadConcurrency,
 			maxSingleShotSize: 0x8000000,
@@ -35641,7 +35778,7 @@ function $x(e, t, n) {
 		try {
 			a.startDisplayTimer(), z(`BlobClient: ${r.name}:${r.accountName}:${r.containerName}`);
 			let e = yield i.uploadFile(t, o);
-			if (e._response.status >= 400) throw new qx(`uploadCacheArchiveSDK: upload failed with status code ${e._response.status}`);
+			if (e._response.status >= 400) throw new Yx(`uploadCacheArchiveSDK: upload failed with status code ${e._response.status}`);
 			return e;
 		} catch (e) {
 			throw Mr(`uploadCacheArchiveSDK: internal error uploading cache archive: ${e.message}`), e;
@@ -35650,7 +35787,7 @@ function $x(e, t, n) {
 		}
 	});
 }
-var e5 = function(e, t, n, r) {
+var n5 = function(e, t, n, r) {
 	function i(e) {
 		return e instanceof n ? e : new n(function(t) {
 			t(e);
@@ -35677,26 +35814,26 @@ var e5 = function(e, t, n, r) {
 		c((r = r.apply(e, t || [])).next());
 	});
 };
-function t5(e) {
+function r5(e) {
 	return e ? e >= 200 && e < 300 : !1;
 }
-function n5(e) {
+function i5(e) {
 	return !e || e >= 500;
 }
-function r5(e) {
+function a5(e) {
 	return e ? [
 		Sn.BadGateway,
 		Sn.ServiceUnavailable,
 		Sn.GatewayTimeout
 	].includes(e) : !1;
 }
-function i5(e) {
-	return e5(this, void 0, void 0, function* () {
+function o5(e) {
+	return n5(this, void 0, void 0, function* () {
 		return new Promise((t) => setTimeout(t, e));
 	});
 }
-function a5(e, t, n) {
-	return e5(this, arguments, void 0, function* (e, t, n, r = 2, i = el, a = void 0) {
+function s5(e, t, n) {
+	return n5(this, arguments, void 0, function* (e, t, n, r = 2, i = el, a = void 0) {
 		let o = "", s = 1;
 		for (; s <= r;) {
 			let c, l, u = !1;
@@ -35705,19 +35842,19 @@ function a5(e, t, n) {
 			} catch (e) {
 				a && (c = a(e)), u = !0, o = e.message;
 			}
-			if (c && (l = n(c), !n5(l))) return c;
-			if (l && (u = r5(l), o = `Cache service responded with ${l}`), z(`${e} - Attempt ${s} of ${r} failed with error: ${o}`), !u) {
+			if (c && (l = n(c), !i5(l))) return c;
+			if (l && (u = a5(l), o = `Cache service responded with ${l}`), z(`${e} - Attempt ${s} of ${r} failed with error: ${o}`), !u) {
 				z(`${e} - Error is not retryable`);
 				break;
 			}
-			yield i5(i), s++;
+			yield o5(i), s++;
 		}
 		throw Error(`${e} failed: ${o}`);
 	});
 }
-function o5(e, t) {
-	return e5(this, arguments, void 0, function* (e, t, n = 2, r = el) {
-		return yield a5(e, t, (e) => e.statusCode, n, r, (e) => {
+function c5(e, t) {
+	return n5(this, arguments, void 0, function* (e, t, n = 2, r = el) {
+		return yield s5(e, t, (e) => e.statusCode, n, r, (e) => {
 			if (e instanceof An) return {
 				statusCode: e.statusCode,
 				result: null,
@@ -35727,12 +35864,12 @@ function o5(e, t) {
 		});
 	});
 }
-function s5(e, t) {
-	return e5(this, arguments, void 0, function* (e, t, n = 2, r = el) {
-		return yield a5(e, t, (e) => e.message.statusCode, n, r);
+function l5(e, t) {
+	return n5(this, arguments, void 0, function* (e, t, n = 2, r = el) {
+		return yield s5(e, t, (e) => e.message.statusCode, n, r);
 	});
 }
-var c5 = function(e, t, n, r) {
+var u5 = function(e, t, n, r) {
 	function i(e) {
 		return e instanceof n ? e : new n(function(t) {
 			t(e);
@@ -35759,12 +35896,12 @@ var c5 = function(e, t, n, r) {
 		c((r = r.apply(e, t || [])).next());
 	});
 };
-function l5(e, t) {
-	return c5(this, void 0, void 0, function* () {
+function d5(e, t) {
+	return u5(this, void 0, void 0, function* () {
 		yield _.promisify(N.pipeline)(e.message, t);
 	});
 }
-var u5 = class {
+var f5 = class {
 	constructor(e) {
 		this.contentLength = e, this.segmentIndex = 0, this.segmentSize = 0, this.segmentOffset = 0, this.receivedBytes = 0, this.displayedComplete = !1, this.startTime = Date.now();
 	}
@@ -35800,14 +35937,14 @@ var u5 = class {
 		this.timeoutHandle &&= (clearTimeout(this.timeoutHandle), void 0), this.display();
 	}
 };
-function d5(e, t) {
-	return c5(this, void 0, void 0, function* () {
-		let n = a.createWriteStream(t), r = new Mn("actions/cache"), i = yield s5("downloadCache", () => c5(this, void 0, void 0, function* () {
+function p5(e, t) {
+	return u5(this, void 0, void 0, function* () {
+		let n = a.createWriteStream(t), r = new Mn("actions/cache"), i = yield l5("downloadCache", () => u5(this, void 0, void 0, function* () {
 			return r.get(e);
 		}));
 		i.message.socket.setTimeout(tl, () => {
 			i.message.destroy(), z(`Aborting download, socket timed out after ${tl} ms`);
-		}), yield l5(i, n);
+		}), yield d5(i, n);
 		let o = i.message.headers["content-length"];
 		if (o) {
 			let e = parseInt(o), n = dl(t);
@@ -35815,14 +35952,14 @@ function d5(e, t) {
 		} else z("Unable to validate download, no Content-Length header");
 	});
 }
-function f5(e, t, n) {
-	return c5(this, void 0, void 0, function* () {
+function m5(e, t, n) {
+	return u5(this, void 0, void 0, function* () {
 		let r = yield a.promises.open(t, "w"), i = new Mn("actions/cache", void 0, {
 			socketTimeout: n.timeoutInMs,
 			keepAlive: !0
 		});
 		try {
-			let t = (yield s5("downloadCacheMetadata", () => c5(this, void 0, void 0, function* () {
+			let t = (yield l5("downloadCacheMetadata", () => u5(this, void 0, void 0, function* () {
 				return yield i.request("HEAD", e, null, {});
 			}))).message.headers["content-length"];
 			if (t == null) throw Error("Content-Length not found on blob response");
@@ -35833,15 +35970,15 @@ function f5(e, t, n) {
 				let n = Math.min(s, a - t);
 				o.push({
 					offset: t,
-					promiseGetter: () => c5(this, void 0, void 0, function* () {
-						return yield p5(i, e, t, n);
+					promiseGetter: () => u5(this, void 0, void 0, function* () {
+						return yield h5(i, e, t, n);
 					})
 				});
 			}
 			o.reverse();
-			let c = 0, l = 0, u = new u5(a);
+			let c = 0, l = 0, u = new f5(a);
 			u.startDisplayTimer();
-			let d = u.onProgress(), f = [], p, m = () => c5(this, void 0, void 0, function* () {
+			let d = u.onProgress(), f = [], p, m = () => u5(this, void 0, void 0, function* () {
 				let e = yield Promise.race(Object.values(f));
 				yield r.write(e.buffer, 0, e.count, e.offset), c--, delete f[e.offset], l += e.count, d({ loadedBytes: l });
 			});
@@ -35852,11 +35989,11 @@ function f5(e, t, n) {
 		}
 	});
 }
-function p5(e, t, n, r) {
-	return c5(this, void 0, void 0, function* () {
+function h5(e, t, n, r) {
+	return u5(this, void 0, void 0, function* () {
 		let i = 0;
 		for (;;) try {
-			let i = yield g5(3e4, m5(e, t, n, r));
+			let i = yield v5(3e4, g5(e, t, n, r));
 			if (typeof i == "string") throw Error("downloadSegmentRetry failed due to timeout");
 			return i;
 		} catch (e) {
@@ -35865,9 +36002,9 @@ function p5(e, t, n, r) {
 		}
 	});
 }
-function m5(e, t, n, r) {
-	return c5(this, void 0, void 0, function* () {
-		let i = yield s5("downloadCachePart", () => c5(this, void 0, void 0, function* () {
+function g5(e, t, n, r) {
+	return u5(this, void 0, void 0, function* () {
+		let i = yield l5("downloadCachePart", () => u5(this, void 0, void 0, function* () {
 			return yield e.get(t, { Range: `bytes=${n}-${n + r - 1}` });
 		}));
 		if (!i.readBodyBuffer) throw Error("Expected HttpClientResponse to implement readBodyBuffer");
@@ -35878,19 +36015,19 @@ function m5(e, t, n, r) {
 		};
 	});
 }
-function h5(e, t, n) {
-	return c5(this, void 0, void 0, function* () {
-		let r = new Gx(e, void 0, { retryOptions: { tryTimeoutInMs: n.timeoutInMs } }), i = (yield r.getProperties()).contentLength ?? -1;
-		if (i < 0) z("Unable to determine content length, downloading file with http-client..."), yield d5(e, t);
+function _5(e, t, n) {
+	return u5(this, void 0, void 0, function* () {
+		let r = new qx(e, void 0, { retryOptions: { tryTimeoutInMs: n.timeoutInMs } }), i = (yield r.getProperties()).contentLength ?? -1;
+		if (i < 0) z("Unable to determine content length, downloading file with http-client..."), yield p5(e, t);
 		else {
-			let e = Math.min(0x8000000, E.constants.MAX_LENGTH), o = new u5(i), s = a.openSync(t, "w");
+			let e = Math.min(0x8000000, E.constants.MAX_LENGTH), o = new f5(i), s = a.openSync(t, "w");
 			try {
 				o.startDisplayTimer();
 				let t = new AbortController(), c = t.signal;
 				for (; !o.isDone();) {
 					let l = o.segmentOffset + o.segmentSize, u = Math.min(e, i - l);
 					o.nextSegment(u);
-					let d = yield g5(n.segmentTimeoutInMs || 36e5, r.downloadToBuffer(l, u, {
+					let d = yield v5(n.segmentTimeoutInMs || 36e5, r.downloadToBuffer(l, u, {
 						abortSignal: c,
 						concurrency: n.downloadConcurrency,
 						onProgress: o.onProgress()
@@ -35904,13 +36041,13 @@ function h5(e, t, n) {
 		}
 	});
 }
-var g5 = (e, t) => c5(void 0, void 0, void 0, function* () {
+var v5 = (e, t) => u5(void 0, void 0, void 0, function* () {
 	let n, r = new Promise((t) => {
 		n = setTimeout(() => t("timeout"), e);
 	});
 	return Promise.race([t, r]).then((e) => (clearTimeout(n), e));
 });
-function _5(e) {
+function y5(e) {
 	let t = {
 		useAzureSdk: !1,
 		uploadConcurrency: 4,
@@ -35918,7 +36055,7 @@ function _5(e) {
 	};
 	return e && (typeof e.useAzureSdk == "boolean" && (t.useAzureSdk = e.useAzureSdk), typeof e.uploadConcurrency == "number" && (t.uploadConcurrency = e.uploadConcurrency), typeof e.uploadChunkSize == "number" && (t.uploadChunkSize = e.uploadChunkSize)), t.uploadConcurrency = isNaN(Number(process.env.CACHE_UPLOAD_CONCURRENCY)) ? t.uploadConcurrency : Math.min(32, Number(process.env.CACHE_UPLOAD_CONCURRENCY)), t.uploadChunkSize = isNaN(Number(process.env.CACHE_UPLOAD_CHUNK_SIZE)) ? t.uploadChunkSize : Math.min(0x8000000, Number(process.env.CACHE_UPLOAD_CHUNK_SIZE) * 1024 * 1024), z(`Use Azure SDK: ${t.useAzureSdk}`), z(`Upload concurrency: ${t.uploadConcurrency}`), z(`Upload chunk size: ${t.uploadChunkSize}`), t;
 }
-function v5(e) {
+function b5(e) {
 	let t = {
 		useAzureSdk: !1,
 		concurrentBlobDownloads: !0,
@@ -35931,77 +36068,77 @@ function v5(e) {
 	let n = process.env.SEGMENT_DOWNLOAD_TIMEOUT_MINS;
 	return n && !isNaN(Number(n)) && isFinite(Number(n)) && (t.segmentTimeoutInMs = Number(n) * 60 * 1e3), z(`Use Azure SDK: ${t.useAzureSdk}`), z(`Download concurrency: ${t.downloadConcurrency}`), z(`Request timeout (ms): ${t.timeoutInMs}`), z(`Cache segment download timeout mins env var: ${process.env.SEGMENT_DOWNLOAD_TIMEOUT_MINS}`), z(`Segment download timeout (ms): ${t.segmentTimeoutInMs}`), z(`Lookup only: ${t.lookupOnly}`), t;
 }
-function y5() {
+function x5() {
 	let e = new URL(process.env.GITHUB_SERVER_URL || "https://github.com").hostname.trimEnd().toUpperCase(), t = e === "GITHUB.COM", n = e.endsWith(".GHE.COM"), r = e.endsWith(".LOCALHOST");
 	return !t && !n && !r;
 }
-function b5() {
-	return y5() ? "v1" : process.env.ACTIONS_CACHE_SERVICE_V2 ? "v2" : "v1";
+function S5() {
+	return x5() ? "v1" : process.env.ACTIONS_CACHE_SERVICE_V2 ? "v2" : "v1";
 }
-var x5 = [
+var C5 = [
 	"none",
 	"read",
 	"write",
 	"write-only"
 ];
-function S5() {
+function w5() {
 	return (process.env.ACTIONS_CACHE_MODE || "").trim().toLowerCase();
 }
-function C5(e) {
-	return !x5.includes(e) || e === "read" || e === "write";
+function T5(e) {
+	return !C5.includes(e) || e === "read" || e === "write";
 }
-function w5(e) {
-	return !x5.includes(e) || e === "write" || e === "write-only";
+function E5(e) {
+	return !C5.includes(e) || e === "write" || e === "write-only";
 }
-function T5() {
-	let e = b5();
+function D5() {
+	let e = S5();
 	switch (e) {
 		case "v1": return process.env.ACTIONS_CACHE_URL || process.env.ACTIONS_RESULTS_URL || "";
 		case "v2": return process.env.ACTIONS_RESULTS_URL || "";
 		default: throw Error(`Unsupported cache service version: ${e}`);
 	}
 }
-var E5 = /* @__PURE__ */ pe({
-	bugs: () => V5,
-	default: () => G5,
-	dependencies: () => H5,
-	description: () => k5,
-	devDependencies: () => U5,
-	directories: () => I5,
-	exports: () => F5,
-	files: () => L5,
-	homepage: () => j5,
-	keywords: () => A5,
+var O5 = /* @__PURE__ */ pe({
+	bugs: () => U5,
+	default: () => q5,
+	dependencies: () => W5,
+	description: () => j5,
+	devDependencies: () => G5,
+	directories: () => R5,
+	exports: () => L5,
+	files: () => z5,
+	homepage: () => N5,
+	keywords: () => M5,
 	license: () => "MIT",
-	main: () => N5,
-	name: () => D5,
-	overrides: () => W5,
-	publishConfig: () => R5,
-	repository: () => z5,
-	scripts: () => B5,
-	type: () => M5,
-	types: () => P5,
-	version: () => O5
-}), D5, O5, k5, A5, j5, M5, N5, P5, F5, I5, L5, R5, z5, B5, V5, H5, U5, W5, G5, K5 = fe((() => {
-	D5 = "@actions/cache", O5 = "6.3.0", k5 = "Actions cache lib", A5 = [
+	main: () => F5,
+	name: () => k5,
+	overrides: () => K5,
+	publishConfig: () => B5,
+	repository: () => V5,
+	scripts: () => H5,
+	type: () => P5,
+	types: () => I5,
+	version: () => A5
+}), k5, A5, j5, M5, N5, P5, F5, I5, L5, R5, z5, B5, V5, H5, U5, W5, G5, K5, q5, J5 = fe((() => {
+	k5 = "@actions/cache", A5 = "6.3.0", j5 = "Actions cache lib", M5 = [
 		"github",
 		"actions",
 		"cache"
-	], j5 = "https://github.com/actions/toolkit/tree/main/packages/cache", M5 = "module", N5 = "lib/cache.js", P5 = "lib/cache.d.ts", F5 = { ".": {
+	], N5 = "https://github.com/actions/toolkit/tree/main/packages/cache", P5 = "module", F5 = "lib/cache.js", I5 = "lib/cache.d.ts", L5 = { ".": {
 		types: "./lib/cache.d.ts",
 		import: "./lib/cache.js"
-	} }, I5 = {
+	} }, R5 = {
 		lib: "lib",
 		test: "__tests__"
-	}, L5 = ["lib", "!.DS_Store"], R5 = { access: "public" }, z5 = {
+	}, z5 = ["lib", "!.DS_Store"], B5 = { access: "public" }, V5 = {
 		type: "git",
 		url: "git+https://github.com/actions/toolkit.git",
 		directory: "packages/cache"
-	}, B5 = {
+	}, H5 = {
 		"audit-moderate": "npm install && npm audit --json --audit-level=moderate > audit.json",
 		test: "echo \"Error: run tests from root\" && exit 1",
 		tsc: "tsc && cp src/internal/shared/package-version.cjs lib/internal/shared/"
-	}, V5 = { url: "https://github.com/actions/toolkit/issues" }, H5 = {
+	}, U5 = { url: "https://github.com/actions/toolkit/issues" }, W5 = {
 		"@actions/core": "^3.0.1",
 		"@actions/exec": "^3.0.0",
 		"@actions/glob": "^0.7.0",
@@ -36011,42 +36148,42 @@ var E5 = /* @__PURE__ */ pe({
 		"@azure/storage-blob": "~12.31.0",
 		"@protobuf-ts/runtime-rpc": "^2.11.1",
 		semver: "^7.8.5"
-	}, U5 = {
+	}, G5 = {
 		"@protobuf-ts/plugin": "^2.11.1",
 		"@types/node": "^25.9.8",
 		"@types/semver": "^7.8.0",
 		typescript: "^5.9.3"
-	}, W5 = {
+	}, K5 = {
 		"uri-js": "npm:uri-js-replace@^1.0.1",
 		"node-fetch": "^3.3.2"
-	}, G5 = {
-		name: D5,
-		version: O5,
-		description: k5,
-		keywords: A5,
-		homepage: j5,
+	}, q5 = {
+		name: k5,
+		version: A5,
+		description: j5,
+		keywords: M5,
+		homepage: N5,
 		license: "MIT",
-		type: M5,
-		main: N5,
-		types: P5,
-		exports: F5,
-		directories: I5,
-		files: L5,
-		publishConfig: R5,
-		repository: z5,
-		scripts: B5,
-		bugs: V5,
-		dependencies: H5,
-		devDependencies: U5,
-		overrides: W5
+		type: P5,
+		main: F5,
+		types: I5,
+		exports: L5,
+		directories: R5,
+		files: z5,
+		publishConfig: B5,
+		repository: V5,
+		scripts: H5,
+		bugs: U5,
+		dependencies: W5,
+		devDependencies: G5,
+		overrides: K5
 	};
-})), q5 = (/* @__PURE__ */ P(((e, t) => {
-	t.exports = { version: (K5(), he(E5).default).version };
+})), Y5 = (/* @__PURE__ */ P(((e, t) => {
+	t.exports = { version: (J5(), he(O5).default).version };
 })))();
-function J5() {
-	return `@actions/cache-${q5.version}`;
+function X5() {
+	return `@actions/cache-${Y5.version}`;
 }
-var Y5 = function(e, t, n, r) {
+var Z5 = function(e, t, n, r) {
 	function i(e) {
 		return e instanceof n ? e : new n(function(t) {
 			t(e);
@@ -36073,29 +36210,29 @@ var Y5 = function(e, t, n, r) {
 		c((r = r.apply(e, t || [])).next());
 	});
 };
-function X5(e) {
-	let t = T5();
+function Q5(e) {
+	let t = D5();
 	if (!t) throw Error("Cache Service Url not found, unable to restore cache.");
 	let n = `${t}_apis/artifactcache/${e}`;
 	return z(`Resource Url: ${n}`), n;
 }
-function Z5(e, t) {
+function $5(e, t) {
 	return `${e};api-version=${t}`;
 }
-function Q5() {
-	return { headers: { Accept: Z5("application/json", "6.0-preview.1") } };
+function e7() {
+	return { headers: { Accept: $5("application/json", "6.0-preview.1") } };
 }
-function $5() {
+function t7() {
 	let e = new Fn(process.env.ACTIONS_RUNTIME_TOKEN || "");
-	return new Mn(J5(), [e], Q5());
+	return new Mn(X5(), [e], e7());
 }
-function e7(e, t, n) {
-	return Y5(this, void 0, void 0, function* () {
-		let r = $5(), i = yl(t, n?.compressionMethod, n?.enableCrossOsArchive), a = `cache?keys=${encodeURIComponent(e.join(","))}&version=${i}`, o = yield o5("getCacheEntry", () => Y5(this, void 0, void 0, function* () {
-			return r.getJson(X5(a));
+function n7(e, t, n) {
+	return Z5(this, void 0, void 0, function* () {
+		let r = t7(), i = yl(t, n?.compressionMethod, n?.enableCrossOsArchive), a = `cache?keys=${encodeURIComponent(e.join(","))}&version=${i}`, o = yield c5("getCacheEntry", () => Z5(this, void 0, void 0, function* () {
+			return r.getJson(Q5(a));
 		}));
-		if (o.statusCode === 204) return Ar() && (yield t7(e[0], r, i)), null;
-		if (!t5(o.statusCode)) {
+		if (o.statusCode === 204) return Ar() && (yield r7(e[0], r, i)), null;
+		if (!r5(o.statusCode)) {
 			let e = o.error?.message;
 			throw e?.includes("cache read denied:") ? Error(e) : Error(`Cache service responded with ${o.statusCode}`);
 		}
@@ -36104,10 +36241,10 @@ function e7(e, t, n) {
 		return Tr(c), z("Cache Result:"), z(JSON.stringify(s)), s;
 	});
 }
-function t7(e, t, n) {
-	return Y5(this, void 0, void 0, function* () {
-		let r = `caches?key=${encodeURIComponent(e)}`, i = yield o5("listCache", () => Y5(this, void 0, void 0, function* () {
-			return t.getJson(X5(r));
+function r7(e, t, n) {
+	return Z5(this, void 0, void 0, function* () {
+		let r = `caches?key=${encodeURIComponent(e)}`, i = yield c5("listCache", () => Z5(this, void 0, void 0, function* () {
+			return t.getJson(Q5(r));
 		}));
 		if (i.statusCode === 200) {
 			let t = i.result, r = t?.totalCount;
@@ -36118,49 +36255,49 @@ function t7(e, t, n) {
 		}
 	});
 }
-function n7(e, t, n) {
-	return Y5(this, void 0, void 0, function* () {
-		let r = new v(e), i = v5(n);
-		r.hostname.endsWith(".blob.core.windows.net") ? i.useAzureSdk ? yield h5(e, t, i) : i.concurrentBlobDownloads ? yield f5(e, t, i) : yield d5(e, t) : yield d5(e, t);
+function i7(e, t, n) {
+	return Z5(this, void 0, void 0, function* () {
+		let r = new v(e), i = b5(n);
+		r.hostname.endsWith(".blob.core.windows.net") ? i.useAzureSdk ? yield _5(e, t, i) : i.concurrentBlobDownloads ? yield m5(e, t, i) : yield p5(e, t) : yield p5(e, t);
 	});
 }
-function r7(e, t, n) {
-	return Y5(this, void 0, void 0, function* () {
-		let r = $5(), i = {
+function a7(e, t, n) {
+	return Z5(this, void 0, void 0, function* () {
+		let r = t7(), i = {
 			key: e,
 			version: yl(t, n?.compressionMethod, n?.enableCrossOsArchive),
 			cacheSize: n?.cacheSize
 		};
-		return yield o5("reserveCache", () => Y5(this, void 0, void 0, function* () {
-			return r.postJson(X5("caches"), i);
+		return yield c5("reserveCache", () => Z5(this, void 0, void 0, function* () {
+			return r.postJson(Q5("caches"), i);
 		}));
 	});
 }
-function i7(e, t) {
+function o7(e, t) {
 	return `bytes ${e}-${t}/*`;
 }
-function a7(e, t, n, r, i) {
-	return Y5(this, void 0, void 0, function* () {
-		z(`Uploading chunk of size ${i - r + 1} bytes at offset ${r} with content range: ${i7(r, i)}`);
+function s7(e, t, n, r, i) {
+	return Z5(this, void 0, void 0, function* () {
+		z(`Uploading chunk of size ${i - r + 1} bytes at offset ${r} with content range: ${o7(r, i)}`);
 		let a = {
 			"Content-Type": "application/octet-stream",
-			"Content-Range": i7(r, i)
-		}, o = yield s5(`uploadChunk (start: ${r}, end: ${i})`, () => Y5(this, void 0, void 0, function* () {
+			"Content-Range": o7(r, i)
+		}, o = yield l5(`uploadChunk (start: ${r}, end: ${i})`, () => Z5(this, void 0, void 0, function* () {
 			return e.sendStream("PATCH", t, n(), a);
 		}));
-		if (!t5(o.message.statusCode)) throw Error(`Cache service responded with ${o.message.statusCode} during upload chunk.`);
+		if (!r5(o.message.statusCode)) throw Error(`Cache service responded with ${o.message.statusCode} during upload chunk.`);
 	});
 }
-function o7(e, t, n, r) {
-	return Y5(this, void 0, void 0, function* () {
-		let i = dl(n), o = X5(`caches/${t.toString()}`), s = a.openSync(n, "r"), c = _5(r), l = vl("uploadConcurrency", c.uploadConcurrency), u = vl("uploadChunkSize", c.uploadChunkSize), d = [...Array(l).keys()];
+function c7(e, t, n, r) {
+	return Z5(this, void 0, void 0, function* () {
+		let i = dl(n), o = Q5(`caches/${t.toString()}`), s = a.openSync(n, "r"), c = y5(r), l = vl("uploadConcurrency", c.uploadConcurrency), u = vl("uploadChunkSize", c.uploadChunkSize), d = [...Array(l).keys()];
 		z("Awaiting all uploads");
 		let f = 0;
 		try {
-			yield Promise.all(d.map(() => Y5(this, void 0, void 0, function* () {
+			yield Promise.all(d.map(() => Z5(this, void 0, void 0, function* () {
 				for (; f < i;) {
 					let t = Math.min(i - f, u), r = f, c = f + t - 1;
-					f += u, yield a7(e, o, () => a.createReadStream(n, {
+					f += u, yield s7(e, o, () => a.createReadStream(n, {
 						fd: s,
 						start: r,
 						end: c,
@@ -36175,31 +36312,31 @@ function o7(e, t, n, r) {
 		}
 	});
 }
-function s7(e, t, n) {
-	return Y5(this, void 0, void 0, function* () {
+function l7(e, t, n) {
+	return Z5(this, void 0, void 0, function* () {
 		let r = { size: n };
-		return yield o5("commitCache", () => Y5(this, void 0, void 0, function* () {
-			return e.postJson(X5(`caches/${t.toString()}`), r);
+		return yield c5("commitCache", () => Z5(this, void 0, void 0, function* () {
+			return e.postJson(Q5(`caches/${t.toString()}`), r);
 		}));
 	});
 }
-function c7(e, t, n, r) {
-	return Y5(this, void 0, void 0, function* () {
-		if (_5(r).useAzureSdk) {
+function u7(e, t, n, r) {
+	return Z5(this, void 0, void 0, function* () {
+		if (y5(r).useAzureSdk) {
 			if (!n) throw Error("Azure Storage SDK can only be used when a signed URL is provided.");
-			yield $x(n, t, r);
+			yield t5(n, t, r);
 		} else {
-			let n = $5();
-			z("Upload cache"), yield o7(n, e, t, r), z("Commiting cache");
+			let n = t7();
+			z("Upload cache"), yield c7(n, e, t, r), z("Commiting cache");
 			let i = dl(t);
 			Nr(`Cache Size: ~${Math.round(i / 1048576)} MB (${i} B)`);
-			let a = yield s7(n, e, i);
-			if (!t5(a.statusCode)) throw Error(`Cache service responded with ${a.statusCode} during commit cache.`);
+			let a = yield l7(n, e, i);
+			if (!r5(a.statusCode)) throw Error(`Cache service responded with ${a.statusCode} during commit cache.`);
 			Nr("Cache saved successfully");
 		}
 	});
 }
-function l7(e) {
+function d7(e) {
 	let t = typeof e;
 	if (t == "object") {
 		if (Array.isArray(e)) return "array";
@@ -36207,18 +36344,18 @@ function l7(e) {
 	}
 	return t;
 }
-function u7(e) {
+function f7(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-var d7 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".split(""), f7 = [];
-for (let e = 0; e < d7.length; e++) f7[d7[e].charCodeAt(0)] = e;
-f7[45] = d7.indexOf("+"), f7[95] = d7.indexOf("/");
-function p7(e) {
+var p7 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".split(""), m7 = [];
+for (let e = 0; e < p7.length; e++) m7[p7[e].charCodeAt(0)] = e;
+m7[45] = p7.indexOf("+"), m7[95] = p7.indexOf("/");
+function h7(e) {
 	let t = e.length * 3 / 4;
 	e[e.length - 2] == "=" ? t -= 2 : e[e.length - 1] == "=" && --t;
 	let n = new Uint8Array(t), r = 0, i = 0, a, o = 0;
 	for (let t = 0; t < e.length; t++) {
-		if (a = f7[e.charCodeAt(t)], a === void 0) switch (e[t]) {
+		if (a = m7[e.charCodeAt(t)], a === void 0) switch (e[t]) {
 			case "=": i = 0;
 			case "\n":
 			case "\r":
@@ -36242,20 +36379,20 @@ function p7(e) {
 	if (i == 1) throw Error("invalid base64 string.");
 	return n.subarray(0, r);
 }
-function m7(e) {
+function g7(e) {
 	let t = "", n = 0, r, i = 0;
 	for (let a = 0; a < e.length; a++) switch (r = e[a], n) {
 		case 0:
-			t += d7[r >> 2], i = (r & 3) << 4, n = 1;
+			t += p7[r >> 2], i = (r & 3) << 4, n = 1;
 			break;
 		case 1:
-			t += d7[i | r >> 4], i = (r & 15) << 2, n = 2;
+			t += p7[i | r >> 4], i = (r & 15) << 2, n = 2;
 			break;
-		case 2: t += d7[i | r >> 6], t += d7[r & 63], n = 0;
+		case 2: t += p7[i | r >> 6], t += p7[r & 63], n = 0;
 	}
-	return n && (t += d7[i], t += "=", n == 1 && (t += "=")), t;
+	return n && (t += p7[i], t += "=", n == 1 && (t += "=")), t;
 }
-var h7;
+var _7;
 (function(e) {
 	e.symbol = Symbol.for("protobuf-ts/unknown"), e.onRead = (n, r, i, a, o) => {
 		(t(r) ? r[e.symbol] : r[e.symbol] = []).push({
@@ -36273,12 +36410,12 @@ var h7;
 		return [];
 	}, e.last = (t, n) => e.list(t, n).slice(-1)[0];
 	let t = (t) => t && Array.isArray(t[e.symbol]);
-})(h7 ||= {});
+})(_7 ||= {});
 var Q;
 (function(e) {
 	e[e.Varint = 0] = "Varint", e[e.Bit64 = 1] = "Bit64", e[e.LengthDelimited = 2] = "LengthDelimited", e[e.StartGroup = 3] = "StartGroup", e[e.EndGroup = 4] = "EndGroup", e[e.Bit32 = 5] = "Bit32";
 })(Q ||= {});
-function g7() {
+function v7() {
 	let e = 0, t = 0;
 	for (let n = 0; n < 28; n += 7) {
 		let r = this.buf[this.pos++];
@@ -36292,7 +36429,7 @@ function g7() {
 	}
 	throw Error("invalid varint");
 }
-function _7(e, t, n) {
+function y7(e, t, n) {
 	for (let r = 0; r < 28; r += 7) {
 		let i = e >>> r, a = !(!(i >>> 7) && t == 0), o = (a ? i | 128 : i) & 255;
 		if (n.push(o), !a) return;
@@ -36306,14 +36443,14 @@ function _7(e, t, n) {
 		n.push(t >>> 31 & 1);
 	}
 }
-var v7 = 4294967296;
-function y7(e) {
+var b7 = 4294967296;
+function x7(e) {
 	let t = e[0] == "-";
 	t && (e = e.slice(1));
 	let n = 1e6, r = 0, i = 0;
 	function a(t, a) {
 		let o = Number(e.slice(t, a));
-		i *= n, r = r * n + o, r >= v7 && (i += r / v7 | 0, r %= v7);
+		i *= n, r = r * n + o, r >= b7 && (i += r / b7 | 0, r %= b7);
 	}
 	return a(-24, -18), a(-18, -12), a(-12, -6), a(-6), [
 		t,
@@ -36321,8 +36458,8 @@ function y7(e) {
 		i
 	];
 }
-function b7(e, t) {
-	if (t >>> 0 <= 2097151) return "" + (v7 * t + (e >>> 0));
+function S7(e, t) {
+	if (t >>> 0 <= 2097151) return "" + (b7 * t + (e >>> 0));
 	let n = e & 0xffffff, r = (e >>> 24 | t << 8) >>> 0 & 0xffffff, i = t >> 16 & 65535, a = n + r * 6777216 + i * 6710656, o = r + i * 8147497, s = i * 2, c = 1e7;
 	a >= c && (o += Math.floor(a / c), a %= c), o >= c && (s += Math.floor(o / c), o %= c);
 	function l(e, t) {
@@ -36331,7 +36468,7 @@ function b7(e, t) {
 	}
 	return l(s, 0) + l(o, s) + l(a, 1);
 }
-function x7(e, t) {
+function C7(e, t) {
 	if (e >= 0) {
 		for (; e > 127;) t.push(e & 127 | 128), e >>>= 7;
 		t.push(e);
@@ -36340,7 +36477,7 @@ function x7(e, t) {
 		t.push(1);
 	}
 }
-function S7() {
+function w7() {
 	let e = this.buf[this.pos++], t = e & 127;
 	if (!(e & 128) || (e = this.buf[this.pos++], t |= (e & 127) << 7, !(e & 128)) || (e = this.buf[this.pos++], t |= (e & 127) << 14, !(e & 128)) || (e = this.buf[this.pos++], t |= (e & 127) << 21, !(e & 128))) return this.assertBounds(), t;
 	e = this.buf[this.pos++], t |= (e & 15) << 28;
@@ -36348,10 +36485,10 @@ function S7() {
 	if (e & 128) throw Error("invalid varint");
 	return this.assertBounds(), t >>> 0;
 }
-var C7;
-function w7() {
+var T7;
+function E7() {
 	let e = /* @__PURE__ */ new DataView(/* @__PURE__ */ new ArrayBuffer(8));
-	C7 = globalThis.BigInt !== void 0 && typeof e.getBigInt64 == "function" && typeof e.getBigUint64 == "function" && typeof e.setBigInt64 == "function" && typeof e.setBigUint64 == "function" ? {
+	T7 = globalThis.BigInt !== void 0 && typeof e.getBigInt64 == "function" && typeof e.getBigUint64 == "function" && typeof e.setBigInt64 == "function" && typeof e.setBigUint64 == "function" ? {
 		MIN: BigInt("-9223372036854775808"),
 		MAX: BigInt("9223372036854775807"),
 		UMIN: BigInt("0"),
@@ -36360,11 +36497,11 @@ function w7() {
 		V: e
 	} : void 0;
 }
-w7();
-function T7(e) {
+E7();
+function D7(e) {
 	if (!e) throw Error("BigInt unavailable, see https://github.com/timostamm/protobuf-ts/blob/v1.0.8/MANUAL.md#bigint-support");
 }
-var E7 = /^-?[0-9]+$/, D7 = 4294967296, O7 = 0x80000000, k7 = class {
+var O7 = /^-?[0-9]+$/, k7 = 4294967296, A7 = 0x80000000, j7 = class {
 	constructor(e, t) {
 		this.lo = e | 0, this.hi = t | 0;
 	}
@@ -36372,112 +36509,112 @@ var E7 = /^-?[0-9]+$/, D7 = 4294967296, O7 = 0x80000000, k7 = class {
 		return this.lo == 0 && this.hi == 0;
 	}
 	toNumber() {
-		let e = this.hi * D7 + (this.lo >>> 0);
+		let e = this.hi * k7 + (this.lo >>> 0);
 		if (!Number.isSafeInteger(e)) throw Error("cannot convert to safe number");
 		return e;
 	}
-}, A7 = class e extends k7 {
+}, M7 = class e extends j7 {
 	static from(t) {
-		if (C7) switch (typeof t) {
+		if (T7) switch (typeof t) {
 			case "string":
 				if (t == "0") return this.ZERO;
 				if (t == "") throw Error("string is no integer");
-				t = C7.C(t);
+				t = T7.C(t);
 			case "number":
 				if (t === 0) return this.ZERO;
-				t = C7.C(t);
+				t = T7.C(t);
 			case "bigint":
 				if (!t) return this.ZERO;
-				if (t < C7.UMIN) throw Error("signed value for ulong");
-				if (t > C7.UMAX) throw Error("ulong too large");
-				return C7.V.setBigUint64(0, t, !0), new e(C7.V.getInt32(0, !0), C7.V.getInt32(4, !0));
+				if (t < T7.UMIN) throw Error("signed value for ulong");
+				if (t > T7.UMAX) throw Error("ulong too large");
+				return T7.V.setBigUint64(0, t, !0), new e(T7.V.getInt32(0, !0), T7.V.getInt32(4, !0));
 		}
 		else switch (typeof t) {
 			case "string":
 				if (t == "0") return this.ZERO;
-				if (t = t.trim(), !E7.test(t)) throw Error("string is no integer");
-				let [n, r, i] = y7(t);
+				if (t = t.trim(), !O7.test(t)) throw Error("string is no integer");
+				let [n, r, i] = x7(t);
 				if (n) throw Error("signed value for ulong");
 				return new e(r, i);
 			case "number":
 				if (t == 0) return this.ZERO;
 				if (!Number.isSafeInteger(t)) throw Error("number is no integer");
 				if (t < 0) throw Error("signed value for ulong");
-				return new e(t, t / D7);
+				return new e(t, t / k7);
 		}
 		throw Error("unknown value " + typeof t);
 	}
 	toString() {
-		return C7 ? this.toBigInt().toString() : b7(this.lo, this.hi);
+		return T7 ? this.toBigInt().toString() : S7(this.lo, this.hi);
 	}
 	toBigInt() {
-		return T7(C7), C7.V.setInt32(0, this.lo, !0), C7.V.setInt32(4, this.hi, !0), C7.V.getBigUint64(0, !0);
+		return D7(T7), T7.V.setInt32(0, this.lo, !0), T7.V.setInt32(4, this.hi, !0), T7.V.getBigUint64(0, !0);
 	}
 };
-A7.ZERO = new A7(0, 0);
-var j7 = class e extends k7 {
+M7.ZERO = new M7(0, 0);
+var N7 = class e extends j7 {
 	static from(t) {
-		if (C7) switch (typeof t) {
+		if (T7) switch (typeof t) {
 			case "string":
 				if (t == "0") return this.ZERO;
 				if (t == "") throw Error("string is no integer");
-				t = C7.C(t);
+				t = T7.C(t);
 			case "number":
 				if (t === 0) return this.ZERO;
-				t = C7.C(t);
+				t = T7.C(t);
 			case "bigint":
 				if (!t) return this.ZERO;
-				if (t < C7.MIN) throw Error("signed long too small");
-				if (t > C7.MAX) throw Error("signed long too large");
-				return C7.V.setBigInt64(0, t, !0), new e(C7.V.getInt32(0, !0), C7.V.getInt32(4, !0));
+				if (t < T7.MIN) throw Error("signed long too small");
+				if (t > T7.MAX) throw Error("signed long too large");
+				return T7.V.setBigInt64(0, t, !0), new e(T7.V.getInt32(0, !0), T7.V.getInt32(4, !0));
 		}
 		else switch (typeof t) {
 			case "string":
 				if (t == "0") return this.ZERO;
-				if (t = t.trim(), !E7.test(t)) throw Error("string is no integer");
-				let [n, r, i] = y7(t);
+				if (t = t.trim(), !O7.test(t)) throw Error("string is no integer");
+				let [n, r, i] = x7(t);
 				if (n) {
-					if (i > O7 || i == O7 && r != 0) throw Error("signed long too small");
-				} else if (i >= O7) throw Error("signed long too large");
+					if (i > A7 || i == A7 && r != 0) throw Error("signed long too small");
+				} else if (i >= A7) throw Error("signed long too large");
 				let a = new e(r, i);
 				return n ? a.negate() : a;
 			case "number":
 				if (t == 0) return this.ZERO;
 				if (!Number.isSafeInteger(t)) throw Error("number is no integer");
-				return t > 0 ? new e(t, t / D7) : new e(-t, -t / D7).negate();
+				return t > 0 ? new e(t, t / k7) : new e(-t, -t / k7).negate();
 		}
 		throw Error("unknown value " + typeof t);
 	}
 	isNegative() {
-		return (this.hi & O7) !== 0;
+		return (this.hi & A7) !== 0;
 	}
 	negate() {
 		let t = ~this.hi, n = this.lo;
 		return n ? n = ~n + 1 : t += 1, new e(n, t);
 	}
 	toString() {
-		if (C7) return this.toBigInt().toString();
+		if (T7) return this.toBigInt().toString();
 		if (this.isNegative()) {
 			let e = this.negate();
-			return "-" + b7(e.lo, e.hi);
+			return "-" + S7(e.lo, e.hi);
 		}
-		return b7(this.lo, this.hi);
+		return S7(this.lo, this.hi);
 	}
 	toBigInt() {
-		return T7(C7), C7.V.setInt32(0, this.lo, !0), C7.V.setInt32(4, this.hi, !0), C7.V.getBigInt64(0, !0);
+		return D7(T7), T7.V.setInt32(0, this.lo, !0), T7.V.setInt32(4, this.hi, !0), T7.V.getBigInt64(0, !0);
 	}
 };
-j7.ZERO = new j7(0, 0);
-var M7 = {
+N7.ZERO = new N7(0, 0);
+var P7 = {
 	readUnknownField: !0,
-	readerFactory: (e) => new P7(e)
+	readerFactory: (e) => new I7(e)
 };
-function N7(e) {
-	return e ? Object.assign(Object.assign({}, M7), e) : M7;
+function F7(e) {
+	return e ? Object.assign(Object.assign({}, P7), e) : P7;
 }
-var P7 = class {
+var I7 = class {
 	constructor(e, t) {
-		this.varint64 = g7, this.uint32 = S7, this.buf = e, this.len = e.length, this.pos = 0, this.view = new DataView(e.buffer, e.byteOffset, e.byteLength), this.textDecoder = t ?? new TextDecoder("utf-8", {
+		this.varint64 = v7, this.uint32 = w7, this.buf = e, this.len = e.length, this.pos = 0, this.view = new DataView(e.buffer, e.byteOffset, e.byteLength), this.textDecoder = t ?? new TextDecoder("utf-8", {
 			fatal: !0,
 			ignoreBOM: !0
 		});
@@ -36520,14 +36657,14 @@ var P7 = class {
 		return e >>> 1 ^ -(e & 1);
 	}
 	int64() {
-		return new j7(...this.varint64());
+		return new N7(...this.varint64());
 	}
 	uint64() {
-		return new A7(...this.varint64());
+		return new M7(...this.varint64());
 	}
 	sint64() {
 		let [e, t] = this.varint64(), n = -(e & 1);
-		return e = (e >>> 1 | (t & 1) << 31) ^ n, t = t >>> 1 ^ n, new j7(e, t);
+		return e = (e >>> 1 | (t & 1) << 31) ^ n, t = t >>> 1 ^ n, new N7(e, t);
 	}
 	bool() {
 		let [e, t] = this.varint64();
@@ -36540,10 +36677,10 @@ var P7 = class {
 		return this.view.getInt32((this.pos += 4) - 4, !0);
 	}
 	fixed64() {
-		return new A7(this.sfixed32(), this.sfixed32());
+		return new M7(this.sfixed32(), this.sfixed32());
 	}
 	sfixed64() {
-		return new j7(this.sfixed32(), this.sfixed32());
+		return new N7(this.sfixed32(), this.sfixed32());
 	}
 	float() {
 		return this.view.getFloat32((this.pos += 4) - 4, !0);
@@ -36559,30 +36696,30 @@ var P7 = class {
 		return this.textDecoder.decode(this.bytes());
 	}
 };
-function F7(e, t) {
+function L7(e, t) {
 	if (!e) throw Error(t);
 }
-var I7 = 34028234663852886e22, L7 = -34028234663852886e22, R7 = 0xffffffff, z7 = 0x7fffffff, B7 = -0x80000000;
-function V7(e) {
-	if (typeof e != "number") throw Error("invalid int 32: " + typeof e);
-	if (!Number.isInteger(e) || e > z7 || e < B7) throw Error("invalid int 32: " + e);
-}
-function H7(e) {
-	if (typeof e != "number") throw Error("invalid uint 32: " + typeof e);
-	if (!Number.isInteger(e) || e > R7 || e < 0) throw Error("invalid uint 32: " + e);
-}
+var R7 = 34028234663852886e22, z7 = -34028234663852886e22, B7 = 0xffffffff, V7 = 0x7fffffff, H7 = -0x80000000;
 function U7(e) {
-	if (typeof e != "number") throw Error("invalid float 32: " + typeof e);
-	if (Number.isFinite(e) && (e > I7 || e < L7)) throw Error("invalid float 32: " + e);
+	if (typeof e != "number") throw Error("invalid int 32: " + typeof e);
+	if (!Number.isInteger(e) || e > V7 || e < H7) throw Error("invalid int 32: " + e);
 }
-var W7 = {
-	writeUnknownFields: !0,
-	writerFactory: () => new K7()
-};
+function W7(e) {
+	if (typeof e != "number") throw Error("invalid uint 32: " + typeof e);
+	if (!Number.isInteger(e) || e > B7 || e < 0) throw Error("invalid uint 32: " + e);
+}
 function G7(e) {
-	return e ? Object.assign(Object.assign({}, W7), e) : W7;
+	if (typeof e != "number") throw Error("invalid float 32: " + typeof e);
+	if (Number.isFinite(e) && (e > R7 || e < z7)) throw Error("invalid float 32: " + e);
 }
-var K7 = class {
+var K7 = {
+	writeUnknownFields: !0,
+	writerFactory: () => new J7()
+};
+function q7(e) {
+	return e ? Object.assign(Object.assign({}, K7), e) : K7;
+}
+var J7 = class {
 	constructor(e) {
 		this.stack = [], this.textEncoder = e ?? new TextEncoder(), this.chunks = [], this.buf = [];
 	}
@@ -36612,11 +36749,11 @@ var K7 = class {
 		return this.buf.length && (this.chunks.push(new Uint8Array(this.buf)), this.buf = []), this.chunks.push(e), this;
 	}
 	uint32(e) {
-		for (H7(e); e > 127;) this.buf.push(e & 127 | 128), e >>>= 7;
+		for (W7(e); e > 127;) this.buf.push(e & 127 | 128), e >>>= 7;
 		return this.buf.push(e), this;
 	}
 	int32(e) {
-		return V7(e), x7(e, this.buf), this;
+		return U7(e), C7(e, this.buf), this;
 	}
 	bool(e) {
 		return this.buf.push(+!!e), this;
@@ -36629,7 +36766,7 @@ var K7 = class {
 		return this.uint32(t.byteLength), this.raw(t);
 	}
 	float(e) {
-		U7(e);
+		G7(e);
 		let t = /* @__PURE__ */ new Uint8Array(4);
 		return new DataView(t.buffer).setFloat32(0, e, !0), this.raw(t);
 	}
@@ -36638,52 +36775,52 @@ var K7 = class {
 		return new DataView(t.buffer).setFloat64(0, e, !0), this.raw(t);
 	}
 	fixed32(e) {
-		H7(e);
+		W7(e);
 		let t = /* @__PURE__ */ new Uint8Array(4);
 		return new DataView(t.buffer).setUint32(0, e, !0), this.raw(t);
 	}
 	sfixed32(e) {
-		V7(e);
+		U7(e);
 		let t = /* @__PURE__ */ new Uint8Array(4);
 		return new DataView(t.buffer).setInt32(0, e, !0), this.raw(t);
 	}
 	sint32(e) {
-		return V7(e), e = (e << 1 ^ e >> 31) >>> 0, x7(e, this.buf), this;
+		return U7(e), e = (e << 1 ^ e >> 31) >>> 0, C7(e, this.buf), this;
 	}
 	sfixed64(e) {
-		let t = /* @__PURE__ */ new Uint8Array(8), n = new DataView(t.buffer), r = j7.from(e);
+		let t = /* @__PURE__ */ new Uint8Array(8), n = new DataView(t.buffer), r = N7.from(e);
 		return n.setInt32(0, r.lo, !0), n.setInt32(4, r.hi, !0), this.raw(t);
 	}
 	fixed64(e) {
-		let t = /* @__PURE__ */ new Uint8Array(8), n = new DataView(t.buffer), r = A7.from(e);
+		let t = /* @__PURE__ */ new Uint8Array(8), n = new DataView(t.buffer), r = M7.from(e);
 		return n.setInt32(0, r.lo, !0), n.setInt32(4, r.hi, !0), this.raw(t);
 	}
 	int64(e) {
-		let t = j7.from(e);
-		return _7(t.lo, t.hi, this.buf), this;
+		let t = N7.from(e);
+		return y7(t.lo, t.hi, this.buf), this;
 	}
 	sint64(e) {
-		let t = j7.from(e), n = t.hi >> 31;
-		return _7(t.lo << 1 ^ n, (t.hi << 1 | t.lo >>> 31) ^ n, this.buf), this;
+		let t = N7.from(e), n = t.hi >> 31;
+		return y7(t.lo << 1 ^ n, (t.hi << 1 | t.lo >>> 31) ^ n, this.buf), this;
 	}
 	uint64(e) {
-		let t = A7.from(e);
-		return _7(t.lo, t.hi, this.buf), this;
+		let t = M7.from(e);
+		return y7(t.lo, t.hi, this.buf), this;
 	}
-}, q7 = {
+}, Y7 = {
 	emitDefaultValues: !1,
 	enumAsInteger: !1,
 	useProtoFieldName: !1,
 	prettySpaces: 0
-}, J7 = { ignoreUnknownFields: !1 };
-function Y7(e) {
-	return e ? Object.assign(Object.assign({}, J7), e) : J7;
+}, X7 = { ignoreUnknownFields: !1 };
+function Z7(e) {
+	return e ? Object.assign(Object.assign({}, X7), e) : X7;
 }
-function X7(e) {
-	return e ? Object.assign(Object.assign({}, q7), e) : q7;
-}
-var Z7 = Symbol.for("protobuf-ts/message-type");
 function Q7(e) {
+	return e ? Object.assign(Object.assign({}, Y7), e) : Y7;
+}
+var $7 = Symbol.for("protobuf-ts/message-type");
+function e9(e) {
 	let t = !1, n = [];
 	for (let r = 0; r < e.length; r++) {
 		let i = e.charAt(r);
@@ -36695,18 +36832,18 @@ var $;
 (function(e) {
 	e[e.DOUBLE = 1] = "DOUBLE", e[e.FLOAT = 2] = "FLOAT", e[e.INT64 = 3] = "INT64", e[e.UINT64 = 4] = "UINT64", e[e.INT32 = 5] = "INT32", e[e.FIXED64 = 6] = "FIXED64", e[e.FIXED32 = 7] = "FIXED32", e[e.BOOL = 8] = "BOOL", e[e.STRING = 9] = "STRING", e[e.BYTES = 12] = "BYTES", e[e.UINT32 = 13] = "UINT32", e[e.SFIXED32 = 15] = "SFIXED32", e[e.SFIXED64 = 16] = "SFIXED64", e[e.SINT32 = 17] = "SINT32", e[e.SINT64 = 18] = "SINT64";
 })($ ||= {});
-var $7;
+var t9;
 (function(e) {
 	e[e.BIGINT = 0] = "BIGINT", e[e.STRING = 1] = "STRING", e[e.NUMBER = 2] = "NUMBER";
-})($7 ||= {});
-var e9;
+})(t9 ||= {});
+var n9;
 (function(e) {
 	e[e.NO = 0] = "NO", e[e.PACKED = 1] = "PACKED", e[e.UNPACKED = 2] = "UNPACKED";
-})(e9 ||= {});
-function t9(e) {
-	return e.localName = e.localName ?? Q7(e.name), e.jsonName = e.jsonName ?? Q7(e.name), e.repeat = e.repeat ?? e9.NO, e.opt = e.opt ?? (!e.repeat && !e.oneof && e.kind == "message"), e;
+})(n9 ||= {});
+function r9(e) {
+	return e.localName = e.localName ?? e9(e.name), e.jsonName = e.jsonName ?? e9(e.name), e.repeat = e.repeat ?? n9.NO, e.opt = e.opt ?? (!e.repeat && !e.oneof && e.kind == "message"), e;
 }
-function n9(e) {
+function i9(e) {
 	if (typeof e != "object" || !e || !e.hasOwnProperty("oneofKind")) return !1;
 	switch (typeof e.oneofKind) {
 		case "string": return e[e.oneofKind] !== void 0 && Object.keys(e).length == 2;
@@ -36714,7 +36851,7 @@ function n9(e) {
 		default: return !1;
 	}
 }
-var r9 = class {
+var a9 = class {
 	constructor(e) {
 		this.fields = e.fields ?? [];
 	}
@@ -36747,7 +36884,7 @@ var r9 = class {
 		if (t < 1) return !0;
 		for (let r of i.oneofs) {
 			let i = e[r];
-			if (!n9(i)) return !1;
+			if (!i9(i)) return !1;
 			if (i.oneofKind === void 0) continue;
 			let a = this.fields.find((e) => e.localName === i.oneofKind);
 			if (!a || !this.field(i[i.oneofKind], a, n, t)) return !1;
@@ -36792,8 +36929,8 @@ var r9 = class {
 			case $.INT64:
 			case $.SFIXED64:
 			case $.SINT64: switch (n) {
-				case $7.BIGINT: return r == "bigint";
-				case $7.NUMBER: return r == "number" && !isNaN(e);
+				case t9.BIGINT: return r == "bigint";
+				case t9.NUMBER: return r == "number" && !isNaN(e);
 				default: return r == "string";
 			}
 			case $.BOOL: return r == "boolean";
@@ -36821,18 +36958,18 @@ var r9 = class {
 			case $.SINT32:
 			case $.UINT32: return this.scalars(r.slice(0, n).map((e) => parseInt(e)), t, n);
 			case $.BOOL: return this.scalars(r.slice(0, n).map((e) => e == "true" || e != "false" && e), t, n);
-			default: return this.scalars(r, t, n, $7.STRING);
+			default: return this.scalars(r, t, n, t9.STRING);
 		}
 	}
 };
-function i9(e, t) {
+function o9(e, t) {
 	switch (t) {
-		case $7.BIGINT: return e.toBigInt();
-		case $7.NUMBER: return e.toNumber();
+		case t9.BIGINT: return e.toBigInt();
+		case t9.NUMBER: return e.toNumber();
 		default: return e.toString();
 	}
 }
-var a9 = class {
+var s9 = class {
 	constructor(e) {
 		this.info = e;
 	}
@@ -36845,7 +36982,7 @@ var a9 = class {
 	}
 	assert(e, t, n) {
 		if (!e) {
-			let e = l7(n);
+			let e = d7(n);
 			throw (e == "number" || e == "boolean") && (e = n.toString()), Error(`Cannot parse JSON ${e} for ${this.info.typeName}#${t}`);
 		}
 	}
@@ -36866,7 +37003,7 @@ var a9 = class {
 			} else s = t;
 			if (e.kind == "map") {
 				if (a === null) continue;
-				this.assert(u7(a), e.name, a);
+				this.assert(f7(a), e.name, a);
 				let t = s[o];
 				for (let [r, i] of Object.entries(a)) {
 					this.assert(i !== null, e.name + " map value", null);
@@ -36882,7 +37019,7 @@ var a9 = class {
 					}
 					this.assert(a !== void 0, e.name + " map value", i);
 					let o = r;
-					e.K == $.BOOL && (o = o == "true" || o != "false" && o), o = this.scalar(o, e.K, $7.STRING, e.name).toString(), t[o] = a;
+					e.K == $.BOOL && (o = o == "true" || o != "false" && o), o = this.scalar(o, e.K, t9.STRING, e.name).toString(), t[o] = a;
 				}
 			} else if (e.repeat) {
 				if (a === null) continue;
@@ -36923,16 +37060,16 @@ var a9 = class {
 		}
 	}
 	enum(e, t, n, r) {
-		if (e[0] == "google.protobuf.NullValue" && F7(t === null || t === "NULL_VALUE", `Unable to parse field ${this.info.typeName}#${n}, enum ${e[0]} only accepts null.`), t === null) return 0;
+		if (e[0] == "google.protobuf.NullValue" && L7(t === null || t === "NULL_VALUE", `Unable to parse field ${this.info.typeName}#${n}, enum ${e[0]} only accepts null.`), t === null) return 0;
 		switch (typeof t) {
-			case "number": return F7(Number.isInteger(t), `Unable to parse field ${this.info.typeName}#${n}, enum can only be integral number, got ${t}.`), t;
+			case "number": return L7(Number.isInteger(t), `Unable to parse field ${this.info.typeName}#${n}, enum can only be integral number, got ${t}.`), t;
 			case "string":
 				let i = t;
 				e[2] && t.substring(0, e[2].length) === e[2] && (i = t.substring(e[2].length));
 				let a = e[1][i];
-				return a === void 0 && r ? !1 : (F7(typeof a == "number", `Unable to parse field ${this.info.typeName}#${n}, enum ${e[0]} has no value for "${t}".`), a);
+				return a === void 0 && r ? !1 : (L7(typeof a == "number", `Unable to parse field ${this.info.typeName}#${n}, enum ${e[0]} has no value for "${t}".`), a);
 		}
-		F7(!1, `Unable to parse field ${this.info.typeName}#${n}, cannot parse enum value from ${typeof t}".`);
+		L7(!1, `Unable to parse field ${this.info.typeName}#${n}, cannot parse enum value from ${typeof t}".`);
 	}
 	scalar(e, t, n, r) {
 		let i;
@@ -36962,7 +37099,7 @@ var a9 = class {
 						i = "too large or small";
 						break;
 					}
-					return t == $.FLOAT && U7(r), r;
+					return t == $.FLOAT && G7(r), r;
 				case $.INT32:
 				case $.FIXED32:
 				case $.SFIXED32:
@@ -36971,18 +37108,18 @@ var a9 = class {
 					if (e === null) return 0;
 					let a;
 					if (typeof e == "number" ? a = e : e === "" ? i = "empty string" : typeof e == "string" && (e.trim().length === e.length ? a = Number(e) : i = "extra whitespace"), a === void 0) break;
-					return t == $.UINT32 ? H7(a) : V7(a), a;
+					return t == $.UINT32 ? W7(a) : U7(a), a;
 				case $.INT64:
 				case $.SFIXED64:
 				case $.SINT64:
-					if (e === null) return i9(j7.ZERO, n);
+					if (e === null) return o9(N7.ZERO, n);
 					if (typeof e != "number" && typeof e != "string") break;
-					return i9(j7.from(e), n);
+					return o9(N7.from(e), n);
 				case $.FIXED64:
 				case $.UINT64:
-					if (e === null) return i9(A7.ZERO, n);
+					if (e === null) return o9(M7.ZERO, n);
 					if (typeof e != "number" && typeof e != "string") break;
-					return i9(A7.from(e), n);
+					return o9(M7.from(e), n);
 				case $.BOOL:
 					if (e === null) return !1;
 					if (typeof e != "boolean") break;
@@ -37003,14 +37140,14 @@ var a9 = class {
 				case $.BYTES:
 					if (e === null || e === "") return /* @__PURE__ */ new Uint8Array();
 					if (typeof e != "string") break;
-					return p7(e);
+					return h7(e);
 			}
 		} catch (e) {
 			i = e.message;
 		}
 		this.assert(!1, r + (i ? " - " + i : ""), e);
 	}
-}, o9 = class {
+}, c9 = class {
 	constructor(e) {
 		this.fields = e.fields ?? [];
 	}
@@ -37025,61 +37162,61 @@ var a9 = class {
 			let i = r[e.oneof];
 			if (i.oneofKind !== e.localName) continue;
 			let a = e.kind == "scalar" || e.kind == "enum" ? Object.assign(Object.assign({}, t), { emitDefaultValues: !0 }) : t, o = this.field(e, i[e.localName], a);
-			F7(o !== void 0), n[t.useProtoFieldName ? e.name : e.jsonName] = o;
+			L7(o !== void 0), n[t.useProtoFieldName ? e.name : e.jsonName] = o;
 		}
 		return n;
 	}
 	field(e, t, n) {
 		let r;
 		if (e.kind == "map") {
-			F7(typeof t == "object" && !!t);
+			L7(typeof t == "object" && !!t);
 			let i = {};
 			switch (e.V.kind) {
 				case "scalar":
 					for (let [n, r] of Object.entries(t)) {
 						let t = this.scalar(e.V.T, r, e.name, !1, !0);
-						F7(t !== void 0), i[n.toString()] = t;
+						L7(t !== void 0), i[n.toString()] = t;
 					}
 					break;
 				case "message":
 					let r = e.V.T();
 					for (let [a, o] of Object.entries(t)) {
 						let t = this.message(r, o, e.name, n);
-						F7(t !== void 0), i[a.toString()] = t;
+						L7(t !== void 0), i[a.toString()] = t;
 					}
 					break;
 				case "enum":
 					let a = e.V.T();
 					for (let [r, o] of Object.entries(t)) {
-						F7(o === void 0 || typeof o == "number");
+						L7(o === void 0 || typeof o == "number");
 						let t = this.enum(a, o, e.name, !1, !0, n.enumAsInteger);
-						F7(t !== void 0), i[r.toString()] = t;
+						L7(t !== void 0), i[r.toString()] = t;
 					}
 			}
 			(n.emitDefaultValues || Object.keys(i).length > 0) && (r = i);
 		} else if (e.repeat) {
-			F7(Array.isArray(t));
+			L7(Array.isArray(t));
 			let i = [];
 			switch (e.kind) {
 				case "scalar":
 					for (let n = 0; n < t.length; n++) {
 						let r = this.scalar(e.T, t[n], e.name, e.opt, !0);
-						F7(r !== void 0), i.push(r);
+						L7(r !== void 0), i.push(r);
 					}
 					break;
 				case "enum":
 					let r = e.T();
 					for (let a = 0; a < t.length; a++) {
-						F7(t[a] === void 0 || typeof t[a] == "number");
+						L7(t[a] === void 0 || typeof t[a] == "number");
 						let o = this.enum(r, t[a], e.name, e.opt, !0, n.enumAsInteger);
-						F7(o !== void 0), i.push(o);
+						L7(o !== void 0), i.push(o);
 					}
 					break;
 				case "message":
 					let a = e.T();
 					for (let r = 0; r < t.length; r++) {
 						let o = this.message(a, t[r], e.name, n);
-						F7(o !== void 0), i.push(o);
+						L7(o !== void 0), i.push(o);
 					}
 			}
 			(n.emitDefaultValues || i.length > 0 || n.emitDefaultValues) && (r = i);
@@ -37096,51 +37233,51 @@ var a9 = class {
 	}
 	enum(e, t, n, r, i, a) {
 		if (e[0] == "google.protobuf.NullValue") return !i && !r ? void 0 : null;
-		if (t === void 0) F7(r);
-		else if (t !== 0 || i || r) return F7(typeof t == "number"), F7(Number.isInteger(t)), a || !e[1].hasOwnProperty(t) ? t : e[2] ? e[2] + e[1][t] : e[1][t];
+		if (t === void 0) L7(r);
+		else if (t !== 0 || i || r) return L7(typeof t == "number"), L7(Number.isInteger(t)), a || !e[1].hasOwnProperty(t) ? t : e[2] ? e[2] + e[1][t] : e[1][t];
 	}
 	message(e, t, n, r) {
 		return t === void 0 ? r.emitDefaultValues ? null : void 0 : e.internalJsonWrite(t, r);
 	}
 	scalar(e, t, n, r, i) {
 		if (t === void 0) {
-			F7(r);
+			L7(r);
 			return;
 		}
 		let a = i || r;
 		switch (e) {
 			case $.INT32:
 			case $.SFIXED32:
-			case $.SINT32: return t === 0 ? a ? 0 : void 0 : (V7(t), t);
+			case $.SINT32: return t === 0 ? a ? 0 : void 0 : (U7(t), t);
 			case $.FIXED32:
-			case $.UINT32: return t === 0 ? a ? 0 : void 0 : (H7(t), t);
-			case $.FLOAT: U7(t);
-			case $.DOUBLE: return t === 0 ? a ? 0 : void 0 : (F7(typeof t == "number"), Number.isNaN(t) ? "NaN" : t === 1e400 ? "Infinity" : t === -1e400 ? "-Infinity" : t);
-			case $.STRING: return t === "" ? a ? "" : void 0 : (F7(typeof t == "string"), t);
-			case $.BOOL: return t === !1 ? !a && void 0 : (F7(typeof t == "boolean"), t);
+			case $.UINT32: return t === 0 ? a ? 0 : void 0 : (W7(t), t);
+			case $.FLOAT: G7(t);
+			case $.DOUBLE: return t === 0 ? a ? 0 : void 0 : (L7(typeof t == "number"), Number.isNaN(t) ? "NaN" : t === 1e400 ? "Infinity" : t === -1e400 ? "-Infinity" : t);
+			case $.STRING: return t === "" ? a ? "" : void 0 : (L7(typeof t == "string"), t);
+			case $.BOOL: return t === !1 ? !a && void 0 : (L7(typeof t == "boolean"), t);
 			case $.UINT64:
 			case $.FIXED64:
-				F7(typeof t == "number" || typeof t == "string" || typeof t == "bigint");
-				let e = A7.from(t);
+				L7(typeof t == "number" || typeof t == "string" || typeof t == "bigint");
+				let e = M7.from(t);
 				return e.isZero() && !a ? void 0 : e.toString();
 			case $.INT64:
 			case $.SFIXED64:
 			case $.SINT64:
-				F7(typeof t == "number" || typeof t == "string" || typeof t == "bigint");
-				let n = j7.from(t);
+				L7(typeof t == "number" || typeof t == "string" || typeof t == "bigint");
+				let n = N7.from(t);
 				return n.isZero() && !a ? void 0 : n.toString();
-			case $.BYTES: return F7(t instanceof Uint8Array), t.byteLength ? m7(t) : a ? "" : void 0;
+			case $.BYTES: return L7(t instanceof Uint8Array), t.byteLength ? g7(t) : a ? "" : void 0;
 		}
 	}
 };
-function s9(e, t = $7.STRING) {
+function l9(e, t = t9.STRING) {
 	switch (e) {
 		case $.BOOL: return !1;
 		case $.UINT64:
-		case $.FIXED64: return i9(A7.ZERO, t);
+		case $.FIXED64: return o9(M7.ZERO, t);
 		case $.INT64:
 		case $.SFIXED64:
-		case $.SINT64: return i9(j7.ZERO, t);
+		case $.SINT64: return o9(N7.ZERO, t);
 		case $.DOUBLE:
 		case $.FLOAT: return 0;
 		case $.BYTES: return /* @__PURE__ */ new Uint8Array();
@@ -37148,7 +37285,7 @@ function s9(e, t = $7.STRING) {
 		default: return 0;
 	}
 }
-var c9 = class {
+var u9 = class {
 	constructor(e) {
 		this.info = e;
 	}
@@ -37167,7 +37304,7 @@ var c9 = class {
 				let a = n.readUnknownField;
 				if (a == "throw") throw Error(`Unknown field ${r} (wire type ${i}) for ${this.info.typeName}`);
 				let o = e.skip(i);
-				a !== !1 && (a === !0 ? h7.onRead : a)(this.info.typeName, t, r, i, o);
+				a !== !1 && (a === !0 ? _7.onRead : a)(this.info.typeName, t, r, i, o);
 				continue;
 			}
 			let o = t, s = a.repeat, c = a.localName;
@@ -37201,7 +37338,7 @@ var c9 = class {
 			let [r, i] = t.tag();
 			switch (r) {
 				case 1:
-					a = e.K == $.BOOL ? t.bool().toString() : this.scalar(t, e.K, $7.STRING);
+					a = e.K == $.BOOL ? t.bool().toString() : this.scalar(t, e.K, t9.STRING);
 					break;
 				case 2:
 					switch (e.V.kind) {
@@ -37218,12 +37355,12 @@ var c9 = class {
 			}
 		}
 		if (a === void 0) {
-			let t = s9(e.K);
+			let t = l9(e.K);
 			a = e.K == $.BOOL ? t.toString() : t;
 		}
 		if (o === void 0) switch (e.V.kind) {
 			case "scalar":
-				o = s9(e.V.T, e.V.L);
+				o = l9(e.V.T, e.V.L);
 				break;
 			case "enum":
 				o = 0;
@@ -37239,19 +37376,19 @@ var c9 = class {
 			case $.BOOL: return e.bool();
 			case $.DOUBLE: return e.double();
 			case $.FLOAT: return e.float();
-			case $.INT64: return i9(e.int64(), n);
-			case $.UINT64: return i9(e.uint64(), n);
-			case $.FIXED64: return i9(e.fixed64(), n);
+			case $.INT64: return o9(e.int64(), n);
+			case $.UINT64: return o9(e.uint64(), n);
+			case $.FIXED64: return o9(e.fixed64(), n);
 			case $.FIXED32: return e.fixed32();
 			case $.BYTES: return e.bytes();
 			case $.UINT32: return e.uint32();
 			case $.SFIXED32: return e.sfixed32();
-			case $.SFIXED64: return i9(e.sfixed64(), n);
+			case $.SFIXED64: return o9(e.sfixed64(), n);
 			case $.SINT32: return e.sint32();
-			case $.SINT64: return i9(e.sint64(), n);
+			case $.SINT64: return o9(e.sint64(), n);
 		}
 	}
-}, l9 = class {
+}, d9 = class {
 	constructor(e) {
 		this.info = e;
 	}
@@ -37275,23 +37412,23 @@ var c9 = class {
 				case "enum":
 					let e = r.kind == "enum" ? $.INT32 : r.T;
 					if (o) {
-						if (F7(Array.isArray(i)), o == e9.PACKED) this.packed(t, e, r.no, i);
+						if (L7(Array.isArray(i)), o == n9.PACKED) this.packed(t, e, r.no, i);
 						else for (let n of i) this.scalar(t, e, r.no, n, !0);
-					} else i === void 0 ? F7(r.opt) : this.scalar(t, e, r.no, i, a || r.opt);
+					} else i === void 0 ? L7(r.opt) : this.scalar(t, e, r.no, i, a || r.opt);
 					break;
 				case "message":
 					if (o) {
-						F7(Array.isArray(i));
+						L7(Array.isArray(i));
 						for (let e of i) this.message(t, n, r.T(), r.no, e);
 					} else this.message(t, n, r.T(), r.no, i);
 					break;
 				case "map":
-					F7(typeof i == "object" && !!i);
+					L7(typeof i == "object" && !!i);
 					for (let [e, a] of Object.entries(i)) this.mapEntry(t, n, r, e, a);
 			}
 		}
 		let r = n.writeUnknownFields;
-		r !== !1 && (r === !0 ? h7.onWrite : r)(this.info.typeName, e, t);
+		r !== !1 && (r === !0 ? _7.onWrite : r)(this.info.typeName, e, t);
 	}
 	mapEntry(e, t, n, r, i) {
 		e.tag(n.no, Q.LengthDelimited), e.fork();
@@ -37304,7 +37441,7 @@ var c9 = class {
 			case $.SINT32:
 				a = Number.parseInt(r);
 				break;
-			case $.BOOL: F7(r == "true" || r == "false"), a = r == "true";
+			case $.BOOL: L7(r == "true" || r == "false"), a = r == "true";
 		}
 		switch (this.scalar(e, n.K, 1, a, !0), n.V.kind) {
 			case "scalar":
@@ -37326,7 +37463,7 @@ var c9 = class {
 	}
 	packed(e, t, n, r) {
 		if (!r.length) return;
-		F7(t !== $.BYTES && t !== $.STRING), e.tag(n, Q.LengthDelimited), e.fork();
+		L7(t !== $.BYTES && t !== $.STRING), e.tag(n, Q.LengthDelimited), e.fork();
 		let [, i] = this.scalarInfo(t);
 		for (let t = 0; t < r.length; t++) e[i](r[t]);
 		e.join();
@@ -37353,13 +37490,13 @@ var c9 = class {
 				n = Q.Bit32, r = "float";
 				break;
 			case $.INT64:
-				a = i || j7.from(t).isZero(), r = "int64";
+				a = i || N7.from(t).isZero(), r = "int64";
 				break;
 			case $.UINT64:
-				a = i || A7.from(t).isZero(), r = "uint64";
+				a = i || M7.from(t).isZero(), r = "uint64";
 				break;
 			case $.FIXED64:
-				a = i || A7.from(t).isZero(), n = Q.Bit64, r = "fixed64";
+				a = i || M7.from(t).isZero(), n = Q.Bit64, r = "fixed64";
 				break;
 			case $.BYTES:
 				a = i || !t.byteLength, n = Q.LengthDelimited, r = "bytes";
@@ -37371,12 +37508,12 @@ var c9 = class {
 				n = Q.Bit32, r = "sfixed32";
 				break;
 			case $.SFIXED64:
-				a = i || j7.from(t).isZero(), n = Q.Bit64, r = "sfixed64";
+				a = i || N7.from(t).isZero(), n = Q.Bit64, r = "sfixed64";
 				break;
 			case $.SINT32:
 				r = "sint32";
 				break;
-			case $.SINT64: a = i || j7.from(t).isZero(), r = "sint64";
+			case $.SINT64: a = i || N7.from(t).isZero(), r = "sint64";
 		}
 		return [
 			n,
@@ -37385,8 +37522,8 @@ var c9 = class {
 		];
 	}
 };
-function u9(e) {
-	let t = e.messagePrototype ? Object.create(e.messagePrototype) : Object.defineProperty({}, Z7, { value: e });
+function f9(e) {
+	let t = e.messagePrototype ? Object.create(e.messagePrototype) : Object.defineProperty({}, $7, { value: e });
 	for (let n of e.fields) {
 		let e = n.localName;
 		if (!n.opt) {
@@ -37394,7 +37531,7 @@ function u9(e) {
 			else if (n.repeat) t[e] = [];
 			else switch (n.kind) {
 				case "scalar":
-					t[e] = s9(n.T, n.L);
+					t[e] = l9(n.T, n.L);
 					break;
 				case "enum":
 					t[e] = 0;
@@ -37405,7 +37542,7 @@ function u9(e) {
 	}
 	return t;
 }
-function d9(e, t, n) {
+function p9(e, t, n) {
 	let r, i = n, a;
 	for (let n of e.fields) {
 		let e = n.localName;
@@ -37440,7 +37577,7 @@ function d9(e, t, n) {
 		}
 	}
 }
-function f9(e, t, n) {
+function m9(e, t, n) {
 	if (t === n) return !0;
 	if (!t || !n) return !1;
 	for (let r of e.fields) {
@@ -37449,20 +37586,20 @@ function f9(e, t, n) {
 			case "enum":
 			case "scalar":
 				let e = r.kind == "enum" ? $.INT32 : r.T;
-				if (!(r.repeat ? h9(e, i, a) : m9(e, i, a))) return !1;
+				if (!(r.repeat ? _9(e, i, a) : g9(e, i, a))) return !1;
 				break;
 			case "map":
-				if (!(r.V.kind == "message" ? g9(r.V.T(), p9(i), p9(a)) : h9(r.V.kind == "enum" ? $.INT32 : r.V.T, p9(i), p9(a)))) return !1;
+				if (!(r.V.kind == "message" ? v9(r.V.T(), h9(i), h9(a)) : _9(r.V.kind == "enum" ? $.INT32 : r.V.T, h9(i), h9(a)))) return !1;
 				break;
 			case "message":
 				let t = r.T();
-				if (!(r.repeat ? g9(t, i, a) : t.equals(i, a))) return !1;
+				if (!(r.repeat ? v9(t, i, a) : t.equals(i, a))) return !1;
 		}
 	}
 	return !0;
 }
-var p9 = Object.values;
-function m9(e, t, n) {
+var h9 = Object.values;
+function g9(e, t, n) {
 	if (t === n) return !0;
 	if (e !== $.BYTES) return !1;
 	let r = t, i = n;
@@ -37470,30 +37607,30 @@ function m9(e, t, n) {
 	for (let e = 0; e < r.length; e++) if (r[e] != i[e]) return !1;
 	return !0;
 }
-function h9(e, t, n) {
+function _9(e, t, n) {
 	if (t.length !== n.length) return !1;
-	for (let r = 0; r < t.length; r++) if (!m9(e, t[r], n[r])) return !1;
+	for (let r = 0; r < t.length; r++) if (!g9(e, t[r], n[r])) return !1;
 	return !0;
 }
-function g9(e, t, n) {
+function v9(e, t, n) {
 	if (t.length !== n.length) return !1;
 	for (let r = 0; r < t.length; r++) if (!e.equals(t[r], n[r])) return !1;
 	return !0;
 }
-var _9 = Object.getOwnPropertyDescriptors(Object.getPrototypeOf({})), v9 = _9[Z7] = {}, y9 = class {
+var y9 = Object.getOwnPropertyDescriptors(Object.getPrototypeOf({})), b9 = y9[$7] = {}, x9 = class {
 	constructor(e, t, n) {
-		this.defaultCheckDepth = 16, this.typeName = e, this.fields = t.map(t9), this.options = n ?? {}, v9.value = this, this.messagePrototype = Object.create(null, _9), this.refTypeCheck = new r9(this), this.refJsonReader = new a9(this), this.refJsonWriter = new o9(this), this.refBinReader = new c9(this), this.refBinWriter = new l9(this);
+		this.defaultCheckDepth = 16, this.typeName = e, this.fields = t.map(r9), this.options = n ?? {}, b9.value = this, this.messagePrototype = Object.create(null, y9), this.refTypeCheck = new a9(this), this.refJsonReader = new s9(this), this.refJsonWriter = new c9(this), this.refBinReader = new u9(this), this.refBinWriter = new d9(this);
 	}
 	create(e) {
-		let t = u9(this);
-		return e !== void 0 && d9(this, t, e), t;
+		let t = f9(this);
+		return e !== void 0 && p9(this, t, e), t;
 	}
 	clone(e) {
 		let t = this.create();
-		return d9(this, t, e), t;
+		return p9(this, t, e), t;
 	}
 	equals(e, t) {
-		return f9(this, e, t);
+		return m9(this, e, t);
 	}
 	is(e, t = this.defaultCheckDepth) {
 		return this.refTypeCheck.is(e, t, !1);
@@ -37502,28 +37639,28 @@ var _9 = Object.getOwnPropertyDescriptors(Object.getPrototypeOf({})), v9 = _9[Z7
 		return this.refTypeCheck.is(e, t, !0);
 	}
 	mergePartial(e, t) {
-		d9(this, e, t);
+		p9(this, e, t);
 	}
 	fromBinary(e, t) {
-		let n = N7(t);
+		let n = F7(t);
 		return this.internalBinaryRead(n.readerFactory(e), e.byteLength, n);
 	}
 	fromJson(e, t) {
-		return this.internalJsonRead(e, Y7(t));
+		return this.internalJsonRead(e, Z7(t));
 	}
 	fromJsonString(e, t) {
 		let n = JSON.parse(e);
 		return this.fromJson(n, t);
 	}
 	toJson(e, t) {
-		return this.internalJsonWrite(e, X7(t));
+		return this.internalJsonWrite(e, Q7(t));
 	}
 	toJsonString(e, t) {
 		let n = this.toJson(e, t);
 		return JSON.stringify(n, null, t?.prettySpaces ?? 0);
 	}
 	toBinary(e, t) {
-		let n = G7(t);
+		let n = q7(t);
 		return this.internalBinaryWrite(e, n.writerFactory(), n).finish();
 	}
 	internalJsonRead(e, t, n) {
@@ -37531,7 +37668,7 @@ var _9 = Object.getOwnPropertyDescriptors(Object.getPrototypeOf({})), v9 = _9[Z7
 			let r = n ?? this.create();
 			return this.refJsonReader.read(e, r, t), r;
 		}
-		throw Error(`Unable to parse message ${this.typeName} from JSON ${l7(e)}.`);
+		throw Error(`Unable to parse message ${this.typeName} from JSON ${d7(e)}.`);
 	}
 	internalJsonWrite(e, t) {
 		return this.refJsonWriter.write(e, t);
@@ -37544,15 +37681,15 @@ var _9 = Object.getOwnPropertyDescriptors(Object.getPrototypeOf({})), v9 = _9[Z7
 		return this.refBinReader.read(e, i, n, t), i;
 	}
 };
-function b9(e, t) {
+function S9(e, t) {
 	let n = e;
-	return n.service = t, n.localName = n.localName ?? Q7(n.name), n.serverStreaming = !!n.serverStreaming, n.clientStreaming = !!n.clientStreaming, n.options = n.options ?? {}, n.idempotency = n.idempotency ?? void 0, n;
+	return n.service = t, n.localName = n.localName ?? e9(n.name), n.serverStreaming = !!n.serverStreaming, n.clientStreaming = !!n.clientStreaming, n.options = n.options ?? {}, n.idempotency = n.idempotency ?? void 0, n;
 }
-var x9 = class {
+var C9 = class {
 	constructor(e, t, n) {
-		this.typeName = e, this.methods = t.map((e) => b9(e, this)), this.options = n ?? {};
+		this.typeName = e, this.methods = t.map((e) => S9(e, this)), this.options = n ?? {};
 	}
-}, S9 = new class extends y9 {
+}, w9 = new class extends x9 {
 	constructor() {
 		super("github.actions.results.entities.v1.CacheScope", [{
 			no: 1,
@@ -37571,10 +37708,10 @@ var x9 = class {
 			scope: "",
 			permission: "0"
 		};
-		return globalThis.Object.defineProperty(t, Z7, {
+		return globalThis.Object.defineProperty(t, $7, {
 			enumerable: !1,
 			value: this
-		}), e !== void 0 && d9(this, t, e), t;
+		}), e !== void 0 && p9(this, t, e), t;
 	}
 	internalBinaryRead(e, t, n, r) {
 		let i = r ?? this.create(), a = e.pos + t;
@@ -37591,7 +37728,7 @@ var x9 = class {
 					let a = n.readUnknownField;
 					if (a === "throw") throw new globalThis.Error(`Unknown field ${t} (wire type ${r}) for ${this.typeName}`);
 					let o = e.skip(r);
-					a !== !1 && (a === !0 ? h7.onRead : a)(this.typeName, i, t, r, o);
+					a !== !1 && (a === !0 ? _7.onRead : a)(this.typeName, i, t, r, o);
 			}
 		}
 		return i;
@@ -37599,9 +37736,9 @@ var x9 = class {
 	internalBinaryWrite(e, t, n) {
 		e.scope !== "" && t.tag(1, Q.LengthDelimited).string(e.scope), e.permission !== "0" && t.tag(2, Q.Varint).int64(e.permission);
 		let r = n.writeUnknownFields;
-		return r !== !1 && (r == 1 ? h7.onWrite : r)(this.typeName, e, t), t;
+		return r !== !1 && (r == 1 ? _7.onWrite : r)(this.typeName, e, t), t;
 	}
-}(), C9 = new class extends y9 {
+}(), T9 = new class extends x9 {
 	constructor() {
 		super("github.actions.results.entities.v1.CacheMetadata", [{
 			no: 1,
@@ -37613,7 +37750,7 @@ var x9 = class {
 			name: "scope",
 			kind: "message",
 			repeat: 1,
-			T: () => S9
+			T: () => w9
 		}]);
 	}
 	create(e) {
@@ -37621,10 +37758,10 @@ var x9 = class {
 			repositoryId: "0",
 			scope: []
 		};
-		return globalThis.Object.defineProperty(t, Z7, {
+		return globalThis.Object.defineProperty(t, $7, {
 			enumerable: !1,
 			value: this
-		}), e !== void 0 && d9(this, t, e), t;
+		}), e !== void 0 && p9(this, t, e), t;
 	}
 	internalBinaryRead(e, t, n, r) {
 		let i = r ?? this.create(), a = e.pos + t;
@@ -37635,31 +37772,31 @@ var x9 = class {
 					i.repositoryId = e.int64().toString();
 					break;
 				case 2:
-					i.scope.push(S9.internalBinaryRead(e, e.uint32(), n));
+					i.scope.push(w9.internalBinaryRead(e, e.uint32(), n));
 					break;
 				default:
 					let a = n.readUnknownField;
 					if (a === "throw") throw new globalThis.Error(`Unknown field ${t} (wire type ${r}) for ${this.typeName}`);
 					let o = e.skip(r);
-					a !== !1 && (a === !0 ? h7.onRead : a)(this.typeName, i, t, r, o);
+					a !== !1 && (a === !0 ? _7.onRead : a)(this.typeName, i, t, r, o);
 			}
 		}
 		return i;
 	}
 	internalBinaryWrite(e, t, n) {
 		e.repositoryId !== "0" && t.tag(1, Q.Varint).int64(e.repositoryId);
-		for (let r = 0; r < e.scope.length; r++) S9.internalBinaryWrite(e.scope[r], t.tag(2, Q.LengthDelimited).fork(), n).join();
+		for (let r = 0; r < e.scope.length; r++) w9.internalBinaryWrite(e.scope[r], t.tag(2, Q.LengthDelimited).fork(), n).join();
 		let r = n.writeUnknownFields;
-		return r !== !1 && (r == 1 ? h7.onWrite : r)(this.typeName, e, t), t;
+		return r !== !1 && (r == 1 ? _7.onWrite : r)(this.typeName, e, t), t;
 	}
-}(), w9 = new class extends y9 {
+}(), E9 = new class extends x9 {
 	constructor() {
 		super("github.actions.results.api.v1.CreateCacheEntryRequest", [
 			{
 				no: 1,
 				name: "metadata",
 				kind: "message",
-				T: () => C9
+				T: () => T9
 			},
 			{
 				no: 2,
@@ -37680,10 +37817,10 @@ var x9 = class {
 			key: "",
 			version: ""
 		};
-		return globalThis.Object.defineProperty(t, Z7, {
+		return globalThis.Object.defineProperty(t, $7, {
 			enumerable: !1,
 			value: this
-		}), e !== void 0 && d9(this, t, e), t;
+		}), e !== void 0 && p9(this, t, e), t;
 	}
 	internalBinaryRead(e, t, n, r) {
 		let i = r ?? this.create(), a = e.pos + t;
@@ -37691,7 +37828,7 @@ var x9 = class {
 			let [t, r] = e.tag();
 			switch (t) {
 				case 1:
-					i.metadata = C9.internalBinaryRead(e, e.uint32(), n, i.metadata);
+					i.metadata = T9.internalBinaryRead(e, e.uint32(), n, i.metadata);
 					break;
 				case 2:
 					i.key = e.string();
@@ -37703,17 +37840,17 @@ var x9 = class {
 					let a = n.readUnknownField;
 					if (a === "throw") throw new globalThis.Error(`Unknown field ${t} (wire type ${r}) for ${this.typeName}`);
 					let o = e.skip(r);
-					a !== !1 && (a === !0 ? h7.onRead : a)(this.typeName, i, t, r, o);
+					a !== !1 && (a === !0 ? _7.onRead : a)(this.typeName, i, t, r, o);
 			}
 		}
 		return i;
 	}
 	internalBinaryWrite(e, t, n) {
-		e.metadata && C9.internalBinaryWrite(e.metadata, t.tag(1, Q.LengthDelimited).fork(), n).join(), e.key !== "" && t.tag(2, Q.LengthDelimited).string(e.key), e.version !== "" && t.tag(3, Q.LengthDelimited).string(e.version);
+		e.metadata && T9.internalBinaryWrite(e.metadata, t.tag(1, Q.LengthDelimited).fork(), n).join(), e.key !== "" && t.tag(2, Q.LengthDelimited).string(e.key), e.version !== "" && t.tag(3, Q.LengthDelimited).string(e.version);
 		let r = n.writeUnknownFields;
-		return r !== !1 && (r == 1 ? h7.onWrite : r)(this.typeName, e, t), t;
+		return r !== !1 && (r == 1 ? _7.onWrite : r)(this.typeName, e, t), t;
 	}
-}(), T9 = new class extends y9 {
+}(), D9 = new class extends x9 {
 	constructor() {
 		super("github.actions.results.api.v1.CreateCacheEntryResponse", [
 			{
@@ -37742,10 +37879,10 @@ var x9 = class {
 			signedUploadUrl: "",
 			message: ""
 		};
-		return globalThis.Object.defineProperty(t, Z7, {
+		return globalThis.Object.defineProperty(t, $7, {
 			enumerable: !1,
 			value: this
-		}), e !== void 0 && d9(this, t, e), t;
+		}), e !== void 0 && p9(this, t, e), t;
 	}
 	internalBinaryRead(e, t, n, r) {
 		let i = r ?? this.create(), a = e.pos + t;
@@ -37765,7 +37902,7 @@ var x9 = class {
 					let a = n.readUnknownField;
 					if (a === "throw") throw new globalThis.Error(`Unknown field ${t} (wire type ${r}) for ${this.typeName}`);
 					let o = e.skip(r);
-					a !== !1 && (a === !0 ? h7.onRead : a)(this.typeName, i, t, r, o);
+					a !== !1 && (a === !0 ? _7.onRead : a)(this.typeName, i, t, r, o);
 			}
 		}
 		return i;
@@ -37773,16 +37910,16 @@ var x9 = class {
 	internalBinaryWrite(e, t, n) {
 		e.ok !== !1 && t.tag(1, Q.Varint).bool(e.ok), e.signedUploadUrl !== "" && t.tag(2, Q.LengthDelimited).string(e.signedUploadUrl), e.message !== "" && t.tag(3, Q.LengthDelimited).string(e.message);
 		let r = n.writeUnknownFields;
-		return r !== !1 && (r == 1 ? h7.onWrite : r)(this.typeName, e, t), t;
+		return r !== !1 && (r == 1 ? _7.onWrite : r)(this.typeName, e, t), t;
 	}
-}(), E9 = new class extends y9 {
+}(), O9 = new class extends x9 {
 	constructor() {
 		super("github.actions.results.api.v1.FinalizeCacheEntryUploadRequest", [
 			{
 				no: 1,
 				name: "metadata",
 				kind: "message",
-				T: () => C9
+				T: () => T9
 			},
 			{
 				no: 2,
@@ -37810,10 +37947,10 @@ var x9 = class {
 			sizeBytes: "0",
 			version: ""
 		};
-		return globalThis.Object.defineProperty(t, Z7, {
+		return globalThis.Object.defineProperty(t, $7, {
 			enumerable: !1,
 			value: this
-		}), e !== void 0 && d9(this, t, e), t;
+		}), e !== void 0 && p9(this, t, e), t;
 	}
 	internalBinaryRead(e, t, n, r) {
 		let i = r ?? this.create(), a = e.pos + t;
@@ -37821,7 +37958,7 @@ var x9 = class {
 			let [t, r] = e.tag();
 			switch (t) {
 				case 1:
-					i.metadata = C9.internalBinaryRead(e, e.uint32(), n, i.metadata);
+					i.metadata = T9.internalBinaryRead(e, e.uint32(), n, i.metadata);
 					break;
 				case 2:
 					i.key = e.string();
@@ -37836,17 +37973,17 @@ var x9 = class {
 					let a = n.readUnknownField;
 					if (a === "throw") throw new globalThis.Error(`Unknown field ${t} (wire type ${r}) for ${this.typeName}`);
 					let o = e.skip(r);
-					a !== !1 && (a === !0 ? h7.onRead : a)(this.typeName, i, t, r, o);
+					a !== !1 && (a === !0 ? _7.onRead : a)(this.typeName, i, t, r, o);
 			}
 		}
 		return i;
 	}
 	internalBinaryWrite(e, t, n) {
-		e.metadata && C9.internalBinaryWrite(e.metadata, t.tag(1, Q.LengthDelimited).fork(), n).join(), e.key !== "" && t.tag(2, Q.LengthDelimited).string(e.key), e.sizeBytes !== "0" && t.tag(3, Q.Varint).int64(e.sizeBytes), e.version !== "" && t.tag(4, Q.LengthDelimited).string(e.version);
+		e.metadata && T9.internalBinaryWrite(e.metadata, t.tag(1, Q.LengthDelimited).fork(), n).join(), e.key !== "" && t.tag(2, Q.LengthDelimited).string(e.key), e.sizeBytes !== "0" && t.tag(3, Q.Varint).int64(e.sizeBytes), e.version !== "" && t.tag(4, Q.LengthDelimited).string(e.version);
 		let r = n.writeUnknownFields;
-		return r !== !1 && (r == 1 ? h7.onWrite : r)(this.typeName, e, t), t;
+		return r !== !1 && (r == 1 ? _7.onWrite : r)(this.typeName, e, t), t;
 	}
-}(), D9 = new class extends y9 {
+}(), k9 = new class extends x9 {
 	constructor() {
 		super("github.actions.results.api.v1.FinalizeCacheEntryUploadResponse", [
 			{
@@ -37875,10 +38012,10 @@ var x9 = class {
 			entryId: "0",
 			message: ""
 		};
-		return globalThis.Object.defineProperty(t, Z7, {
+		return globalThis.Object.defineProperty(t, $7, {
 			enumerable: !1,
 			value: this
-		}), e !== void 0 && d9(this, t, e), t;
+		}), e !== void 0 && p9(this, t, e), t;
 	}
 	internalBinaryRead(e, t, n, r) {
 		let i = r ?? this.create(), a = e.pos + t;
@@ -37898,7 +38035,7 @@ var x9 = class {
 					let a = n.readUnknownField;
 					if (a === "throw") throw new globalThis.Error(`Unknown field ${t} (wire type ${r}) for ${this.typeName}`);
 					let o = e.skip(r);
-					a !== !1 && (a === !0 ? h7.onRead : a)(this.typeName, i, t, r, o);
+					a !== !1 && (a === !0 ? _7.onRead : a)(this.typeName, i, t, r, o);
 			}
 		}
 		return i;
@@ -37906,16 +38043,16 @@ var x9 = class {
 	internalBinaryWrite(e, t, n) {
 		e.ok !== !1 && t.tag(1, Q.Varint).bool(e.ok), e.entryId !== "0" && t.tag(2, Q.Varint).int64(e.entryId), e.message !== "" && t.tag(3, Q.LengthDelimited).string(e.message);
 		let r = n.writeUnknownFields;
-		return r !== !1 && (r == 1 ? h7.onWrite : r)(this.typeName, e, t), t;
+		return r !== !1 && (r == 1 ? _7.onWrite : r)(this.typeName, e, t), t;
 	}
-}(), O9 = new class extends y9 {
+}(), A9 = new class extends x9 {
 	constructor() {
 		super("github.actions.results.api.v1.GetCacheEntryDownloadURLRequest", [
 			{
 				no: 1,
 				name: "metadata",
 				kind: "message",
-				T: () => C9
+				T: () => T9
 			},
 			{
 				no: 2,
@@ -37944,10 +38081,10 @@ var x9 = class {
 			restoreKeys: [],
 			version: ""
 		};
-		return globalThis.Object.defineProperty(t, Z7, {
+		return globalThis.Object.defineProperty(t, $7, {
 			enumerable: !1,
 			value: this
-		}), e !== void 0 && d9(this, t, e), t;
+		}), e !== void 0 && p9(this, t, e), t;
 	}
 	internalBinaryRead(e, t, n, r) {
 		let i = r ?? this.create(), a = e.pos + t;
@@ -37955,7 +38092,7 @@ var x9 = class {
 			let [t, r] = e.tag();
 			switch (t) {
 				case 1:
-					i.metadata = C9.internalBinaryRead(e, e.uint32(), n, i.metadata);
+					i.metadata = T9.internalBinaryRead(e, e.uint32(), n, i.metadata);
 					break;
 				case 2:
 					i.key = e.string();
@@ -37970,19 +38107,19 @@ var x9 = class {
 					let a = n.readUnknownField;
 					if (a === "throw") throw new globalThis.Error(`Unknown field ${t} (wire type ${r}) for ${this.typeName}`);
 					let o = e.skip(r);
-					a !== !1 && (a === !0 ? h7.onRead : a)(this.typeName, i, t, r, o);
+					a !== !1 && (a === !0 ? _7.onRead : a)(this.typeName, i, t, r, o);
 			}
 		}
 		return i;
 	}
 	internalBinaryWrite(e, t, n) {
-		e.metadata && C9.internalBinaryWrite(e.metadata, t.tag(1, Q.LengthDelimited).fork(), n).join(), e.key !== "" && t.tag(2, Q.LengthDelimited).string(e.key);
+		e.metadata && T9.internalBinaryWrite(e.metadata, t.tag(1, Q.LengthDelimited).fork(), n).join(), e.key !== "" && t.tag(2, Q.LengthDelimited).string(e.key);
 		for (let n = 0; n < e.restoreKeys.length; n++) t.tag(3, Q.LengthDelimited).string(e.restoreKeys[n]);
 		e.version !== "" && t.tag(4, Q.LengthDelimited).string(e.version);
 		let r = n.writeUnknownFields;
-		return r !== !1 && (r == 1 ? h7.onWrite : r)(this.typeName, e, t), t;
+		return r !== !1 && (r == 1 ? _7.onWrite : r)(this.typeName, e, t), t;
 	}
-}(), k9 = new class extends y9 {
+}(), j9 = new class extends x9 {
 	constructor() {
 		super("github.actions.results.api.v1.GetCacheEntryDownloadURLResponse", [
 			{
@@ -38011,10 +38148,10 @@ var x9 = class {
 			signedDownloadUrl: "",
 			matchedKey: ""
 		};
-		return globalThis.Object.defineProperty(t, Z7, {
+		return globalThis.Object.defineProperty(t, $7, {
 			enumerable: !1,
 			value: this
-		}), e !== void 0 && d9(this, t, e), t;
+		}), e !== void 0 && p9(this, t, e), t;
 	}
 	internalBinaryRead(e, t, n, r) {
 		let i = r ?? this.create(), a = e.pos + t;
@@ -38034,7 +38171,7 @@ var x9 = class {
 					let a = n.readUnknownField;
 					if (a === "throw") throw new globalThis.Error(`Unknown field ${t} (wire type ${r}) for ${this.typeName}`);
 					let o = e.skip(r);
-					a !== !1 && (a === !0 ? h7.onRead : a)(this.typeName, i, t, r, o);
+					a !== !1 && (a === !0 ? _7.onRead : a)(this.typeName, i, t, r, o);
 			}
 		}
 		return i;
@@ -38042,56 +38179,56 @@ var x9 = class {
 	internalBinaryWrite(e, t, n) {
 		e.ok !== !1 && t.tag(1, Q.Varint).bool(e.ok), e.signedDownloadUrl !== "" && t.tag(2, Q.LengthDelimited).string(e.signedDownloadUrl), e.matchedKey !== "" && t.tag(3, Q.LengthDelimited).string(e.matchedKey);
 		let r = n.writeUnknownFields;
-		return r !== !1 && (r == 1 ? h7.onWrite : r)(this.typeName, e, t), t;
+		return r !== !1 && (r == 1 ? _7.onWrite : r)(this.typeName, e, t), t;
 	}
 }();
-new x9("github.actions.results.api.v1.CacheService", [
+new C9("github.actions.results.api.v1.CacheService", [
 	{
 		name: "CreateCacheEntry",
-		options: {},
-		I: w9,
-		O: T9
-	},
-	{
-		name: "FinalizeCacheEntryUpload",
 		options: {},
 		I: E9,
 		O: D9
 	},
 	{
-		name: "GetCacheEntryDownloadURL",
+		name: "FinalizeCacheEntryUpload",
 		options: {},
 		I: O9,
 		O: k9
+	},
+	{
+		name: "GetCacheEntryDownloadURL",
+		options: {},
+		I: A9,
+		O: j9
 	}
 ]);
-var A9 = class {
+var M9 = class {
 	constructor(e) {
 		this.rpc = e, this.CreateCacheEntry.bind(this), this.FinalizeCacheEntryUpload.bind(this), this.GetCacheEntryDownloadURL.bind(this);
 	}
 	CreateCacheEntry(e) {
-		let t = w9.toJson(e, {
-			useProtoFieldName: !0,
-			emitDefaultValues: !1
-		});
-		return this.rpc.request("github.actions.results.api.v1.CacheService", "CreateCacheEntry", "application/json", t).then((e) => T9.fromJson(e, { ignoreUnknownFields: !0 }));
-	}
-	FinalizeCacheEntryUpload(e) {
 		let t = E9.toJson(e, {
 			useProtoFieldName: !0,
 			emitDefaultValues: !1
 		});
-		return this.rpc.request("github.actions.results.api.v1.CacheService", "FinalizeCacheEntryUpload", "application/json", t).then((e) => D9.fromJson(e, { ignoreUnknownFields: !0 }));
+		return this.rpc.request("github.actions.results.api.v1.CacheService", "CreateCacheEntry", "application/json", t).then((e) => D9.fromJson(e, { ignoreUnknownFields: !0 }));
 	}
-	GetCacheEntryDownloadURL(e) {
+	FinalizeCacheEntryUpload(e) {
 		let t = O9.toJson(e, {
 			useProtoFieldName: !0,
 			emitDefaultValues: !1
 		});
-		return this.rpc.request("github.actions.results.api.v1.CacheService", "GetCacheEntryDownloadURL", "application/json", t).then((e) => k9.fromJson(e, { ignoreUnknownFields: !0 }));
+		return this.rpc.request("github.actions.results.api.v1.CacheService", "FinalizeCacheEntryUpload", "application/json", t).then((e) => k9.fromJson(e, { ignoreUnknownFields: !0 }));
+	}
+	GetCacheEntryDownloadURL(e) {
+		let t = A9.toJson(e, {
+			useProtoFieldName: !0,
+			emitDefaultValues: !1
+		});
+		return this.rpc.request("github.actions.results.api.v1.CacheService", "GetCacheEntryDownloadURL", "application/json", t).then((e) => j9.fromJson(e, { ignoreUnknownFields: !0 }));
 	}
 };
-function j9(e) {
+function N9(e) {
 	if (e) try {
 		let t = new URL(e).searchParams.get("sig");
 		t && (Tr(t), Tr(encodeURIComponent(t)));
@@ -38099,10 +38236,10 @@ function j9(e) {
 		z(`Failed to parse URL: ${e} ${t instanceof Error ? t.message : String(t)}`);
 	}
 }
-function M9(e) {
-	typeof e != "object" || !e ? z("body is not an object or is null") : ("signed_upload_url" in e && typeof e.signed_upload_url == "string" && j9(e.signed_upload_url), "signed_download_url" in e && typeof e.signed_download_url == "string" && j9(e.signed_download_url));
+function P9(e) {
+	typeof e != "object" || !e ? z("body is not an object or is null") : ("signed_upload_url" in e && typeof e.signed_upload_url == "string" && N9(e.signed_upload_url), "signed_download_url" in e && typeof e.signed_download_url == "string" && N9(e.signed_download_url));
 }
-var N9 = function(e, t, n, r) {
+var F9 = function(e, t, n, r) {
 	function i(e) {
 		return e instanceof n ? e : new n(function(t) {
 			t(e);
@@ -38128,19 +38265,19 @@ var N9 = function(e, t, n, r) {
 		}
 		c((r = r.apply(e, t || [])).next());
 	});
-}, P9 = class {
+}, I9 = class {
 	constructor(e, t, n, r) {
 		this.maxAttempts = 5, this.baseRetryIntervalMilliseconds = 3e3, this.retryMultiplier = 1.5;
 		let i = bl();
-		this.baseUrl = T5(), t && (this.maxAttempts = t), n && (this.baseRetryIntervalMilliseconds = n), r && (this.retryMultiplier = r), this.httpClient = new Mn(e, [new Fn(i)]);
+		this.baseUrl = D5(), t && (this.maxAttempts = t), n && (this.baseRetryIntervalMilliseconds = n), r && (this.retryMultiplier = r), this.httpClient = new Mn(e, [new Fn(i)]);
 	}
 	request(e, t, n, r) {
-		return N9(this, void 0, void 0, function* () {
+		return F9(this, void 0, void 0, function* () {
 			let i = new URL(`/twirp/${e}/${t}`, this.baseUrl).href;
 			z(`[Request] ${t} ${i}`);
 			let a = { "Content-Type": n };
 			try {
-				let { body: e } = yield this.retryableRequest(() => N9(this, void 0, void 0, function* () {
+				let { body: e } = yield this.retryableRequest(() => F9(this, void 0, void 0, function* () {
 					return this.httpClient.post(i, JSON.stringify(r), a);
 				}));
 				return e;
@@ -38150,7 +38287,7 @@ var N9 = function(e, t, n, r) {
 		});
 	}
 	retryableRequest(e) {
-		return N9(this, void 0, void 0, function* () {
+		return F9(this, void 0, void 0, function* () {
 			let t = 0, n = "", r = "";
 			for (; t < this.maxAttempts;) {
 				let i = !1;
@@ -38158,12 +38295,12 @@ var N9 = function(e, t, n, r) {
 					let t = yield e(), a = t.message.statusCode;
 					r = yield t.readBody(), z(`[Response] - ${t.message.statusCode}`), z(`Headers: ${JSON.stringify(t.message.headers, null, 2)}`);
 					let o = JSON.parse(r);
-					if (M9(o), z(`Body: ${JSON.stringify(o, null, 2)}`), this.isSuccessStatusCode(a)) return {
+					if (P9(o), z(`Body: ${JSON.stringify(o, null, 2)}`), this.isSuccessStatusCode(a)) return {
 						response: t,
 						body: o
 					};
 					if (i = this.isRetryableHttpStatusCode(a), n = `Failed request: (${a}) ${t.message.statusMessage}`, o.msg) {
-						if (Yx.isUsageErrorMessage(o.msg)) throw new Yx();
+						if (Zx.isUsageErrorMessage(o.msg)) throw new Zx();
 						n = `${n}: ${o.msg}`;
 					}
 					if (a === Sn.TooManyRequests) {
@@ -38172,11 +38309,11 @@ var N9 = function(e, t, n, r) {
 							let t = parseInt(e, 10);
 							!isNaN(t) && t > 0 && Mr(`You've hit a rate limit, your rate limit will reset in ${t} seconds`);
 						}
-						throw new Xx(`Rate limited: ${n}`);
+						throw new Qx(`Rate limited: ${n}`);
 					}
 				} catch (e) {
-					if (e instanceof SyntaxError && z(`Raw Body: ${r}`), e instanceof Yx || e instanceof Xx) throw e;
-					if (Jx.isNetworkErrorCode(e?.code)) throw new Jx(e?.code);
+					if (e instanceof SyntaxError && z(`Raw Body: ${r}`), e instanceof Zx || e instanceof Qx) throw e;
+					if (Xx.isNetworkErrorCode(e?.code)) throw new Xx(e?.code);
 					i = !0, n = e.message;
 				}
 				if (!i) throw Error(`Received non-retryable error: ${n}`);
@@ -38199,7 +38336,7 @@ var N9 = function(e, t, n, r) {
 		].includes(e) : !1;
 	}
 	sleep(e) {
-		return N9(this, void 0, void 0, function* () {
+		return F9(this, void 0, void 0, function* () {
 			return new Promise((t) => setTimeout(t, e));
 		});
 	}
@@ -38210,10 +38347,10 @@ var N9 = function(e, t, n, r) {
 		return Math.trunc(Math.random() * (n - t) + t);
 	}
 };
-function F9(e) {
-	return new A9(new P9(J5(), e?.maxAttempts, e?.retryIntervalMs, e?.retryMultiplier));
+function L9(e) {
+	return new M9(new I9(X5(), e?.maxAttempts, e?.retryIntervalMs, e?.retryMultiplier));
 }
-var I9 = function(e, t, n, r) {
+var R9 = function(e, t, n, r) {
 	function i(e) {
 		return e instanceof n ? e : new n(function(t) {
 			t(e);
@@ -38239,9 +38376,9 @@ var I9 = function(e, t, n, r) {
 		}
 		c((r = r.apply(e, t || [])).next());
 	});
-}, L9 = process.platform === "win32";
-function R9() {
-	return I9(this, void 0, void 0, function* () {
+}, z9 = process.platform === "win32";
+function B9() {
+	return R9(this, void 0, void 0, function* () {
 		switch (process.platform) {
 			case "win32": {
 				let e = yield _l(), t = rl;
@@ -38272,15 +38409,15 @@ function R9() {
 		};
 	});
 }
-function z9(e, t, n) {
-	return I9(this, arguments, void 0, function* (e, t, n, r = "") {
-		let i = [`"${e.path}"`], a = gl(t), o = "cache.tar", s = V9(), c = e.type === $c.BSD && t !== Qc.Gzip && L9;
+function V9(e, t, n) {
+	return R9(this, arguments, void 0, function* (e, t, n, r = "") {
+		let i = [`"${e.path}"`], a = gl(t), o = "cache.tar", s = U9(), c = e.type === $c.BSD && t !== Qc.Gzip && z9;
 		switch (n) {
 			case "create":
 				i.push("--posix", "-cf", c ? o : a.replace(RegExp(`\\${g.sep}`, "g"), "/"), "--exclude", c ? o : a.replace(RegExp(`\\${g.sep}`, "g"), "/"), "-P", "-C", s.replace(RegExp(`\\${g.sep}`, "g"), "/"), "--files-from", al);
 				break;
 			case "extract":
-				i.push("-xf", c ? o : r.replace(RegExp(`\\${g.sep}`, "g"), "/"), "-P", "-C", c ? H9(s) : s.replace(RegExp(`\\${g.sep}`, "g"), "/"));
+				i.push("-xf", c ? o : r.replace(RegExp(`\\${g.sep}`, "g"), "/"), "-P", "-C", c ? W9(s) : s.replace(RegExp(`\\${g.sep}`, "g"), "/"));
 				break;
 			case "list": i.push("-tf", c ? o : r.replace(RegExp(`\\${g.sep}`, "g"), "/"), "-P");
 		}
@@ -38293,59 +38430,59 @@ function z9(e, t, n) {
 		return i;
 	});
 }
-function B9(e, t) {
-	return I9(this, arguments, void 0, function* (e, t, n = "") {
-		let r, i = yield R9(), a = yield z9(i, e, t, n), o = t === "create" ? yield W9(i, e) : yield U9(i, e, n), s = i.type === $c.BSD && e !== Qc.Gzip && L9;
+function H9(e, t) {
+	return R9(this, arguments, void 0, function* (e, t, n = "") {
+		let r, i = yield B9(), a = yield V9(i, e, t, n), o = t === "create" ? yield K9(i, e) : yield G9(i, e, n), s = i.type === $c.BSD && e !== Qc.Gzip && z9;
 		return r = s && t !== "create" ? [[...o].join(" "), [...a].join(" ")] : [[...a].join(" "), [...o].join(" ")], {
 			commands: s ? r : [r.join(" ")],
 			requiresTempDirectory: s && t !== "create"
 		};
 	});
 }
-function V9() {
+function U9() {
 	return process.env.GITHUB_WORKSPACE ?? process.cwd();
 }
-function H9(e) {
+function W9(e) {
 	return `"${g.resolve(e).replace(RegExp(`\\${g.sep}`, "g"), "/")}"`;
 }
-function U9(e, t, n) {
-	return I9(this, void 0, void 0, function* () {
-		let r = e.type === $c.BSD && t !== Qc.Gzip && L9;
+function G9(e, t, n) {
+	return R9(this, void 0, void 0, function* () {
+		let r = e.type === $c.BSD && t !== Qc.Gzip && z9;
 		switch (t) {
 			case Qc.Zstd: return r ? [
 				"zstd -d --long=30 --force -o",
 				il,
-				H9(n)
-			] : ["--use-compress-program", L9 ? "\"zstd -d --long=30\"" : "unzstd --long=30"];
+				W9(n)
+			] : ["--use-compress-program", z9 ? "\"zstd -d --long=30\"" : "unzstd --long=30"];
 			case Qc.ZstdWithoutLong: return r ? [
 				"zstd -d --force -o",
 				il,
-				H9(n)
-			] : ["--use-compress-program", L9 ? "\"zstd -d\"" : "unzstd"];
+				W9(n)
+			] : ["--use-compress-program", z9 ? "\"zstd -d\"" : "unzstd"];
 			default: return ["-z"];
 		}
 	});
 }
-function W9(e, t) {
-	return I9(this, void 0, void 0, function* () {
-		let n = gl(t), r = e.type === $c.BSD && t !== Qc.Gzip && L9;
+function K9(e, t) {
+	return R9(this, void 0, void 0, function* () {
+		let n = gl(t), r = e.type === $c.BSD && t !== Qc.Gzip && z9;
 		switch (t) {
 			case Qc.Zstd: return r ? [
 				"zstd -T0 --long=30 --force -o",
 				n.replace(RegExp(`\\${g.sep}`, "g"), "/"),
 				il
-			] : ["--use-compress-program", L9 ? "\"zstd -T0 --long=30\"" : "zstdmt --long=30"];
+			] : ["--use-compress-program", z9 ? "\"zstd -T0 --long=30\"" : "zstdmt --long=30"];
 			case Qc.ZstdWithoutLong: return r ? [
 				"zstd -T0 --force -o",
 				n.replace(RegExp(`\\${g.sep}`, "g"), "/"),
 				il
-			] : ["--use-compress-program", L9 ? "\"zstd -T0\"" : "zstdmt"];
+			] : ["--use-compress-program", z9 ? "\"zstd -T0\"" : "zstdmt"];
 			default: return ["-z"];
 		}
 	});
 }
-function G9(e, t) {
-	return I9(this, void 0, void 0, function* () {
+function q9(e, t) {
+	return R9(this, void 0, void 0, function* () {
 		for (let n of e) try {
 			yield Sr(n, void 0, {
 				cwd: t,
@@ -38356,11 +38493,11 @@ function G9(e, t) {
 		}
 	});
 }
-function K9(e, t, n) {
-	return I9(this, void 0, void 0, function* () {
-		let { commands: r, requiresTempDirectory: i } = yield B9(t, n, e), a = i ? yield ul() : void 0;
+function J9(e, t, n) {
+	return R9(this, void 0, void 0, function* () {
+		let { commands: r, requiresTempDirectory: i } = yield H9(t, n, e), a = i ? yield ul() : void 0;
 		try {
-			yield G9(r, a);
+			yield q9(r, a);
 		} finally {
 			if (a) try {
 				yield lr(a);
@@ -38370,24 +38507,24 @@ function K9(e, t, n) {
 		}
 	});
 }
-function q9(e, t) {
-	return I9(this, void 0, void 0, function* () {
-		yield K9(e, t, "list");
+function Y9(e, t) {
+	return R9(this, void 0, void 0, function* () {
+		yield J9(e, t, "list");
 	});
 }
-function J9(e, t) {
-	return I9(this, void 0, void 0, function* () {
-		yield ur(V9()), yield K9(e, t, "extract");
+function X9(e, t) {
+	return R9(this, void 0, void 0, function* () {
+		yield ur(U9()), yield J9(e, t, "extract");
 	});
 }
-function Y9(e, t, n) {
-	return I9(this, void 0, void 0, function* () {
+function Z9(e, t, n) {
+	return R9(this, void 0, void 0, function* () {
 		l(g.join(e, al), t.join("\n"));
-		let { commands: r } = yield B9(n, "create");
-		yield G9(r, e);
+		let { commands: r } = yield H9(n, "create");
+		yield q9(r, e);
 	});
 }
-var X9 = function(e, t, n, r) {
+var Q9 = function(e, t, n, r) {
 	function i(e) {
 		return e instanceof n ? e : new n(function(t) {
 			t(e);
@@ -38413,69 +38550,69 @@ var X9 = function(e, t, n, r) {
 		}
 		c((r = r.apply(e, t || [])).next());
 	});
-}, Z9 = class e extends Error {
+}, $9 = class e extends Error {
 	constructor(t) {
 		super(t), this.name = "ValidationError", Object.setPrototypeOf(this, e.prototype);
 	}
-}, Q9 = class e extends Error {
+}, eS = class e extends Error {
 	constructor(t) {
 		super(t), this.name = "ReserveCacheError", Object.setPrototypeOf(this, e.prototype);
 	}
-}, $9 = class e extends Q9 {
+}, tS = class e extends eS {
 	constructor(t) {
 		super(t), this.name = "CacheWriteDeniedError", Object.setPrototypeOf(this, e.prototype);
 	}
-}, eS = ol, tS = class e extends Error {
+}, nS = ol, rS = class e extends Error {
 	constructor(t) {
 		super(t), this.name = "CacheReadDeniedError", Object.setPrototypeOf(this, e.prototype);
 	}
-}, nS = class e extends Error {
+}, iS = class e extends Error {
 	constructor(t) {
 		super(t), this.name = "FinalizeCacheError", Object.setPrototypeOf(this, e.prototype);
 	}
 };
-function rS(e) {
-	if (!e || e.length === 0) throw new Z9("Path Validation Error: At least one directory or file path is required");
+function aS(e) {
+	if (!e || e.length === 0) throw new $9("Path Validation Error: At least one directory or file path is required");
 }
-function iS(e) {
-	if (e.length > 512) throw new Z9(`Key Validation Error: ${e} cannot be larger than 512 characters.`);
-	if (!/^[^,]*$/.test(e)) throw new Z9(`Key Validation Error: ${e} cannot contain commas.`);
+function oS(e) {
+	if (e.length > 512) throw new $9(`Key Validation Error: ${e} cannot be larger than 512 characters.`);
+	if (!/^[^,]*$/.test(e)) throw new $9(`Key Validation Error: ${e} cannot contain commas.`);
 }
-function aS(e, t, n, r) {
-	return X9(this, arguments, void 0, function* (e, t, n, r, i = !1) {
-		let a = b5();
-		z(`Cache service version: ${a}`), rS(e);
-		let o = S5();
-		if (!C5(o)) Nr(`Cache restore skipped: the effective cache-mode '${o}' does not permit reads.`), z(`Skipped restore for paths [${e.join(", ")}] with primary key '${t}'.`);
-		else return a === "v2" ? yield sS(e, t, n, r, i) : yield oS(e, t, n, r, i);
+function sS(e, t, n, r) {
+	return Q9(this, arguments, void 0, function* (e, t, n, r, i = !1) {
+		let a = S5();
+		z(`Cache service version: ${a}`), aS(e);
+		let o = w5();
+		if (!T5(o)) Nr(`Cache restore skipped: the effective cache-mode '${o}' does not permit reads.`), z(`Skipped restore for paths [${e.join(", ")}] with primary key '${t}'.`);
+		else return a === "v2" ? yield lS(e, t, n, r, i) : yield cS(e, t, n, r, i);
 	});
 }
-function oS(e, t, n, r) {
-	return X9(this, arguments, void 0, function* (e, t, n, r, i = !1) {
+function cS(e, t, n, r) {
+	return Q9(this, arguments, void 0, function* (e, t, n, r, i = !1) {
 		n ||= [];
 		let a = [t, ...n];
-		if (z("Resolved Keys:"), z(JSON.stringify(a)), a.length > 10) throw new Z9("Key Validation Error: Keys are limited to a maximum of 10.");
-		for (let e of a) iS(e);
+		if (z("Resolved Keys:"), z(JSON.stringify(a)), a.length > 10) throw new $9("Key Validation Error: Keys are limited to a maximum of 10.");
+		for (let e of a) oS(e);
 		let o = yield hl(), s = "";
 		try {
 			let t;
 			try {
-				t = yield e7(a, e, {
+				t = yield n7(a, e, {
 					compressionMethod: o,
 					enableCrossOsArchive: i
 				});
 			} catch (e) {
 				let t = e?.message ?? "";
-				throw t.includes(eS) ? new tS(t) : e;
+				throw t.includes(nS) ? new rS(t) : e;
 			}
 			if (!t?.archiveLocation) return;
 			if (r?.lookupOnly) return Nr("Lookup only - skipping download"), t.cacheKey;
-			s = g.join(yield ul(), gl(o)), z(`Archive Path: ${s}`), yield n7(t.archiveLocation, s, r), Ar() && (yield q9(s, o));
+			s = g.join(yield ul(), gl(o)), z(`Archive Path: ${s}`), yield i7(t.archiveLocation, s, r), Ar() && (yield Y9(s, o));
 			let n = dl(s);
-			return Nr(`Cache Size: ~${Math.round(n / 1048576)} MB (${n} B)`), yield J9(s, o), Nr("Cache restored successfully"), t.cacheKey;
+			return Nr(`Cache Size: ~${Math.round(n / 1048576)} MB (${n} B)`), yield X9(s, o), Nr("Cache restored successfully"), t.cacheKey;
 		} catch (e) {
 			let t = e;
-			if (t.name === Z9.name) throw e;
+			if (t.name === $9.name) throw e;
 			t instanceof An && typeof t.statusCode == "number" && t.statusCode >= 500 ? jr(`Failed to restore: ${e.message}`) : Mr(`Failed to restore: ${e.message}`);
 		} finally {
 			try {
@@ -38486,15 +38623,15 @@ function oS(e, t, n, r) {
 		}
 	});
 }
-function sS(e, t, n, r) {
-	return X9(this, arguments, void 0, function* (e, t, n, r, i = !1) {
+function lS(e, t, n, r) {
+	return Q9(this, arguments, void 0, function* (e, t, n, r, i = !1) {
 		r = Object.assign(Object.assign({}, r), { useAzureSdk: !0 }), n ||= [];
 		let a = [t, ...n];
-		if (z("Resolved Keys:"), z(JSON.stringify(a)), a.length > 10) throw new Z9("Key Validation Error: Keys are limited to a maximum of 10.");
-		for (let e of a) iS(e);
+		if (z("Resolved Keys:"), z(JSON.stringify(a)), a.length > 10) throw new $9("Key Validation Error: Keys are limited to a maximum of 10.");
+		for (let e of a) oS(e);
 		let o = "";
 		try {
-			let s = F9(), c = yield hl(), l = {
+			let s = L9(), c = yield hl(), l = {
 				key: t,
 				restoreKeys: n,
 				version: yl(e, c, i)
@@ -38503,19 +38640,19 @@ function sS(e, t, n, r) {
 				u = yield s.GetCacheEntryDownloadURL(l);
 			} catch (e) {
 				let t = e?.message ?? "";
-				throw t.includes(eS) ? new tS(t) : e;
+				throw t.includes(nS) ? new rS(t) : e;
 			}
 			if (!u.ok) {
 				z(`Cache not found for version ${l.version} of keys: ${a.join(", ")}`);
 				return;
 			}
 			if (l.key === u.matchedKey ? Nr(`Cache hit for: ${u.matchedKey}`) : Nr(`Cache hit for restore-key: ${u.matchedKey}`), r?.lookupOnly) return Nr("Lookup only - skipping download"), u.matchedKey;
-			o = g.join(yield ul(), gl(c)), z(`Archive path: ${o}`), z(`Starting download of archive to: ${o}`), yield n7(u.signedDownloadUrl, o, r);
+			o = g.join(yield ul(), gl(c)), z(`Archive path: ${o}`), z(`Starting download of archive to: ${o}`), yield i7(u.signedDownloadUrl, o, r);
 			let d = dl(o);
-			return Nr(`Cache Size: ~${Math.round(d / 1048576)} MB (${d} B)`), Ar() && (yield q9(o, c)), yield J9(o, c), Nr("Cache restored successfully"), u.matchedKey;
+			return Nr(`Cache Size: ~${Math.round(d / 1048576)} MB (${d} B)`), Ar() && (yield Y9(o, c)), yield X9(o, c), Nr("Cache restored successfully"), u.matchedKey;
 		} catch (e) {
 			let t = e;
-			if (t.name === Z9.name) throw e;
+			if (t.name === $9.name) throw e;
 			t instanceof An && typeof t.statusCode == "number" && t.statusCode >= 500 ? jr(`Failed to restore: ${e.message}`) : Mr(`Failed to restore: ${e.message}`);
 		} finally {
 			try {
@@ -38526,26 +38663,26 @@ function sS(e, t, n, r) {
 		}
 	});
 }
-function cS(e, t, n) {
-	return X9(this, arguments, void 0, function* (e, t, n, r = !1) {
-		let i = b5();
-		z(`Cache service version: ${i}`), rS(e), iS(t);
-		let a = S5();
-		return w5(a) ? i === "v2" ? yield uS(e, t, n, r) : yield lS(e, t, n, r) : (Nr(`Cache save skipped: the effective cache-mode '${a}' does not permit writes.`), z(`Skipped save for paths [${e.join(", ")}] with key '${t}'.`), -1);
+function uS(e, t, n) {
+	return Q9(this, arguments, void 0, function* (e, t, n, r = !1) {
+		let i = S5();
+		z(`Cache service version: ${i}`), aS(e), oS(t);
+		let a = w5();
+		return E5(a) ? i === "v2" ? yield fS(e, t, n, r) : yield dS(e, t, n, r) : (Nr(`Cache save skipped: the effective cache-mode '${a}' does not permit writes.`), z(`Skipped save for paths [${e.join(", ")}] with key '${t}'.`), -1);
 	});
 }
-function lS(e, t, n) {
-	return X9(this, arguments, void 0, function* (e, t, n, r = !1) {
+function dS(e, t, n) {
+	return Q9(this, arguments, void 0, function* (e, t, n, r = !1) {
 		let i = yield hl(), a = -1, o = yield fl(e);
 		if (z("Cache Paths:"), z(`${JSON.stringify(o)}`), o.length === 0) throw Error("Path Validation Error: Path(s) specified in the action for caching do(es) not exist, hence no cache is being saved.");
 		let s = yield ul(), c = g.join(s, gl(i));
 		z(`Archive Path: ${c}`);
 		try {
-			yield Y9(s, o, i), Ar() && (yield q9(c, i));
+			yield Z9(s, o, i), Ar() && (yield Y9(c, i));
 			let l = dl(c);
-			if (z(`File Size: ${l}`), l > 0x280000000 && !y5()) throw Error(`Cache size of ~${Math.round(l / 1048576)} MB (${l} B) is over the 10GB limit, not saving cache.`);
+			if (z(`File Size: ${l}`), l > 0x280000000 && !x5()) throw Error(`Cache size of ~${Math.round(l / 1048576)} MB (${l} B) is over the 10GB limit, not saving cache.`);
 			z("Reserving Cache");
-			let u = yield r7(t, e, {
+			let u = yield a7(t, e, {
 				compressionMethod: i,
 				enableCrossOsArchive: r,
 				cacheSize: l
@@ -38554,13 +38691,13 @@ function lS(e, t, n) {
 			else if (u?.statusCode === 400) throw Error(u?.error?.message ?? `Cache size of ~${Math.round(l / 1048576)} MB (${l} B) is over the data cap limit, not saving cache.`);
 			else {
 				let e = u?.error?.message;
-				throw e?.startsWith("cache write denied:") ? new $9(`Unable to reserve cache with key ${t}. More details: ${e}`) : new Q9(`Unable to reserve cache with key ${t}, another job may be creating this cache. More details: ${u?.error?.message}`);
+				throw e?.startsWith("cache write denied:") ? new tS(`Unable to reserve cache with key ${t}. More details: ${e}`) : new eS(`Unable to reserve cache with key ${t}, another job may be creating this cache. More details: ${u?.error?.message}`);
 			}
-			z(`Saving Cache (ID: ${a})`), yield c7(a, c, "", n);
+			z(`Saving Cache (ID: ${a})`), yield u7(a, c, "", n);
 		} catch (e) {
 			let t = e;
-			if (t.name === Z9.name) throw e;
-			t.name === Q9.name ? Nr(`Failed to save: ${t.message}`) : t instanceof An && typeof t.statusCode == "number" && t.statusCode >= 500 ? jr(`Failed to save: ${t.message}`) : Mr(`Failed to save: ${t.message}`);
+			if (t.name === $9.name) throw e;
+			t.name === eS.name ? Nr(`Failed to save: ${t.message}`) : t instanceof An && typeof t.statusCode == "number" && t.statusCode >= 500 ? jr(`Failed to save: ${t.message}`) : Mr(`Failed to save: ${t.message}`);
 		} finally {
 			try {
 				yield pl(c);
@@ -38571,19 +38708,19 @@ function lS(e, t, n) {
 		return a;
 	});
 }
-function uS(e, t, n) {
-	return X9(this, arguments, void 0, function* (e, t, n, r = !1) {
+function fS(e, t, n) {
+	return Q9(this, arguments, void 0, function* (e, t, n, r = !1) {
 		n = Object.assign(Object.assign({}, n), {
 			uploadChunkSize: 67108864,
 			uploadConcurrency: 8,
 			useAzureSdk: !0
 		});
-		let i = yield hl(), a = F9(), o = -1, s = yield fl(e);
+		let i = yield hl(), a = L9(), o = -1, s = yield fl(e);
 		if (z("Cache Paths:"), z(`${JSON.stringify(s)}`), s.length === 0) throw Error("Path Validation Error: Path(s) specified in the action for caching do(es) not exist, hence no cache is being saved.");
 		let c = yield ul(), l = g.join(c, gl(i));
 		z(`Archive Path: ${l}`);
 		try {
-			yield Y9(c, s, i), Ar() && (yield q9(l, i));
+			yield Z9(c, s, i), Ar() && (yield Y9(l, i));
 			let u = dl(l);
 			z(`File Size: ${u}`), n.archiveSizeBytes = u, z("Reserving Cache");
 			let d = yl(e, i, r), f = {
@@ -38597,20 +38734,20 @@ function uS(e, t, n) {
 			} catch (e) {
 				z(`Failed to reserve cache: ${e}`);
 				let n = e?.message ?? "";
-				throw n.startsWith("cache write denied:") ? new $9(`Unable to reserve cache with key ${t}. More details: ${n}`) : new Q9(`Unable to reserve cache with key ${t}, another job may be creating this cache.`);
+				throw n.startsWith("cache write denied:") ? new tS(`Unable to reserve cache with key ${t}. More details: ${n}`) : new eS(`Unable to reserve cache with key ${t}, another job may be creating this cache.`);
 			}
-			z(`Attempting to upload cache located at: ${l}`), yield c7(o, l, p, n);
+			z(`Attempting to upload cache located at: ${l}`), yield u7(o, l, p, n);
 			let m = {
 				key: t,
 				version: d,
 				sizeBytes: `${u}`
 			}, h = yield a.FinalizeCacheEntryUpload(m);
-			if (z(`FinalizeCacheEntryUploadResponse: ${h.ok}`), !h.ok) throw h.message ? new nS(h.message) : Error(`Unable to finalize cache with key ${t}, another job may be finalizing this cache.`);
+			if (z(`FinalizeCacheEntryUploadResponse: ${h.ok}`), !h.ok) throw h.message ? new iS(h.message) : Error(`Unable to finalize cache with key ${t}, another job may be finalizing this cache.`);
 			o = parseInt(h.entryId);
 		} catch (e) {
 			let t = e;
-			if (t.name === Z9.name) throw e;
-			t.name === Q9.name ? Nr(`Failed to save: ${t.message}`) : t.name === nS.name ? Mr(t.message) : t instanceof An && typeof t.statusCode == "number" && t.statusCode >= 500 ? jr(`Failed to save: ${t.message}`) : Mr(`Failed to save: ${t.message}`);
+			if (t.name === $9.name) throw e;
+			t.name === eS.name ? Nr(`Failed to save: ${t.message}`) : t.name === iS.name ? Mr(t.message) : t instanceof An && typeof t.statusCode == "number" && t.statusCode >= 500 ? jr(`Failed to save: ${t.message}`) : Mr(`Failed to save: ${t.message}`);
 		} finally {
 			try {
 				yield pl(l);
@@ -38621,36 +38758,36 @@ function uS(e, t, n) {
 		return o;
 	});
 }
-var dS = "version", fS = "edition", pS = "architecture", mS = "platform", hS = "email", gS = "token", _S = "i-agree-to-the-eula", vS = "max-auth-attempts", yS = "clean-old-cached-versions", bS = "version", xS = "path", SS = "flyway", CS = "setup-flyway-action", wS = "setup-flyway", TS = "https://download.red-gate.com/maven/release/com/redgate/flyway/flyway-commandline", ES = `${TS}/maven-metadata.xml`, DS = (e, t, n) => `${wS}-${t}-${n}-${e}`, OS = (e) => {
+var pS = "version", mS = "edition", hS = "architecture", gS = "platform", _S = "email", vS = "token", yS = "i-agree-to-the-eula", bS = "max-auth-attempts", xS = "clean-old-cached-versions", SS = "version", CS = "path", wS = "flyway", TS = "setup-flyway-action", ES = "setup-flyway", DS = "https://download.red-gate.com/maven/release/com/redgate/flyway/flyway-commandline", OS = `${DS}/maven-metadata.xml`, kS = (e, t, n) => `${ES}-${t}-${n}-${e}`, AS = (e) => {
 	let t = process.env.RUNNER_TOOL_CACHE ?? "";
-	return g.join(t, SS, e);
-}, kS = async (e, t, n) => {
-	let r = DS(e, t, n), i = OS(e);
+	return g.join(t, wS, e);
+}, jS = async (e, t, n) => {
+	let r = kS(e, t, n), i = AS(e);
 	try {
-		return await aS([i], r) ? (z(`Restored Flyway ${e} from GitHub Actions cache`), !0) : (z("GitHub Actions cache miss"), !1);
+		return await sS([i], r) ? (z(`Restored Flyway ${e} from GitHub Actions cache`), !0) : (z("GitHub Actions cache miss"), !1);
 	} catch (e) {
 		return z(`Failed to restore from cache: ${e instanceof Error ? e.message : String(e)}`), !1;
 	}
-}, AS = async (e, t, n) => {
-	let r = DS(e, t, n), i = OS(e);
+}, MS = async (e, t, n) => {
+	let r = kS(e, t, n), i = AS(e);
 	try {
-		await cS([i], r), z(`Saved Flyway ${e} to GitHub Actions cache`);
+		await uS([i], r), z(`Saved Flyway ${e} to GitHub Actions cache`);
 	} catch (e) {
-		e instanceof Q9 ? z(`Cache entry already exists for key: ${r}`) : z(`Failed to save to cache: ${e instanceof Error ? e.message : String(e)}`);
+		e instanceof eS ? z(`Cache entry already exists for key: ${r}`) : z(`Failed to save to cache: ${e instanceof Error ? e.message : String(e)}`);
 	}
-}, jS = /* @__PURE__ */ function(e) {
+}, NS = /* @__PURE__ */ function(e) {
 	return e.X64 = "x64", e.ARM64 = "arm64", e.JAVA = "java", e;
-}(jS || {}), MS = /* @__PURE__ */ function(e) {
+}(NS || {}), PS = /* @__PURE__ */ function(e) {
 	return e.COMMUNITY = "community", e.TEAMS = "teams", e.ENTERPRISE = "enterprise", e;
-}(MS || {}), NS = /* @__PURE__ */ function(e) {
+}(PS || {}), FS = /* @__PURE__ */ function(e) {
 	return e.WINDOWS = "windows", e.MACOSX = "macosx", e.LINUX = "linux", e.LINUX_ALPINE = "linux-alpine", e;
-}(NS || {}), PS = () => {
-	let e = Dr(dS, { required: !0 }), t = FS(fS, MS), n = IS(pS, jS, RS), r = IS(mS, NS, LS);
+}(FS || {}), IS = () => {
+	let e = Dr(pS, { required: !0 }), t = LS(mS, PS), n = RS(hS, NS, BS), r = RS(gS, FS, zS);
 	z(`Inputs: version: ${e}, architecture: ${n}, platform: ${r}`);
-	let i = Dr(hS), a = i?.trim() ? i.trim() : void 0, o = Dr(gS), s = o?.trim() ? o.trim() : void 0, c = Dr(_S, { required: !0 }).trim().toLowerCase() === "true", l = Dr(vS), u = l?.trim() ? parseInt(l.trim(), 10) : 2;
+	let i = Dr(_S), a = i?.trim() ? i.trim() : void 0, o = Dr(vS), s = o?.trim() ? o.trim() : void 0, c = Dr(yS, { required: !0 }).trim().toLowerCase() === "true", l = Dr(bS), u = l?.trim() ? parseInt(l.trim(), 10) : 2;
 	if (isNaN(u) || u < 1) throw Error(`Invalid value '${l}' for input 'max-auth-attempts'. Must be a positive integer.`);
-	let d = Dr(yS)?.trim().toLowerCase() !== "false";
-	if (!zS(r, n)) throw Error(`Unsupported platform: ${r}-${n}`);
+	let d = Dr(xS)?.trim().toLowerCase() !== "false";
+	if (!VS(r, n)) throw Error(`Unsupported platform: ${r}-${n}`);
 	return {
 		versionSpec: e,
 		edition: t,
@@ -38662,20 +38799,20 @@ var dS = "version", fS = "edition", pS = "architecture", mS = "platform", hS = "
 		maxAuthAttempts: u,
 		cleanOldCachedVersions: d
 	};
-}, FS = (e, t) => {
+}, LS = (e, t) => {
 	let n = Dr(e, { required: !0 }), r = t[n.toUpperCase()];
 	if (!r) {
 		let r = Object.values(t).join(", ");
 		throw Error(`Invalid value '${n}' for input '${e}'. Allowed values: ${r}`);
 	}
 	return r;
-}, IS = (e, t, n) => {
+}, RS = (e, t, n) => {
 	let r = Dr(e);
 	if (r == null || r.trim().length === 0) return n();
 	let i = t[r.toUpperCase()];
 	if (!i) throw Error(`Unrecognized input value: ${r}`);
 	return i;
-}, LS = () => {
+}, zS = () => {
 	let e = process.platform;
 	switch (e) {
 		case "darwin": return "macosx";
@@ -38683,7 +38820,7 @@ var dS = "version", fS = "edition", pS = "architecture", mS = "platform", hS = "
 		case "linux": return "linux";
 		default: throw Error(`Unsupported platform: ${e}`);
 	}
-}, RS = () => {
+}, BS = () => {
 	let e = n.arch();
 	switch (e) {
 		case "x64":
@@ -38691,7 +38828,7 @@ var dS = "version", fS = "edition", pS = "architecture", mS = "platform", hS = "
 		case "arm64": return "arm64";
 		default: throw Error(`Unsupported architecture: ${e}`);
 	}
-}, zS = (e, t) => {
+}, VS = (e, t) => {
 	let n = `${e}-${t}`;
 	return t == "java" || [
 		"windows-x64",
@@ -38700,8 +38837,8 @@ var dS = "version", fS = "edition", pS = "architecture", mS = "platform", hS = "
 		"macosx-x64",
 		"linux-alpine-x64"
 	].includes(n);
-}, BS = /* @__PURE__ */ RegExp("^[:A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD][:A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040]*$");
-function VS(e, t) {
+}, HS = /* @__PURE__ */ RegExp("^[:A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD][:A-Za-z_\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C-\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040]*$");
+function US(e, t) {
 	let n = [], r = t.exec(e);
 	for (; r;) {
 		let i = [];
@@ -38712,13 +38849,13 @@ function VS(e, t) {
 	}
 	return n;
 }
-var HS = function(e) {
-	return BS.exec(e) != null;
+var WS = function(e) {
+	return HS.exec(e) != null;
 };
-function US(e) {
+function GS(e) {
 	return e !== void 0;
 }
-var WS = [
+var KS = [
 	"hasOwnProperty",
 	"toString",
 	"valueOf",
@@ -38726,24 +38863,24 @@ var WS = [
 	"__defineSetter__",
 	"__lookupGetter__",
 	"__lookupSetter__"
-], GS = [
+], qS = [
 	"__proto__",
 	"constructor",
 	"prototype"
-], KS = {
+], JS = {
 	allowBooleanAttributes: !1,
 	unpairedTags: []
 };
-function qS(e, t) {
-	t = Object.assign({}, KS, t);
+function YS(e, t) {
+	t = Object.assign({}, JS, t);
 	let n = [], r = !1, i = !1;
 	e[0] === "﻿" && (e = e.substr(1));
 	for (let a = 0; a < e.length; a++) if (e[a] === "<" && e[a + 1] === "?") {
-		if (a += 2, a = YS(e, a), a.err) return a;
+		if (a += 2, a = ZS(e, a), a.err) return a;
 	} else if (e[a] === "<") {
 		let o = a;
 		if (a++, e[a] === "!") {
-			a = XS(e, a);
+			a = QS(e, a);
 			continue;
 		}
 		{
@@ -38751,35 +38888,35 @@ function qS(e, t) {
 			e[a] === "/" && (s = !0, a++);
 			let c = "";
 			for (; a < e.length && e[a] !== ">" && e[a] !== " " && e[a] !== "	" && e[a] !== "\n" && e[a] !== "\r"; a++) c += e[a];
-			if (c = c.trim(), c[c.length - 1] === "/" && (c = c.substring(0, c.length - 1), a--), !oC(c)) {
+			if (c = c.trim(), c[c.length - 1] === "/" && (c = c.substring(0, c.length - 1), a--), !cC(c)) {
 				let t;
-				return t = c.trim().length === 0 ? "Invalid space after '<'." : "Tag '" + c + "' is an invalid name.", iC("InvalidTag", t, sC(e, a));
+				return t = c.trim().length === 0 ? "Invalid space after '<'." : "Tag '" + c + "' is an invalid name.", oC("InvalidTag", t, lC(e, a));
 			}
-			let l = $S(e, a);
-			if (l === !1) return iC("InvalidAttr", "Attributes for '" + c + "' have open quote.", sC(e, a));
+			let l = tC(e, a);
+			if (l === !1) return oC("InvalidAttr", "Attributes for '" + c + "' have open quote.", lC(e, a));
 			let u = l.value;
 			if (a = l.index, u[u.length - 1] === "/") {
 				let n = a - u.length;
 				u = u.substring(0, u.length - 1);
-				let i = tC(u, t);
+				let i = rC(u, t);
 				if (i === !0) r = !0;
-				else return iC(i.err.code, i.err.msg, sC(e, n + i.err.line));
+				else return oC(i.err.code, i.err.msg, lC(e, n + i.err.line));
 			} else if (s) {
-				if (!l.tagClosed) return iC("InvalidTag", "Closing tag '" + c + "' doesn't have proper closing.", sC(e, a));
-				if (u.trim().length > 0) return iC("InvalidTag", "Closing tag '" + c + "' can't have attributes or invalid starting.", sC(e, o));
-				if (n.length === 0) return iC("InvalidTag", "Closing tag '" + c + "' has not been opened.", sC(e, o));
+				if (!l.tagClosed) return oC("InvalidTag", "Closing tag '" + c + "' doesn't have proper closing.", lC(e, a));
+				if (u.trim().length > 0) return oC("InvalidTag", "Closing tag '" + c + "' can't have attributes or invalid starting.", lC(e, o));
+				if (n.length === 0) return oC("InvalidTag", "Closing tag '" + c + "' has not been opened.", lC(e, o));
 				{
 					let t = n.pop();
 					if (c !== t.tagName) {
-						let n = sC(e, t.tagStartPos);
-						return iC("InvalidTag", "Expected closing tag '" + t.tagName + "' (opened in line " + n.line + ", col " + n.col + ") instead of closing tag '" + c + "'.", sC(e, o));
+						let n = lC(e, t.tagStartPos);
+						return oC("InvalidTag", "Expected closing tag '" + t.tagName + "' (opened in line " + n.line + ", col " + n.col + ") instead of closing tag '" + c + "'.", lC(e, o));
 					}
 					n.length == 0 && (i = !0);
 				}
 			} else {
-				let s = tC(u, t);
-				if (s !== !0) return iC(s.err.code, s.err.msg, sC(e, a - u.length + s.err.line));
-				if (i === !0) return iC("InvalidXml", "Multiple possible root nodes found.", sC(e, a));
+				let s = rC(u, t);
+				if (s !== !0) return oC(s.err.code, s.err.msg, lC(e, a - u.length + s.err.line));
+				if (i === !0) return oC("InvalidXml", "Multiple possible root nodes found.", lC(e, a));
 				t.unpairedTags.indexOf(c) !== -1 || n.push({
 					tagName: c,
 					tagStartPos: o
@@ -38787,36 +38924,36 @@ function qS(e, t) {
 			}
 			for (a++; a < e.length; a++) if (e[a] === "<") {
 				if (e[a + 1] === "!") {
-					a++, a = XS(e, a);
+					a++, a = QS(e, a);
 					continue;
 				}
 				if (e[a + 1] === "?") {
-					if (a = YS(e, ++a), a.err) return a;
+					if (a = ZS(e, ++a), a.err) return a;
 				} else break;
 			} else if (e[a] === "&") {
-				let t = rC(e, a);
-				if (t == -1) return iC("InvalidChar", "char '&' is not expected.", sC(e, a));
+				let t = aC(e, a);
+				if (t == -1) return oC("InvalidChar", "char '&' is not expected.", lC(e, a));
 				a = t;
-			} else if (i === !0 && !JS(e[a])) return iC("InvalidXml", "Extra text at the end", sC(e, a));
+			} else if (i === !0 && !XS(e[a])) return oC("InvalidXml", "Extra text at the end", lC(e, a));
 			e[a] === "<" && a--;
 		}
 	} else {
-		if (JS(e[a])) continue;
-		return iC("InvalidChar", "char '" + e[a] + "' is not expected.", sC(e, a));
+		if (XS(e[a])) continue;
+		return oC("InvalidChar", "char '" + e[a] + "' is not expected.", lC(e, a));
 	}
-	return r ? n.length == 1 ? iC("InvalidTag", "Unclosed tag '" + n[0].tagName + "'.", sC(e, n[0].tagStartPos)) : n.length > 0 ? iC("InvalidXml", "Invalid '" + JSON.stringify(n.map((e) => e.tagName), null, 4).replace(/\r?\n/g, "") + "' found.", {
+	return r ? n.length == 1 ? oC("InvalidTag", "Unclosed tag '" + n[0].tagName + "'.", lC(e, n[0].tagStartPos)) : n.length > 0 ? oC("InvalidXml", "Invalid '" + JSON.stringify(n.map((e) => e.tagName), null, 4).replace(/\r?\n/g, "") + "' found.", {
 		line: 1,
 		col: 1
-	}) : !0 : iC("InvalidXml", "Start tag expected.", 1);
+	}) : !0 : oC("InvalidXml", "Start tag expected.", 1);
 }
-function JS(e) {
+function XS(e) {
 	return e === " " || e === "	" || e === "\n" || e === "\r";
 }
-function YS(e, t) {
+function ZS(e, t) {
 	let n = t;
 	for (; t < e.length; t++) if (e[t] == "?" || e[t] == " ") {
 		let r = e.substr(n, t - n);
-		if (t > 5 && r === "xml") return iC("InvalidXml", "XML declaration allowed only at the start of the document.", sC(e, t));
+		if (t > 5 && r === "xml") return oC("InvalidXml", "XML declaration allowed only at the start of the document.", lC(e, t));
 		if (e[t] == "?" && e[t + 1] == ">") {
 			t++;
 			break;
@@ -38825,7 +38962,7 @@ function YS(e, t) {
 	}
 	return t;
 }
-function XS(e, t) {
+function QS(e, t) {
 	if (e.length > t + 5 && e[t + 1] === "-" && e[t + 2] === "-") {
 		for (t += 3; t < e.length; t++) if (e[t] === "-" && e[t + 1] === "-" && e[t + 2] === ">") {
 			t += 2;
@@ -38843,11 +38980,11 @@ function XS(e, t) {
 	}
 	return t;
 }
-var ZS = "\"", QS = "'";
-function $S(e, t) {
+var $S = "\"", eC = "'";
+function tC(e, t) {
 	let n = "", r = "", i = !1;
 	for (; t < e.length; t++) {
-		if (e[t] === ZS || e[t] === QS) r === "" ? r = e[t] : r !== e[t] || (r = "");
+		if (e[t] === $S || e[t] === eC) r === "" ? r = e[t] : r !== e[t] || (r = "");
 		else if (e[t] === ">" && r === "") {
 			i = !0;
 			break;
@@ -38860,23 +38997,23 @@ function $S(e, t) {
 		tagClosed: i
 	};
 }
-function eC(e) {
+function nC(e) {
 	let t = [], n = e.length, r = 0;
 	for (; r < n;) {
 		let i = r;
-		for (; r < n && JS(e[r]);) r++;
+		for (; r < n && XS(e[r]);) r++;
 		if (r >= n) break;
 		if (e[r] === "=") {
 			r++;
 			continue;
 		}
 		let a = e.slice(i, r), o = r;
-		for (; r < n && !JS(e[r]) && e[r] !== "=";) r++;
+		for (; r < n && !XS(e[r]) && e[r] !== "=";) r++;
 		let s = e.slice(o, r), c, l = r;
-		for (; l < n && JS(e[l]);) l++;
+		for (; l < n && XS(e[l]);) l++;
 		l < n && e[l] === "=" && (c = e.slice(r, l + 1), r = l + 1);
 		let u, d, f = r;
-		for (; f < n && JS(e[f]);) f++;
+		for (; f < n && XS(e[f]);) f++;
 		if (f < n && (e[f] === "\"" || e[f] === "'")) {
 			let t = f + 1, n = e.indexOf(e[f], t);
 			n !== -1 && (u = e[f], d = e.slice(t, n), r = n + 1);
@@ -38886,20 +39023,20 @@ function eC(e) {
 	}
 	return t;
 }
-function tC(e, t) {
-	let n = eC(e), r = {};
+function rC(e, t) {
+	let n = nC(e), r = {};
 	for (let e = 0; e < n.length; e++) {
-		if (n[e][1].length === 0) return iC("InvalidAttr", "Attribute '" + n[e][2] + "' has no space in starting.", cC(n[e]));
-		if (n[e][3] !== void 0 && n[e][4] === void 0) return iC("InvalidAttr", "Attribute '" + n[e][2] + "' is without value.", cC(n[e]));
-		if (n[e][3] === void 0 && !t.allowBooleanAttributes) return iC("InvalidAttr", "boolean attribute '" + n[e][2] + "' is not allowed.", cC(n[e]));
+		if (n[e][1].length === 0) return oC("InvalidAttr", "Attribute '" + n[e][2] + "' has no space in starting.", uC(n[e]));
+		if (n[e][3] !== void 0 && n[e][4] === void 0) return oC("InvalidAttr", "Attribute '" + n[e][2] + "' is without value.", uC(n[e]));
+		if (n[e][3] === void 0 && !t.allowBooleanAttributes) return oC("InvalidAttr", "boolean attribute '" + n[e][2] + "' is not allowed.", uC(n[e]));
 		let i = n[e][2];
-		if (!aC(i)) return iC("InvalidAttr", "Attribute '" + i + "' is an invalid name.", cC(n[e]));
+		if (!sC(i)) return oC("InvalidAttr", "Attribute '" + i + "' is an invalid name.", uC(n[e]));
 		if (!Object.prototype.hasOwnProperty.call(r, i)) r[i] = 1;
-		else return iC("InvalidAttr", "Attribute '" + i + "' is repeated.", cC(n[e]));
+		else return oC("InvalidAttr", "Attribute '" + i + "' is repeated.", uC(n[e]));
 	}
 	return !0;
 }
-function nC(e, t) {
+function iC(e, t) {
 	let n = /\d/;
 	for (e[t] === "x" && (t++, n = /[\da-fA-F]/); t < e.length; t++) {
 		if (e[t] === ";") return t;
@@ -38907,9 +39044,9 @@ function nC(e, t) {
 	}
 	return -1;
 }
-function rC(e, t) {
+function aC(e, t) {
 	if (t++, e[t] === ";") return -1;
-	if (e[t] === "#") return t++, nC(e, t);
+	if (e[t] === "#") return t++, iC(e, t);
 	let n = 0;
 	for (; t < e.length; t++, n++) if (!(e[t].match(/\w/) && n < 20)) {
 		if (e[t] === ";") break;
@@ -38917,7 +39054,7 @@ function rC(e, t) {
 	}
 	return t;
 }
-function iC(e, t, n) {
+function oC(e, t, n) {
 	return { err: {
 		code: e,
 		msg: t,
@@ -38925,23 +39062,23 @@ function iC(e, t, n) {
 		col: n.col
 	} };
 }
-function aC(e) {
-	return HS(e);
+function sC(e) {
+	return WS(e);
 }
-function oC(e) {
-	return HS(e);
+function cC(e) {
+	return WS(e);
 }
-function sC(e, t) {
+function lC(e, t) {
 	let n = e.substring(0, t).split(/\r?\n/);
 	return {
 		line: n.length,
 		col: n[n.length - 1].length + 1
 	};
 }
-function cC(e) {
+function uC(e) {
 	return e.startIndex + e[1].length;
 }
-var lC = (e) => WS.includes(e) ? "__" + e : e, uC = {
+var dC = (e) => KS.includes(e) ? "__" + e : e, fC = {
 	preserveOrder: !1,
 	attributeNamePrefix: "@_",
 	attributesGroupName: !1,
@@ -38984,14 +39121,14 @@ var lC = (e) => WS.includes(e) ? "__" + e : e, uC = {
 	maxNestedTags: 100,
 	strictReservedNames: !0,
 	jPath: !0,
-	onDangerousProperty: lC
+	onDangerousProperty: dC
 };
-function dC(e, t) {
+function pC(e, t) {
 	if (typeof e != "string") return;
 	let n = e.toLowerCase();
-	if (WS.some((e) => n === e.toLowerCase()) || GS.some((e) => n === e.toLowerCase())) throw Error(`[SECURITY] Invalid ${t}: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`);
+	if (KS.some((e) => n === e.toLowerCase()) || qS.some((e) => n === e.toLowerCase())) throw Error(`[SECURITY] Invalid ${t}: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`);
 }
-function fC(e, t) {
+function mC(e, t) {
 	return typeof e == "boolean" ? {
 		enabled: e,
 		maxEntitySize: 1e4,
@@ -39012,10 +39149,10 @@ function fC(e, t) {
 		allowedTags: e.allowedTags ?? null,
 		tagFilter: e.tagFilter ?? null,
 		appliesTo: e.appliesTo ?? "all"
-	} : fC(!0);
+	} : mC(!0);
 }
-var pC = function(e) {
-	let t = Object.assign({}, uC, e), n = [
+var hC = function(e) {
+	let t = Object.assign({}, fC, e), n = [
 		{
 			value: t.attributeNamePrefix,
 			name: "attributeNamePrefix"
@@ -39037,9 +39174,9 @@ var pC = function(e) {
 			name: "commentPropName"
 		}
 	];
-	for (let { value: e, name: t } of n) e && dC(e, t);
-	return t.onDangerousProperty === null && (t.onDangerousProperty = lC), t.processEntities = fC(t.processEntities, t.htmlEntities), t.unpairedTagsSet = new Set(t.unpairedTags), t.stopNodes && Array.isArray(t.stopNodes) && (t.stopNodes = t.stopNodes.map((e) => typeof e == "string" && e.startsWith("*.") ? ".." + e.substring(2) : e)), t;
-}, mC = typeof Symbol == "function" ? Symbol("XML Node Metadata") : "@@xmlMetadata", hC = class {
+	for (let { value: e, name: t } of n) e && pC(e, t);
+	return t.onDangerousProperty === null && (t.onDangerousProperty = dC), t.processEntities = mC(t.processEntities, t.htmlEntities), t.unpairedTagsSet = new Set(t.unpairedTags), t.stopNodes && Array.isArray(t.stopNodes) && (t.stopNodes = t.stopNodes.map((e) => typeof e == "string" && e.startsWith("*.") ? ".." + e.substring(2) : e)), t;
+}, gC = typeof Symbol == "function" ? Symbol("XML Node Metadata") : "@@xmlMetadata", _C = class {
 	constructor(e) {
 		this.tagname = e, this.child = [], this[":@"] = Object.create(null);
 	}
@@ -39053,16 +39190,16 @@ var pC = function(e) {
 		}) : this.child.push({ [e.tagname]: e.child }), this.addStartIndex(t);
 	}
 	addStartIndex(e) {
-		e !== void 0 && (this.child[this.child.length - 1][mC] = { startIndex: e });
+		e !== void 0 && (this.child[this.child.length - 1][gC] = { startIndex: e });
 	}
 	addEndIndex(e) {
 		let t = this.child[this.child.length - 1];
-		t !== void 0 && t[mC] !== void 0 && t[mC].endIndex === void 0 && (t[mC].endIndex = e);
+		t !== void 0 && t[gC] !== void 0 && t[gC].endIndex === void 0 && (t[gC].endIndex = e);
 	}
 	static getMetaDataSymbol() {
-		return mC;
+		return gC;
 	}
-}, gC = class {
+}, vC = class {
 	constructor(e, t) {
 		this.suppressValidationErr = !e, this.options = e, this.xmlVersion = t || 1;
 	}
@@ -39077,23 +39214,23 @@ var pC = function(e) {
 			for (; t < e.length; t++) if (s !== null) e[t] === s && (s = null), c += e[t];
 			else if (!a && !o && (e[t] === "\"" || e[t] === "'")) s = e[t], c += e[t];
 			else if (e[t] === "<" && !o) {
-				if (a && vC(e, "!ENTITY", t)) {
+				if (a && bC(e, "!ENTITY", t)) {
 					t += 7;
 					let i, a;
 					if ([i, a, t] = this.readEntityExp(e, t + 1, this.suppressValidationErr), a.indexOf("&") === -1) {
 						if (this.options.enabled !== !1 && this.options.maxEntityCount != null && r >= this.options.maxEntityCount) throw Error(`Entity count (${r + 1}) exceeds maximum allowed (${this.options.maxEntityCount})`);
 						n[i] = a, r++;
 					}
-				} else if (a && vC(e, "!ELEMENT", t)) {
+				} else if (a && bC(e, "!ELEMENT", t)) {
 					t += 8;
 					let { index: n } = this.readElementExp(e, t + 1);
 					t = n;
-				} else if (a && vC(e, "!ATTLIST", t)) t += 8;
-				else if (a && vC(e, "!NOTATION", t)) {
+				} else if (a && bC(e, "!ATTLIST", t)) t += 8;
+				else if (a && bC(e, "!NOTATION", t)) {
 					t += 9;
 					let { index: n } = this.readNotationExp(e, t + 1, this.suppressValidationErr);
 					t = n;
-				} else if (vC(e, "!--", t)) o = !0;
+				} else if (bC(e, "!--", t)) o = !0;
 				else throw Error("Invalid DOCTYPE");
 				i++, c = "";
 			} else if (e[t] === ">") {
@@ -39107,11 +39244,11 @@ var pC = function(e) {
 		};
 	}
 	readEntityExp(e, t) {
-		t = _C(e, t);
+		t = yC(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]) && e[t] !== "\"" && e[t] !== "'";) t++;
 		let r = e.substring(n, t);
-		if (yC(r, { xmlVersion: this.xmlVersion }), t = _C(e, t), !this.suppressValidationErr) {
+		if (xC(r, { xmlVersion: this.xmlVersion }), t = yC(e, t), !this.suppressValidationErr) {
 			if (e.substring(t, t + 6).toUpperCase() === "SYSTEM") throw Error("External entities are not supported");
 			if (e[t] === "%") throw Error("Parameter entities are not supported");
 		}
@@ -39124,16 +39261,16 @@ var pC = function(e) {
 		];
 	}
 	readNotationExp(e, t) {
-		t = _C(e, t);
+		t = yC(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]);) t++;
 		let r = e.substring(n, t);
-		!this.suppressValidationErr && yC(r, { xmlVersion: this.xmlVersion }), t = _C(e, t);
+		!this.suppressValidationErr && xC(r, { xmlVersion: this.xmlVersion }), t = yC(e, t);
 		let i = e.substring(t, t + 6).toUpperCase();
 		if (!this.suppressValidationErr && i !== "SYSTEM" && i !== "PUBLIC") throw Error(`Expected SYSTEM or PUBLIC, found "${i}"`);
-		t += i.length, t = _C(e, t);
+		t += i.length, t = yC(e, t);
 		let a = null, o = null;
-		if (i === "PUBLIC") [t, a] = this.readIdentifierVal(e, t, "publicIdentifier"), t = _C(e, t), (e[t] === "\"" || e[t] === "'") && ([t, o] = this.readIdentifierVal(e, t, "systemIdentifier"));
+		if (i === "PUBLIC") [t, a] = this.readIdentifierVal(e, t, "publicIdentifier"), t = yC(e, t), (e[t] === "\"" || e[t] === "'") && ([t, o] = this.readIdentifierVal(e, t, "systemIdentifier"));
 		else if (i === "SYSTEM" && ([t, o] = this.readIdentifierVal(e, t, "systemIdentifier"), !this.suppressValidationErr && !o)) throw Error("Missing mandatory system identifier for SYSTEM notation");
 		return {
 			notationName: r,
@@ -39152,15 +39289,15 @@ var pC = function(e) {
 		return t++, [t, r];
 	}
 	readElementExp(e, t) {
-		t = _C(e, t);
+		t = yC(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]);) t++;
 		let r = e.substring(n, t);
-		if (!this.suppressValidationErr && !mg(r, { xmlVersion: this.xmlVersion })) throw Error(`Invalid element name: "${r}"`);
-		t = _C(e, t);
+		if (!this.suppressValidationErr && !gg(r, { xmlVersion: this.xmlVersion })) throw Error(`Invalid element name: "${r}"`);
+		t = yC(e, t);
 		let i = "";
-		if (e[t] === "E" && vC(e, "MPTY", t)) t += 4;
-		else if (e[t] === "A" && vC(e, "NY", t)) t += 2;
+		if (e[t] === "E" && bC(e, "MPTY", t)) t += 4;
+		else if (e[t] === "A" && bC(e, "NY", t)) t += 2;
 		else if (e[t] === "(") {
 			t++;
 			let n = t;
@@ -39174,25 +39311,25 @@ var pC = function(e) {
 		};
 	}
 	readAttlistExp(e, t) {
-		t = _C(e, t);
+		t = yC(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]);) t++;
 		let r = e.substring(n, t);
-		for (yC(r, { xmlVersion: this.xmlVersion }), t = _C(e, t), n = t; t < e.length && !/\s/.test(e[t]);) t++;
+		for (xC(r, { xmlVersion: this.xmlVersion }), t = yC(e, t), n = t; t < e.length && !/\s/.test(e[t]);) t++;
 		let i = e.substring(n, t);
-		if (!yC(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid attribute name: "${i}"`);
-		t = _C(e, t);
+		if (!xC(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid attribute name: "${i}"`);
+		t = yC(e, t);
 		let a = "";
 		if (e.substring(t, t + 8).toUpperCase() === "NOTATION") {
-			if (a = "NOTATION", t += 8, t = _C(e, t), e[t] !== "(") throw Error(`Expected '(', found "${e[t]}"`);
+			if (a = "NOTATION", t += 8, t = yC(e, t), e[t] !== "(") throw Error(`Expected '(', found "${e[t]}"`);
 			t++;
 			let n = [];
 			for (; t < e.length && e[t] !== ")";) {
 				let r = t;
 				for (; t < e.length && e[t] !== "|" && e[t] !== ")";) t++;
 				let i = e.substring(r, t);
-				if (i = i.trim(), !yC(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid notation name: "${i}"`);
-				n.push(i), e[t] === "|" && (t++, t = _C(e, t));
+				if (i = i.trim(), !xC(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid notation name: "${i}"`);
+				n.push(i), e[t] === "|" && (t++, t = yC(e, t));
 			}
 			if (e[t] !== ")") throw Error("Unterminated list of notations");
 			t++, a += " (" + n.join("|") + ")";
@@ -39210,7 +39347,7 @@ var pC = function(e) {
 				"NMTOKENS"
 			].includes(a.toUpperCase())) throw Error(`Invalid attribute type: "${a}"`);
 		}
-		t = _C(e, t);
+		t = yC(e, t);
 		let o = "";
 		return e.substring(t, t + 8).toUpperCase() === "#REQUIRED" ? (o = "#REQUIRED", t += 8) : e.substring(t, t + 7).toUpperCase() === "#IMPLIED" ? (o = "#IMPLIED", t += 7) : [t, o] = this.readIdentifierVal(e, t, "ATTLIST"), {
 			elementName: r,
@@ -39220,19 +39357,19 @@ var pC = function(e) {
 			index: t
 		};
 	}
-}, _C = (e, t) => {
+}, yC = (e, t) => {
 	for (; t < e.length && /\s/.test(e[t]);) t++;
 	return t;
 };
-function vC(e, t, n) {
+function bC(e, t, n) {
 	for (let r = 0; r < t.length; r++) if (t[r] !== e[n + r + 1]) return !1;
 	return !0;
 }
-function yC(e, t) {
-	if (mg(e, { xmlVersion: t })) return e;
+function xC(e, t) {
+	if (gg(e, { xmlVersion: t })) return e;
 	throw Error(`Invalid entity name ${e}`);
 }
-var bC = /^[-+]?0x[a-fA-F0-9]+$/, xC = /^0b[01]+$/, SC = /^0o[0-7]+$/, CC = /^([\-\+])?(0*)([0-9]*(\.[0-9]*)?)$/, wC = {
+var SC = /^[-+]?0x[a-fA-F0-9]+$/, CC = /^0b[01]+$/, wC = /^0o[0-7]+$/, TC = /^([\-\+])?(0*)([0-9]*(\.[0-9]*)?)$/, EC = {
 	hex: !0,
 	binary: !1,
 	octal: !1,
@@ -39242,23 +39379,23 @@ var bC = /^[-+]?0x[a-fA-F0-9]+$/, xC = /^0b[01]+$/, SC = /^0o[0-7]+$/, CC = /^([
 	infinity: "original",
 	unicode: !1
 };
-function TC(e, t = {}) {
-	if (t = Object.assign({}, wC, t), !e || typeof e != "string") return e;
+function DC(e, t = {}) {
+	if (t = Object.assign({}, EC, t), !e || typeof e != "string") return e;
 	let n = e.trim();
 	if (n.length === 0 || t.skipLike !== void 0 && t.skipLike.test(n)) return e;
-	if (n === "0" || t.unicode && (n = Og(n), n === "0")) return 0;
-	if (t.hex && bC.test(n)) return kC(n, 16);
-	if (t.binary && xC.test(n)) return kC(n, 2);
-	if (t.octal && SC.test(n)) return kC(n, 8);
+	if (n === "0" || t.unicode && (n = Ag(n), n === "0")) return 0;
+	if (t.hex && SC.test(n)) return jC(n, 16);
+	if (t.binary && CC.test(n)) return jC(n, 2);
+	if (t.octal && wC.test(n)) return jC(n, 8);
 	if (!isFinite(n)) {
 		let r = Number(n);
-		return Number.isNaN(r) ? e : AC(e, r, t);
+		return Number.isNaN(r) ? e : MC(e, r, t);
 	}
-	if (n.includes("e") || n.includes("E")) return DC(e, n, t);
+	if (n.includes("e") || n.includes("E")) return kC(e, n, t);
 	{
-		let r = CC.exec(n);
+		let r = TC.exec(n);
 		if (r) {
-			let i = r[1] || "", a = r[2], o = OC(r[3]), s = i ? n[a.length + 1] === "." : n[a.length] === ".";
+			let i = r[1] || "", a = r[2], o = AC(r[3]), s = i ? n[a.length + 1] === "." : n[a.length] === ".";
 			if (!t.leadingZeros && (a.length > 1 || a.length === 1 && !s)) return e;
 			{
 				let r = Number(n), s = String(r);
@@ -39272,17 +39409,17 @@ function TC(e, t = {}) {
 		return e;
 	}
 }
-var EC = /^([-+])?(0*)(\d*(\.\d*)?[eE][-\+]?\d+)$/;
-function DC(e, t, n) {
+var OC = /^([-+])?(0*)(\d*(\.\d*)?[eE][-\+]?\d+)$/;
+function kC(e, t, n) {
 	if (!n.eNotation) return e;
-	let r = t.match(EC);
+	let r = t.match(OC);
 	if (r) {
 		let i = r[1] || "", a = r[3].indexOf("e") === -1 ? "E" : "e", o = r[2], s = i ? t[o.length + 1] === a : t[o.length] === a;
 		return o.length > 1 && s ? e : o.length === 1 && (r[3].startsWith(`.${a}`) || r[3][0] === a) ? Number(t) : o.length > 0 ? n.leadingZeros && !s ? Number(t) : e : Number(t);
 	}
 	return e;
 }
-function OC(e) {
+function AC(e) {
 	if (e && e.indexOf(".") !== -1) {
 		let t = e.length;
 		for (; t > 0 && e.charCodeAt(t - 1) === 48;) t--;
@@ -39290,14 +39427,14 @@ function OC(e) {
 	}
 	return e;
 }
-function kC(e, t) {
+function jC(e, t) {
 	let n = e.trim();
 	if ((t === 2 || t === 8) && (e = n.substring(2)), parseInt) return parseInt(e, t);
 	if (Number.parseInt) return Number.parseInt(e, t);
 	if (window && window.parseInt) return window.parseInt(e, t);
 	throw Error("parseInt, Number.parseInt, window.parseInt are not supported");
 }
-function AC(e, t, n) {
+function MC(e, t, n) {
 	let r = t === 1e400;
 	switch (n.infinity.toLowerCase()) {
 		case "null": return null;
@@ -39306,12 +39443,12 @@ function AC(e, t, n) {
 		default: return e;
 	}
 }
-function jC(e) {
+function NC(e) {
 	return typeof e == "function" ? e : Array.isArray(e) ? (t) => {
 		for (let n of e) if (typeof n == "string" && t === n || n instanceof RegExp && n.test(t)) return !0;
 	} : () => !1;
 }
-var MC = [
+var PC = [
 	{
 		id: "html-script-open",
 		description: "<script opening tag",
@@ -39397,7 +39534,7 @@ var MC = [
 		description: "<form tag — can be used for phishing / credential harvesting injection",
 		pattern: /<form[\s>/]/i
 	}
-], NC = [
+], FC = [
 	{
 		id: "xml-cdata-injection",
 		description: "CDATA section injection: <![CDATA[ breaks out of text node context",
@@ -39458,7 +39595,7 @@ var MC = [
 		description: "?> closes an enclosing processing instruction",
 		pattern: /\?>/
 	}
-], PC = [
+], IC = [
 	{
 		id: "svg-script-element",
 		description: "<script element inside SVG executes JavaScript",
@@ -39524,7 +39661,7 @@ var MC = [
 		description: "style= attribute containing javascript: (e.g. background:url(javascript:...))",
 		pattern: /style\s*=[\s\S]{0,60}javascript\s*:/i
 	}
-], FC = [
+], LC = [
 	{
 		id: "sql-block-comment-open",
 		description: "SQL block comment open: /* ... */ — unusual in legitimate user text",
@@ -39600,7 +39737,7 @@ var MC = [
 		description: "INFORMATION_SCHEMA — reconnaissance query for table/column enumeration",
 		pattern: /\bINFORMATION_SCHEMA\b/i
 	}
-], IC = [
+], RC = [
 	{
 		id: "shell-path-traversal-unix",
 		description: "Unix path traversal: ../  — climbing the directory tree",
@@ -39691,7 +39828,7 @@ var MC = [
 		description: "curl/wget with URL or flags — can exfiltrate data or download payloads",
 		pattern: /\b(?:curl|wget)\s+(?:https?:\/\/|ftp:\/\/|-)/i
 	}
-], LC = [
+], zC = [
 	{
 		id: "redos-nested-quantifier-plus",
 		description: "Nested + quantifier inside a group with outer quantifier: (a+)+, (.+b)*, etc.",
@@ -39732,71 +39869,71 @@ var MC = [
 		description: "Long alternation with many similar branches — polynomial backtracking risk",
 		pattern: /\([^)]{0,200}(?:\|[^|)]{0,50}){9,}\)/
 	}
-], RC = "[\"'\\s]*:", zC = [
+], BC = "[\"'\\s]*:", VC = [
 	{
 		id: "nosql-where-operator",
 		description: "$where — executes arbitrary JavaScript server-side in MongoDB",
-		pattern: RegExp(`\\$where${RC}`, "i")
+		pattern: RegExp(`\\$where${BC}`, "i")
 	},
 	{
 		id: "nosql-ne-operator",
 		description: "$ne — \"not equal\" operator used to bypass equality checks",
-		pattern: RegExp(`\\$ne${RC}`, "i")
+		pattern: RegExp(`\\$ne${BC}`, "i")
 	},
 	{
 		id: "nosql-gt-operator",
 		description: "$gt — \"greater than\" used to bypass password/value checks",
-		pattern: RegExp(`\\$gte?${RC}`, "i")
+		pattern: RegExp(`\\$gte?${BC}`, "i")
 	},
 	{
 		id: "nosql-lt-operator",
 		description: "$lt / $lte — \"less than\" bypass variants",
-		pattern: RegExp(`\\$lte?${RC}`, "i")
+		pattern: RegExp(`\\$lte?${BC}`, "i")
 	},
 	{
 		id: "nosql-regex-operator",
 		description: "$regex — can be used to extract data character by character (blind injection)",
-		pattern: RegExp(`\\$regex${RC}`, "i")
+		pattern: RegExp(`\\$regex${BC}`, "i")
 	},
 	{
 		id: "nosql-or-operator",
 		description: "$or — logical OR; used to create always-true conditions",
-		pattern: RegExp(`\\$or${RC}\\s*\\[`, "i")
+		pattern: RegExp(`\\$or${BC}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-and-operator",
 		description: "$and — logical AND operator injection",
-		pattern: RegExp(`\\$and${RC}\\s*\\[`, "i")
+		pattern: RegExp(`\\$and${BC}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-nor-operator",
 		description: "$nor — logical NOR operator injection",
-		pattern: RegExp(`\\$nor${RC}\\s*\\[`, "i")
+		pattern: RegExp(`\\$nor${BC}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-exists-operator",
 		description: "$exists — can enumerate fields to determine schema",
-		pattern: RegExp(`\\$exists${RC}`, "i")
+		pattern: RegExp(`\\$exists${BC}`, "i")
 	},
 	{
 		id: "nosql-in-operator",
 		description: "$in — matches any value in a list; can enumerate values",
-		pattern: RegExp(`\\$in${RC}\\s*\\[`, "i")
+		pattern: RegExp(`\\$in${BC}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-expr-operator",
 		description: "$expr — allows aggregation expressions in queries (MongoDB 3.6+)",
-		pattern: RegExp(`\\$expr${RC}`, "i")
+		pattern: RegExp(`\\$expr${BC}`, "i")
 	},
 	{
 		id: "nosql-function-operator",
 		description: "$function — executes arbitrary JavaScript in MongoDB 4.4+",
-		pattern: RegExp(`\\$function${RC}`, "i")
+		pattern: RegExp(`\\$function${BC}`, "i")
 	},
 	{
 		id: "nosql-accumulator-operator",
 		description: "$accumulator — custom aggregation with arbitrary JS execution",
-		pattern: RegExp(`\\$accumulator${RC}`, "i")
+		pattern: RegExp(`\\$accumulator${BC}`, "i")
 	},
 	{
 		id: "nosql-proto-pollution",
@@ -39813,7 +39950,7 @@ var MC = [
 		description: "[\"__proto__\"] — bracket-notation prototype pollution",
 		pattern: /\[["']__proto__["']\]/
 	}
-], BC = [
+], HC = [
 	{
 		id: "log-crlf-injection",
 		description: "CRLF injection: literal \\r or \\n embeds fake log lines",
@@ -39874,7 +40011,7 @@ var MC = [
 		description: "ANSI escape sequence: ESC[ — can manipulate terminal output when logs are tailed",
 		pattern: /\x1b\[/
 	}
-], VC = [
+], UC = [
 	{
 		id: "sql-line-comment",
 		description: "SQL line comment: -- followed by whitespace or end of string",
@@ -39890,33 +40027,33 @@ var MC = [
 		description: "Hex-encoded string injection: 0x41414141 style (MySQL)",
 		pattern: /\b0x[0-9a-f]{4,}/i
 	}
-], HC = [...FC, ...VC], UC = Object.freeze({
+], WC = [...LC, ...UC], GC = Object.freeze({
 	colon: ":",
 	Tab: "	",
 	NewLine: "\n"
-}), WC = /&(?:#[xX]0*([0-9a-fA-F]{1,6});?|#0*([0-9]{1,7});?|([a-zA-Z][a-zA-Z0-9]{1,15});)/g;
-function GC(e) {
-	return e.indexOf("&") === -1 ? e : e.replace(WC, (e, t, n, r) => {
-		if (r !== void 0) return Object.prototype.hasOwnProperty.call(UC, r) ? UC[r] : e;
+}), KC = /&(?:#[xX]0*([0-9a-fA-F]{1,6});?|#0*([0-9]{1,7});?|([a-zA-Z][a-zA-Z0-9]{1,15});)/g;
+function qC(e) {
+	return e.indexOf("&") === -1 ? e : e.replace(KC, (e, t, n, r) => {
+		if (r !== void 0) return Object.prototype.hasOwnProperty.call(GC, r) ? GC[r] : e;
 		let i = t === void 0 ? parseInt(n, 10) : parseInt(t, 16);
 		return !Number.isFinite(i) || i > 1114111 ? e : String.fromCodePoint(i);
 	});
 }
-MC.label = "HTML", NC.label = "XML", PC.label = "SVG", MC.decodeEntities = !0, NC.decodeEntities = !0, PC.decodeEntities = !0, FC.label = "SQL", HC.label = "SQL-STRICT", IC.label = "SHELL", LC.label = "REDOS", zC.label = "NOSQL", BC.label = "LOG", Object.freeze({
-	HTML: MC,
-	XML: NC,
-	SVG: PC,
-	SQL: FC,
-	"SQL-STRICT": HC,
-	SHELL: IC,
-	REDOS: LC,
-	NOSQL: zC,
-	LOG: BC
+PC.label = "HTML", FC.label = "XML", IC.label = "SVG", PC.decodeEntities = !0, FC.decodeEntities = !0, IC.decodeEntities = !0, LC.label = "SQL", WC.label = "SQL-STRICT", RC.label = "SHELL", zC.label = "REDOS", VC.label = "NOSQL", HC.label = "LOG", Object.freeze({
+	HTML: PC,
+	XML: FC,
+	SVG: IC,
+	SQL: LC,
+	"SQL-STRICT": WC,
+	SHELL: RC,
+	REDOS: zC,
+	NOSQL: VC,
+	LOG: HC
 });
-function KC(e) {
+function JC(e) {
 	if (typeof e != "string") throw TypeError(`is-unsafe: first argument must be a string, got ${typeof e}`);
 }
-function qC(e) {
+function YC(e) {
 	if (!(e instanceof RegExp)) {
 		if (Array.isArray(e)) {
 			if (e.length === 0) throw TypeError("is-unsafe: context must not be an empty array");
@@ -39926,7 +40063,7 @@ function qC(e) {
 		} else throw TypeError(`is-unsafe: second argument must be a PatternList (e.g. HTML), an array of PatternLists (e.g. [HTML, XML]), or a RegExp. Got: ${typeof e}`);
 	}
 }
-function JC(e) {
+function XC(e) {
 	return e instanceof RegExp ? {
 		lists: null,
 		regex: e
@@ -39938,13 +40075,13 @@ function JC(e) {
 		regex: null
 	};
 }
-function YC(e, t) {
+function ZC(e, t) {
 	if (!t.decodeEntities) return null;
-	let n = GC(e);
+	let n = qC(e);
 	return n === e ? null : n;
 }
-function XC(e, t) {
-	let n = t.label ?? "CUSTOM", r = YC(e, t);
+function QC(e, t) {
+	let n = t.label ?? "CUSTOM", r = ZC(e, t);
 	for (let i of t) if (i.pattern.test(e) || r !== null && i.pattern.test(r)) return {
 		context: n,
 		id: i.id,
@@ -39953,14 +40090,14 @@ function XC(e, t) {
 	};
 	return null;
 }
-function ZC(e, t) {
-	KC(e), qC(t);
-	let { lists: n, regex: r } = JC(t);
+function $C(e, t) {
+	JC(e), YC(t);
+	let { lists: n, regex: r } = XC(t);
 	if (r) return r.test(e);
-	for (let t of n) if (XC(e, t) !== null) return !0;
+	for (let t of n) if (QC(e, t) !== null) return !0;
 	return !1;
 }
-function QC(e, t) {
+function ew(e, t) {
 	if (!e) return {};
 	let n = t.attributesGroupName ? e[t.attributesGroupName] : e;
 	if (!n) return {};
@@ -39971,7 +40108,7 @@ function QC(e, t) {
 	} else r[e] = n[e];
 	return r;
 }
-function $C(e) {
+function tw(e) {
 	if (!e || typeof e != "string") return;
 	let t = e.indexOf(":");
 	if (t !== -1 && t > 0) {
@@ -39979,14 +40116,14 @@ function $C(e) {
 		if (n !== "xmlns") return n;
 	}
 }
-var ew = class {
+var nw = class {
 	constructor(e, t) {
-		this.options = e, this.currentNode = null, this.tagsNodeStack = [], this.parseXml = ow, this.parseTextData = tw, this.resolveNameSpace = nw, this.buildAttributesMap = aw, this.isItStopNode = dw, this.replaceEntitiesValue = lw, this.readStopNodeData = gw, this.saveTextToParentTag = uw, this.addChild = cw, this.ignoreAttributesFn = jC(this.options.ignoreAttributes), this.entityExpansionCount = 0, this.currentExpandedLength = 0, this.doctypefound = !1;
-		let n = { ...Rh };
+		this.options = e, this.currentNode = null, this.tagsNodeStack = [], this.parseXml = cw, this.parseTextData = rw, this.resolveNameSpace = iw, this.buildAttributesMap = sw, this.isItStopNode = pw, this.replaceEntitiesValue = dw, this.readStopNodeData = vw, this.saveTextToParentTag = fw, this.addChild = uw, this.ignoreAttributesFn = NC(this.options.ignoreAttributes), this.entityExpansionCount = 0, this.currentExpandedLength = 0, this.doctypefound = !1;
+		let n = { ...Bh };
 		this.options.entityDecoder ? this.entityDecoder = this.options.entityDecoder : (typeof this.options.htmlEntities == "object" ? n = this.options.htmlEntities : this.options.htmlEntities === !0 && (n = {
-			...zh,
-			...Lh
-		}), this.entityDecoder = new Zh({
+			...Vh,
+			...zh
+		}), this.entityDecoder = new $h({
 			namedEntities: {
 				...n,
 				...t
@@ -39997,27 +40134,27 @@ var ew = class {
 				maxExpandedLength: this.options.processEntities.maxExpandedLength,
 				applyLimitsTo: this.options.processEntities.appliesTo
 			},
-			onInputEntity: (e, t) => ZC(t, [MC, NC]) ? Bh.BLOCK : Bh.ALLOW
-		})), this.matcher = new Wg(), this.readonlyMatcher = this.matcher.readOnly(), this.isCurrentNodeStopNode = !1, this.stopNodeExpressionsSet = new Hg();
+			onInputEntity: (e, t) => $C(t, [PC, FC]) ? Hh.BLOCK : Hh.ALLOW
+		})), this.matcher = new Kg(), this.readonlyMatcher = this.matcher.readOnly(), this.isCurrentNodeStopNode = !1, this.stopNodeExpressionsSet = new Wg();
 		let r = this.options.stopNodes;
 		if (r && r.length > 0) {
 			for (let e = 0; e < r.length; e++) {
 				let t = r[e];
-				typeof t == "string" ? this.stopNodeExpressionsSet.add(new Vg(t)) : t instanceof Vg && this.stopNodeExpressionsSet.add(t);
+				typeof t == "string" ? this.stopNodeExpressionsSet.add(new Ug(t)) : t instanceof Ug && this.stopNodeExpressionsSet.add(t);
 			}
 			this.stopNodeExpressionsSet.seal();
 		}
 	}
 };
-function tw(e, t, n, r, i, a, o) {
+function rw(e, t, n, r, i, a, o) {
 	let s = this.options;
 	if (e !== void 0 && (s.trimValues && !r && (e = e.trim()), e.length > 0)) {
 		o || (e = this.replaceEntitiesValue(e, t, n));
 		let r = s.jPath ? n.toString() : n, c = s.tagValueProcessor(t, e, r, i, a);
-		return c == null ? e : typeof c != typeof e || c !== e ? c : s.trimValues || e.trim() === e ? _w(e, s.parseTagValue, s.numberParseOptions) : e;
+		return c == null ? e : typeof c != typeof e || c !== e ? c : s.trimValues || e.trim() === e ? yw(e, s.parseTagValue, s.numberParseOptions) : e;
 	}
 }
-function nw(e) {
+function iw(e) {
 	if (this.options.removeNSPrefix) {
 		let t = e.split(":"), n = e.charAt(0) === "/" ? "/" : "";
 		if (t[0] === "xmlns") return "";
@@ -40025,16 +40162,16 @@ function nw(e) {
 	}
 	return e;
 }
-var rw = /([^\s=]+)\s*(=\s*(?:"([^"]*)"|'([^']*)'))?/gm;
-function iw(e) {
+var aw = /([^\s=]+)\s*(=\s*(?:"([^"]*)"|'([^']*)'))?/gm;
+function ow(e) {
 	return e[3] === void 0 ? e[4] : e[3];
 }
-function aw(e, t, n, r = !1) {
+function sw(e, t, n, r = !1) {
 	let i = this.options;
 	if (r === !0 || i.ignoreAttributes !== !0 && typeof e == "string") {
-		let r = VS(e, rw), a = r.length, o = {}, s = Array(a), c = !1, l = {};
+		let r = US(e, aw), a = r.length, o = {}, s = Array(a), c = !1, l = {};
 		for (let e = 0; e < a; e++) {
-			let t = this.resolveNameSpace(r[e][1]), a = iw(r[e]);
+			let t = this.resolveNameSpace(r[e][1]), a = ow(r[e]);
 			if (t.length && a !== void 0) {
 				let r = a;
 				i.trimValues && (r = r.trim()), r = this.replaceEntitiesValue(r, n, this.readonlyMatcher), s[e] = r, l[t] = r, c = !0;
@@ -40047,9 +40184,9 @@ function aw(e, t, n, r = !1) {
 			if (this.ignoreAttributesFn(t, u)) continue;
 			let n = i.attributeNamePrefix + t;
 			if (t.length) {
-				if (i.transformAttributeName && (n = i.transformAttributeName(n)), n = yw(n, i), iw(r[e]) !== void 0) {
+				if (i.transformAttributeName && (n = i.transformAttributeName(n)), n = xw(n, i), ow(r[e]) !== void 0) {
 					let r = s[e], a = i.attributeValueProcessor(t, r, u);
-					a == null ? o[n] = r : typeof a != typeof r || a !== r ? o[n] = a : o[n] = _w(r, i.parseAttributeValue, i.numberParseOptions), d = !0;
+					a == null ? o[n] = r : typeof a != typeof r || a !== r ? o[n] = a : o[n] = yw(r, i.parseAttributeValue, i.numberParseOptions), d = !0;
 				} else i.allowBooleanAttributes && (o[n] = !0, d = !0);
 			}
 		}
@@ -40061,26 +40198,26 @@ function aw(e, t, n, r = !1) {
 		return o;
 	}
 }
-var ow = function(e) {
+var cw = function(e) {
 	let t = this.options, n = t.captureMetaData ? [] : void 0;
 	e = e.replace(/\r\n?/g, t.captureMetaData ? (e, t) => (e.length === 2 && n.push(t - n.length), "\n") : "\n");
-	let r = new hC("!xml"), i = r, a = "";
+	let r = new _C("!xml"), i = r, a = "";
 	this.matcher.reset(), this.entityDecoder.reset(), this.entityExpansionCount = 0, this.currentExpandedLength = 0, this.doctypefound = !1;
-	let o = new gC(t.processEntities), s = e.length;
+	let o = new vC(t.processEntities), s = e.length;
 	for (let c = 0; c < s; c++) if (e[c] === "<") {
 		let l = e.charCodeAt(c + 1);
 		if (l === 47) {
-			let o = pw(e, ">", c, "Closing Tag is not closed."), s = e.substring(c + 2, o).trim();
+			let o = hw(e, ">", c, "Closing Tag is not closed."), s = e.substring(c + 2, o).trim();
 			if (t.removeNSPrefix) {
 				let e = s.indexOf(":");
 				e !== -1 && (s = s.substr(e + 1));
 			}
-			s = vw(t.transformTagName, s, "", t).tagName, i && (a = this.saveTextToParentTag(a, i, this.readonlyMatcher));
+			s = bw(t.transformTagName, s, "", t).tagName, i && (a = this.saveTextToParentTag(a, i, this.readonlyMatcher));
 			let l = this.matcher.getCurrentTag();
 			if (s && t.unpairedTagsSet.has(s)) throw Error(`Unpaired tag can not be used as closing tag: </${s}>`);
-			l && t.unpairedTagsSet.has(l) && (this.matcher.pop(), this.tagsNodeStack.pop()), this.matcher.pop(), this.isCurrentNodeStopNode = !1, i = this.tagsNodeStack.pop() || r, t.captureMetaData && i && i.addEndIndex(sw(o + 1, n)), a = "", c = o;
+			l && t.unpairedTagsSet.has(l) && (this.matcher.pop(), this.tagsNodeStack.pop()), this.matcher.pop(), this.isCurrentNodeStopNode = !1, i = this.tagsNodeStack.pop() || r, t.captureMetaData && i && i.addEndIndex(lw(o + 1, n)), a = "", c = o;
 		} else if (l === 63) {
-			let r = hw(e, c, !1, "?>");
+			let r = _w(e, c, !1, "?>");
 			if (!r) throw Error("Pi Tag is not closed.");
 			a = this.saveTextToParentTag(a, i, this.readonlyMatcher);
 			let s = this.buildAttributesMap(r.tagExp, this.matcher, r.tagName, !0);
@@ -40089,14 +40226,14 @@ var ow = function(e) {
 				this.entityDecoder.setXmlVersion(Number(e) || 1), o.setXmlVersion(Number(e) || 1);
 			}
 			if (!(t.ignoreDeclaration && r.tagName === "?xml" || t.ignorePiTags)) {
-				let e = new hC(r.tagName);
+				let e = new _C(r.tagName);
 				e.add(t.textNodeName, ""), r.tagName !== r.tagExp && r.attrExpPresent && t.ignoreAttributes !== !0 && (e[":@"] = s);
-				let a = t.captureMetaData ? sw(c, n) : c;
-				this.addChild(i, e, this.readonlyMatcher, a), t.captureMetaData && i.addEndIndex(sw(r.closeIndex + 2, n));
+				let a = t.captureMetaData ? lw(c, n) : c;
+				this.addChild(i, e, this.readonlyMatcher, a), t.captureMetaData && i.addEndIndex(lw(r.closeIndex + 2, n));
 			}
 			c = r.closeIndex + 1;
 		} else if (l === 33 && e.charCodeAt(c + 2) === 45 && e.charCodeAt(c + 3) === 45) {
-			let n = pw(e, "-->", c + 4, "Comment is not closed.");
+			let n = hw(e, "-->", c + 4, "Comment is not closed.");
 			if (t.commentPropName) {
 				let r = e.substring(c + 4, n - 2);
 				a = this.saveTextToParentTag(a, i, this.readonlyMatcher), i.add(t.commentPropName, [{ [t.textNodeName]: r }]);
@@ -40108,26 +40245,26 @@ var ow = function(e) {
 			let t = o.readDocType(e, c);
 			this.entityDecoder.addInputEntities(t.entities), c = t.i;
 		} else if (l === 33 && e.charCodeAt(c + 2) === 91) {
-			let n = pw(e, "]]>", c, "CDATA is not closed.") - 2, r = e.substring(c + 9, n);
+			let n = hw(e, "]]>", c, "CDATA is not closed.") - 2, r = e.substring(c + 9, n);
 			a = this.saveTextToParentTag(a, i, this.readonlyMatcher);
 			let o = this.parseTextData(r, i.tagname, this.readonlyMatcher, !0, !1, !0, !0);
 			o ??= "", t.cdataPropName ? i.add(t.cdataPropName, [{ [t.textNodeName]: r }]) : i.add(t.textNodeName, o), c = n + 2;
 		} else {
-			let o = hw(e, c, t.removeNSPrefix);
+			let o = _w(e, c, t.removeNSPrefix);
 			if (!o) {
 				let t = e.substring(Math.max(0, c - 50), Math.min(s, c + 50));
 				throw Error(`readTagExp returned undefined at position ${c}. Context: "${t}"`);
 			}
 			let l = o.tagName, u = o.rawTagName, d = o.tagExp, f = o.attrExpPresent, p = o.closeIndex;
-			if ({tagName: l, tagExp: d} = vw(t.transformTagName, l, d, t), t.strictReservedNames && (l === t.commentPropName || l === t.cdataPropName || l === t.textNodeName || l === t.attributesGroupName)) throw Error(`Invalid tag name: ${l}`);
+			if ({tagName: l, tagExp: d} = bw(t.transformTagName, l, d, t), t.strictReservedNames && (l === t.commentPropName || l === t.cdataPropName || l === t.textNodeName || l === t.attributesGroupName)) throw Error(`Invalid tag name: ${l}`);
 			i && a && i.tagname !== "!xml" && (a = this.saveTextToParentTag(a, i, this.readonlyMatcher, !1));
 			let m = i;
 			m && t.unpairedTagsSet.has(m.tagname) && (i = this.tagsNodeStack.pop(), this.matcher.pop());
 			let h = !1;
 			d.length > 0 && d.lastIndexOf("/") === d.length - 1 && (h = !0, l[l.length - 1] === "/" ? (l = l.substr(0, l.length - 1), d = l) : d = d.substr(0, d.length - 1), f = l !== d);
 			let g = null, _;
-			_ = $C(u), l !== r.tagname && this.matcher.push(l, {}, _), l !== d && f && (g = this.buildAttributesMap(d, this.matcher, l), g && QC(g, t)), l !== r.tagname && (this.isCurrentNodeStopNode = this.isItStopNode());
-			let v = t.captureMetaData ? sw(c, n) : c;
+			_ = tw(u), l !== r.tagname && this.matcher.push(l, {}, _), l !== d && f && (g = this.buildAttributesMap(d, this.matcher, l), g && ew(g, t)), l !== r.tagname && (this.isCurrentNodeStopNode = this.isItStopNode());
+			let v = t.captureMetaData ? lw(c, n) : c;
 			if (this.isCurrentNodeStopNode) {
 				let r = "";
 				if (h) c = o.closeIndex;
@@ -40137,19 +40274,19 @@ var ow = function(e) {
 					if (!t) throw Error(`Unexpected end of ${u}`);
 					c = t.i, r = t.tagContent;
 				}
-				let a = new hC(l);
-				g && (a[":@"] = g), a.add(t.textNodeName, r), this.matcher.pop(), this.isCurrentNodeStopNode = !1, this.addChild(i, a, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(sw(c + 1, n));
+				let a = new _C(l);
+				g && (a[":@"] = g), a.add(t.textNodeName, r), this.matcher.pop(), this.isCurrentNodeStopNode = !1, this.addChild(i, a, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(lw(c + 1, n));
 			} else {
 				if (h) {
-					({tagName: l, tagExp: d} = vw(t.transformTagName, l, d, t));
-					let e = new hC(l);
-					g && (e[":@"] = g), this.addChild(i, e, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(sw(p + 1, n)), this.matcher.pop(), this.isCurrentNodeStopNode = !1;
+					({tagName: l, tagExp: d} = bw(t.transformTagName, l, d, t));
+					let e = new _C(l);
+					g && (e[":@"] = g), this.addChild(i, e, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(lw(p + 1, n)), this.matcher.pop(), this.isCurrentNodeStopNode = !1;
 				} else if (t.unpairedTagsSet.has(l)) {
-					let e = new hC(l);
-					g && (e[":@"] = g), this.addChild(i, e, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(sw(o.closeIndex + 1, n)), this.matcher.pop(), this.isCurrentNodeStopNode = !1, c = o.closeIndex;
+					let e = new _C(l);
+					g && (e[":@"] = g), this.addChild(i, e, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(lw(o.closeIndex + 1, n)), this.matcher.pop(), this.isCurrentNodeStopNode = !1, c = o.closeIndex;
 					continue;
 				} else {
-					let e = new hC(l);
+					let e = new _C(l);
 					if (this.tagsNodeStack.length > t.maxNestedTags) throw Error("Maximum nested tags exceeded");
 					this.tagsNodeStack.push(i), g && (e[":@"] = g), this.addChild(i, e, this.readonlyMatcher, v), i = e;
 				}
@@ -40159,7 +40296,7 @@ var ow = function(e) {
 	} else a += e[c];
 	return r.child;
 };
-function sw(e, t) {
+function lw(e, t) {
 	let n = 0, r = t.length;
 	for (; n < r;) {
 		let i = Math.floor((n + r) / 2);
@@ -40167,12 +40304,12 @@ function sw(e, t) {
 	}
 	return e + n;
 }
-function cw(e, t, n, r) {
+function uw(e, t, n, r) {
 	this.options.captureMetaData || (r = void 0);
 	let i = this.options.jPath ? n.toString() : n, a = this.options.updateTag(t.tagname, i, t[":@"]);
 	a === !1 || (typeof a == "string" && (t.tagname = a), e.addChild(t, r));
 }
-function lw(e, t, n) {
+function dw(e, t, n) {
 	let r = this.options.processEntities;
 	if (!r || !r.enabled) return e;
 	if (r.allowedTags) {
@@ -40185,13 +40322,13 @@ function lw(e, t, n) {
 	}
 	return this.entityDecoder.decode(e);
 }
-function uw(e, t, n, r) {
+function fw(e, t, n, r) {
 	return e &&= (r === void 0 && (r = t.child.length === 0), e = this.parseTextData(e, t.tagname, n, !1, t[":@"] ? Object.keys(t[":@"]).length !== 0 : !1, r), e !== void 0 && e !== "" && t.add(this.options.textNodeName, e), "");
 }
-function dw() {
+function pw() {
 	return this.stopNodeExpressionsSet.size !== 0 && this.matcher.matchesAny(this.stopNodeExpressionsSet);
 }
-function fw(e, t, n = ">") {
+function mw(e, t, n = ">") {
 	let r = e.length, i = n.charCodeAt(0), a = n.length > 1 ? n.charCodeAt(1) : -1, o = "", s = t;
 	for (let n = t; n < r; n++) {
 		let t = e.charCodeAt(n);
@@ -40210,18 +40347,18 @@ function fw(e, t, n = ">") {
 		} else t === 9 && (o += e.substring(s, n) + " ", s = n + 1);
 	}
 }
-function pw(e, t, n, r) {
+function hw(e, t, n, r) {
 	let i = e.indexOf(t, n);
 	if (i === -1) throw Error(r);
 	return i + t.length - 1;
 }
-function mw(e, t, n, r) {
+function gw(e, t, n, r) {
 	let i = e.indexOf(t, n);
 	if (i === -1) throw Error(r);
 	return i;
 }
-function hw(e, t, n, r = ">") {
-	let i = fw(e, t + 1, r);
+function _w(e, t, n, r = ">") {
+	let i = mw(e, t + 1, r);
 	if (!i) return;
 	let a = i.data, o = i.index, s = a.search(/\s/), c = a, l = !0;
 	s !== -1 && (c = a.substring(0, s), a = a.substring(s + 1).trimStart());
@@ -40238,22 +40375,22 @@ function hw(e, t, n, r = ">") {
 		rawTagName: u
 	};
 }
-function gw(e, t, n) {
+function vw(e, t, n) {
 	let r = n, i = 1, a = !1, o = -1, s = e.length;
 	for (; n < s; n++) if (e[n] === "<") {
 		let s = e.charCodeAt(n + 1);
 		if (s === 47) {
-			let a = mw(e, ">", n, `${t} is not closed`);
+			let a = gw(e, ">", n, `${t} is not closed`);
 			if (e.substring(n + 2, a).trim() === t && (i--, i === 0)) return {
 				tagContent: e.substring(r, n),
 				i: a
 			};
 			n = a;
-		} else if (s === 63) n = pw(e, "?>", n + 1, "StopNode is not closed.");
-		else if (s === 33 && e.charCodeAt(n + 2) === 45 && e.charCodeAt(n + 3) === 45) n = pw(e, "-->", n + 3, "StopNode is not closed.");
-		else if (s === 33 && e.charCodeAt(n + 2) === 91) n = pw(e, "]]>", n, "StopNode is not closed.") - 2;
+		} else if (s === 63) n = hw(e, "?>", n + 1, "StopNode is not closed.");
+		else if (s === 33 && e.charCodeAt(n + 2) === 45 && e.charCodeAt(n + 3) === 45) n = hw(e, "-->", n + 3, "StopNode is not closed.");
+		else if (s === 33 && e.charCodeAt(n + 2) === 91) n = hw(e, "]]>", n, "StopNode is not closed.") - 2;
 		else {
-			let r = a ? void 0 : hw(e, n, !1);
+			let r = a ? void 0 : _w(e, n, !1);
 			if (r) r.tagName === t && r.tagExp[r.tagExp.length - 1] !== "/" && i++, n = r.closeIndex;
 			else {
 				if (a = !0, o < n && (o = e.indexOf(">", n), o === -1)) return;
@@ -40266,29 +40403,29 @@ function gw(e, t, n) {
 		}
 	}
 }
-function _w(e, t, n) {
+function yw(e, t, n) {
 	if (t && typeof e == "string") {
 		let t = e.trim();
-		return t === "true" || t !== "false" && TC(e, n);
+		return t === "true" || t !== "false" && DC(e, n);
 	}
-	return US(e) ? e : "";
+	return GS(e) ? e : "";
 }
-function vw(e, t, n, r) {
+function bw(e, t, n, r) {
 	if (e) {
 		let r = e(t);
 		n === t && (n = r), t = r;
 	}
-	return t = yw(t, r), {
+	return t = xw(t, r), {
 		tagName: t,
 		tagExp: n
 	};
 }
-function yw(e, t) {
-	if (GS.includes(e)) throw Error(`[SECURITY] Invalid name: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`);
-	return WS.includes(e) ? t.onDangerousProperty(e) : e;
-}
-var bw = hC.getMetaDataSymbol();
 function xw(e, t) {
+	if (qS.includes(e)) throw Error(`[SECURITY] Invalid name: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`);
+	return KS.includes(e) ? t.onDangerousProperty(e) : e;
+}
+var Sw = _C.getMetaDataSymbol();
+function Cw(e, t) {
 	if (!e || typeof e != "object") return {};
 	if (!t) return e;
 	let n = {};
@@ -40298,22 +40435,22 @@ function xw(e, t) {
 	} else n[r] = e[r];
 	return n;
 }
-function Sw(e, t, n, r) {
-	return Cw(e, t, n, r);
+function ww(e, t, n, r) {
+	return Tw(e, t, n, r);
 }
-function Cw(e, t, n, r) {
+function Tw(e, t, n, r) {
 	let i, a = {};
 	for (let o = 0; o < e.length; o++) {
-		let s = e[o], c = ww(s);
+		let s = e[o], c = Ew(s);
 		if (c !== void 0 && c !== t.textNodeName) {
-			let e = xw(s[":@"] || {}, t.attributeNamePrefix);
+			let e = Cw(s[":@"] || {}, t.attributeNamePrefix);
 			n.push(c, e);
 		}
 		if (c === t.textNodeName) i === void 0 ? i = s[c] : i += "" + s[c];
 		else if (c === void 0) continue;
 		else if (s[c]) {
-			let e = Cw(s[c], t, n, r), i = Ew(e, t);
-			if (Object.keys(e).length === 0 && t.alwaysCreateTextNode && (e[t.textNodeName] = ""), s[":@"] ? Tw(e, s[":@"], r, t) : Object.keys(e).length === 1 && e[t.textNodeName] !== void 0 && !t.alwaysCreateTextNode ? e = e[t.textNodeName] : Object.keys(e).length === 0 && (t.alwaysCreateTextNode ? e[t.textNodeName] = "" : e = ""), s[bw] !== void 0 && typeof e == "object" && e && (e[bw] = s[bw]), a[c] !== void 0 && Object.prototype.hasOwnProperty.call(a, c)) Array.isArray(a[c]) || (a[c] = [a[c]]), a[c].push(e);
+			let e = Tw(s[c], t, n, r), i = Ow(e, t);
+			if (Object.keys(e).length === 0 && t.alwaysCreateTextNode && (e[t.textNodeName] = ""), s[":@"] ? Dw(e, s[":@"], r, t) : Object.keys(e).length === 1 && e[t.textNodeName] !== void 0 && !t.alwaysCreateTextNode ? e = e[t.textNodeName] : Object.keys(e).length === 0 && (t.alwaysCreateTextNode ? e[t.textNodeName] = "" : e = ""), s[Sw] !== void 0 && typeof e == "object" && e && (e[Sw] = s[Sw]), a[c] !== void 0 && Object.prototype.hasOwnProperty.call(a, c)) Array.isArray(a[c]) || (a[c] = [a[c]]), a[c].push(e);
 			else {
 				let n = t.jPath ? r.toString() : r;
 				a[c] = t.isArray(c, n, i) ? [e] : e;
@@ -40323,14 +40460,14 @@ function Cw(e, t, n, r) {
 	}
 	return typeof i == "string" ? i.length > 0 && (a[t.textNodeName] = i) : i !== void 0 && (a[t.textNodeName] = i), a;
 }
-function ww(e) {
+function Ew(e) {
 	let t = Object.keys(e);
 	for (let e = 0; e < t.length; e++) {
 		let n = t[e];
 		if (n !== ":@") return n;
 	}
 }
-function Tw(e, t, n, r) {
+function Dw(e, t, n, r) {
 	if (t) {
 		let i = Object.keys(t), a = i.length;
 		for (let o = 0; o < a; o++) {
@@ -40339,24 +40476,24 @@ function Tw(e, t, n, r) {
 		}
 	}
 }
-function Ew(e, t) {
+function Ow(e, t) {
 	let { textNodeName: n } = t, r = Object.keys(e).length;
 	return !!(r === 0 || r === 1 && (e[n] || typeof e[n] == "boolean" || e[n] === 0));
 }
-var Dw = class {
+var kw = class {
 	constructor(e) {
-		this.externalEntities = {}, this.options = pC(e);
+		this.externalEntities = {}, this.options = hC(e);
 	}
 	parse(e, t) {
 		if (typeof e != "string" && e.toString) e = e instanceof Uint8Array && !(typeof Buffer < "u" && Buffer.isBuffer(e)) ? new TextDecoder("utf-8", { ignoreBOM: !0 }).decode(e) : e.toString();
 		else if (typeof e != "string") throw Error("XML data is accepted in String or Bytes[] form.");
 		if (t) {
 			t === !0 && (t = {});
-			let n = qS(e, t);
+			let n = YS(e, t);
 			if (n !== !0) throw Error(`${n.err.msg}:${n.err.line}:${n.err.col}`);
 		}
-		let n = new ew(this.options, this.externalEntities), r = n.parseXml(e);
-		return this.options.preserveOrder || r === void 0 ? r : Sw(r, this.options, n.matcher, n.readonlyMatcher);
+		let n = new nw(this.options, this.externalEntities), r = n.parseXml(e);
+		return this.options.preserveOrder || r === void 0 ? r : ww(r, this.options, n.matcher, n.readonlyMatcher);
 	}
 	addEntity(e, t) {
 		if (t.indexOf("&") !== -1) throw Error("Entity value can't have '&'");
@@ -40365,41 +40502,41 @@ var Dw = class {
 		this.externalEntities[e] = t;
 	}
 	static getMetaDataSymbol() {
-		return hC.getMetaDataSymbol();
+		return _C.getMetaDataSymbol();
 	}
-}, Ow = async () => kw(await Aw()), kw = async (e) => {
-	let t = new Dw().parse(e).metadata.versioning;
+}, Aw = async () => jw(await Mw()), jw = async (e) => {
+	let t = new kw().parse(e).metadata.versioning;
 	return {
 		latest: t.release,
 		availableVersions: t.versions.version
 	};
-}, Aw = async () => {
-	let e = ES;
-	return z(`Using metadata endpoint: ${e}`), await jw(e);
-}, jw = async (e) => {
-	let t = await new Mn(CS).get(e);
+}, Mw = async () => {
+	let e = OS;
+	return z(`Using metadata endpoint: ${e}`), await Nw(e);
+}, Nw = async (e) => {
+	let t = await new Mn(TS).get(e);
 	if (t.message.statusCode !== 200) throw Error(`Failed to fetch versions from URL. Status code: ${t.message.statusCode}`);
 	let n = t.message.headers["content-type"];
-	if (!Mw(n)) throw Error(`Unexpected content type: ${n}`);
+	if (!Pw(n)) throw Error(`Unexpected content type: ${n}`);
 	return await t.readBody();
-}, Mw = (e) => {
+}, Pw = (e) => {
 	let t = e?.split(";")[0];
 	return t === "application/xml" || t === "text/plain";
-}, Nw = async (e, t, n) => {
-	let r = Rw(e, t, n), a = process.env.RUNNER_TEMP;
+}, Fw = async (e, t, n) => {
+	let r = Bw(e, t, n), a = process.env.RUNNER_TEMP;
 	if (!a) throw Error("Expected RUNNER_TEMP to be defined");
 	return {
 		downloadUrl: r,
-		pathToArchive: await Pi(r, h.join(a, `${i.randomUUID()}.${Pw(t)}`))
+		pathToArchive: await Pi(r, h.join(a, `${i.randomUUID()}.${Iw(t)}`))
 	};
-}, Pw = (e) => e === "windows" ? "zip" : "tar.gz", Fw = (e, t, n) => e == "latest" ? n : Wa.maxSatisfying(t, e), Iw = async (e, t) => {
+}, Iw = (e) => e === "windows" ? "zip" : "tar.gz", Lw = (e, t, n) => e == "latest" ? n : Wa.maxSatisfying(t, e), Rw = async (e, t) => {
 	switch (t || (t = e.endsWith(".tar.gz") ? "tar.gz" : h.extname(e), t.startsWith(".") && (t = t.substring(1))), t) {
 		case "tar.gz":
 		case "tar": return await Li(e);
 		case "zip": return await Ri(e);
 		default: return await Ii(e);
 	}
-}, Lw = async (e, t = process.platform) => {
+}, zw = async (e, t = process.platform) => {
 	if (t === "win32") return;
 	let n = h.join(e, "flyway");
 	try {
@@ -40408,10 +40545,10 @@ var Dw = class {
 	} catch (e) {
 		Mr(`Failed to make ${n} executable: ${e instanceof Error ? e.message : String(e)}`);
 	}
-}, Rw = (e, t, n) => {
-	let r = Pw(t), i = TS;
-	return n == jS.JAVA ? `${i}/${e}/flyway-commandline-${e}.${r}` : `${i}/${e}/flyway-commandline-${e}-${t}-${n}.${r}`;
-}, zw = async (e) => {
+}, Bw = (e, t, n) => {
+	let r = Iw(t), i = DS;
+	return n == NS.JAVA ? `${i}/${e}/flyway-commandline-${e}.${r}` : `${i}/${e}/flyway-commandline-${e}-${t}-${n}.${r}`;
+}, Vw = async (e) => {
 	let t = "", n = await Sr("flyway", ["--version"], {
 		silent: !0,
 		ignoreReturnCode: !0,
@@ -40426,7 +40563,7 @@ var Dw = class {
 	}
 	let i = r ? r[1].toLowerCase() : "community";
 	if (i !== e) throw Error(`Edition mismatch: expected '${e}' but Flyway reported '${i}'`);
-}, Bw = async (e, t, n, r) => {
+}, Hw = async (e, t, n, r) => {
 	Tr(t);
 	let i = [
 		"auth",
@@ -40442,45 +40579,45 @@ var Dw = class {
 		if (e >= r) throw t;
 		Nr(`Auth attempt ${e} failed: ${n}. Retrying...`);
 	}
-}, Vw = async (e, t) => {
+}, Uw = async (e, t) => {
 	if (process.env.RUNNER_ENVIRONMENT === "github-hosted") return;
-	let n = Ui(SS, t).filter((t) => Wa.lt(t, e));
+	let n = Ui(wS, t).filter((t) => Wa.lt(t, e));
 	if (n.length !== 0) {
 		Nr(`Cleaning ${n.length} older Flyway version(s) from tool cache: ${n.join(", ")}`);
 		for (let e of n) {
-			let t = OS(e);
+			let t = AS(e);
 			try {
 				await M.rm(t, {
 					recursive: !0,
 					force: !0
-				}), Nr(`Removed ${SS} ${e} from tool cache`);
+				}), Nr(`Removed ${wS} ${e} from tool cache`);
 			} catch (t) {
-				Mr(`Failed to remove ${SS} ${e}: ${t instanceof Error ? t.message : String(t)}`);
+				Mr(`Failed to remove ${wS} ${e}: ${t instanceof Error ? t.message : String(t)}`);
 			}
 		}
 	}
-}, Hw = async (e, t, n) => {
-	let r = Hi(SS, e, n);
-	if (r || await kS(e, t, n) && (r = Hi(SS, e, n)), !r) {
-		let i = await Nw(e, t, n), a = i.downloadUrl.endsWith(".zip") ? "zip" : "tar.gz", o = await Iw(i.pathToArchive, a);
-		r = await Vi(g.join(o, `flyway-${e}`), SS, e, n), await AS(e, t, n);
+}, Ww = async (e, t, n) => {
+	let r = Hi(wS, e, n);
+	if (r || await jS(e, t, n) && (r = Hi(wS, e, n)), !r) {
+		let i = await Fw(e, t, n), a = i.downloadUrl.endsWith(".zip") ? "zip" : "tar.gz", o = await Rw(i.pathToArchive, a);
+		r = await Vi(g.join(o, `flyway-${e}`), wS, e, n), await MS(e, t, n);
 	}
 	return r;
 };
 process.argv[1].endsWith("index.js") && await (async () => {
 	try {
-		let e = PS(), { versionSpec: t, architecture: n, platform: r } = e;
-		Pr(`Installing ${SS}`);
-		let i = await Ow();
+		let e = IS(), { versionSpec: t, architecture: n, platform: r } = e;
+		Pr(`Installing ${wS}`);
+		let i = await Aw();
 		Nr(`Latest version: ${i.latest}`), z(`Available versions: ${i.availableVersions.join(", ")}`);
-		let a = Fw(t, i.availableVersions, i.latest);
+		let a = Lw(t, i.availableVersions, i.latest);
 		if (a == null) {
 			kr(`Version specification ${t} is not available`);
 			return;
 		}
-		Nr(`Resolved ${t} to version: ${a}`), e.cleanOldCachedVersions && await Vw(a, n);
-		let o = await Hw(a, r, n);
-		await Lw(o), Or(bS, a), Or(xS, o), wr(`FLYWAY_HOME_${a}`, o), Er(o), Fr(), e.email && e.token && (Pr("Authenticating Flyway"), await Bw(e.email, e.token, e.agreeToEula, e.maxAuthAttempts), Fr()), Pr("Verifying Flyway edition"), await zw(e.edition), Fr();
+		Nr(`Resolved ${t} to version: ${a}`), e.cleanOldCachedVersions && await Uw(a, n);
+		let o = await Ww(a, r, n);
+		await zw(o), Or(SS, a), Or(CS, o), wr(`FLYWAY_HOME_${a}`, o), Er(o), Fr(), e.email && e.token && (Pr("Authenticating Flyway"), await Hw(e.email, e.token, e.agreeToEula, e.maxAuthAttempts), Fr()), Pr("Verifying Flyway edition"), await Vw(e.edition), Fr();
 	} catch (e) {
 		kr(e instanceof Error ? e.message : String(e));
 	}
