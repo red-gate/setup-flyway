@@ -38523,7 +38523,16 @@ var dY = function(e) {
 	static getMetaDataSymbol() {
 		return fY;
 	}
-}, mY = class {
+}, mY = ":A-Za-z_À-ÖØ-öø-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�", hY = mY + "\\-\\.\\d·̀-ͯ‿-⁀", gY = ":A-Za-z_À-˿Ͱ-ͽͿ-҆҈-῿‌-‍⁰-↏Ⰰ-⿯、-퟿豈-﷏ﷰ-�𐀀-󯿿", _Y = gY + "\\-\\.\\d·̀-ͯ҇‿-⁀", vY = "\\x20\\x09\\x0D\\x0A", yY = (e, t, n = "") => {
+	let r = `[${e.replace(":", "")}][${t.replace(":", "")}]*`;
+	return {
+		name: RegExp(`^[${e}][${t}]*$`, n),
+		ncName: RegExp(`^${r}$`, n),
+		qName: RegExp(`^${r}(?::${r})?$`, n),
+		nmToken: RegExp(`^[${t}]+$`, n),
+		nmTokens: RegExp(`^[${t}]+(?:[${vY}]+[${t}]+)*$`, n)
+	};
+}, bY = yY(mY, hY), xY = yY(gY, _Y, "u"), SY = yY(":A-Za-z_", ":A-Za-z_\\-\\.\\d"), CY = (e = "1.0", t = !1) => t ? SY : e === "1.1" ? xY : bY, wY = (e, { xmlVersion: t = "1.0", asciiOnly: n = !1 } = {}) => typeof e == "string" && CY(t, n).qName.test(e), TY = class {
 	constructor(e, t) {
 		this.suppressValidationErr = !e, this.options = e, this.xmlVersion = t || 1;
 	}
@@ -38538,23 +38547,23 @@ var dY = function(e) {
 			for (; t < e.length; t++) if (s !== null) e[t] === s && (s = null), c += e[t];
 			else if (!a && !o && (e[t] === "\"" || e[t] === "'")) s = e[t], c += e[t];
 			else if (e[t] === "<" && !o) {
-				if (a && gY(e, "!ENTITY", t)) {
+				if (a && eX(e, "!ENTITY", t)) {
 					t += 7;
 					let i, a;
 					if ([i, a, t] = this.readEntityExp(e, t + 1, this.suppressValidationErr), a.indexOf("&") === -1) {
 						if (this.options.enabled !== !1 && this.options.maxEntityCount != null && r >= this.options.maxEntityCount) throw Error(`Entity count (${r + 1}) exceeds maximum allowed (${this.options.maxEntityCount})`);
 						n[i] = a, r++;
 					}
-				} else if (a && gY(e, "!ELEMENT", t)) {
+				} else if (a && eX(e, "!ELEMENT", t)) {
 					t += 8;
 					let { index: n } = this.readElementExp(e, t + 1);
 					t = n;
-				} else if (a && gY(e, "!ATTLIST", t)) t += 8;
-				else if (a && gY(e, "!NOTATION", t)) {
+				} else if (a && eX(e, "!ATTLIST", t)) t += 8;
+				else if (a && eX(e, "!NOTATION", t)) {
 					t += 9;
 					let { index: n } = this.readNotationExp(e, t + 1, this.suppressValidationErr);
 					t = n;
-				} else if (gY(e, "!--", t)) o = !0;
+				} else if (eX(e, "!--", t)) o = !0;
 				else throw Error("Invalid DOCTYPE");
 				i++, c = "";
 			} else if (e[t] === ">") {
@@ -38568,11 +38577,11 @@ var dY = function(e) {
 		};
 	}
 	readEntityExp(e, t) {
-		t = hY(e, t);
+		t = EY(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]) && e[t] !== "\"" && e[t] !== "'";) t++;
 		let r = e.substring(n, t);
-		if (_Y(r, { xmlVersion: this.xmlVersion }), t = hY(e, t), !this.suppressValidationErr) {
+		if (tX(r, { xmlVersion: this.xmlVersion }), t = EY(e, t), !this.suppressValidationErr) {
 			if (e.substring(t, t + 6).toUpperCase() === "SYSTEM") throw Error("External entities are not supported");
 			if (e[t] === "%") throw Error("Parameter entities are not supported");
 		}
@@ -38585,16 +38594,16 @@ var dY = function(e) {
 		];
 	}
 	readNotationExp(e, t) {
-		t = hY(e, t);
+		t = EY(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]);) t++;
 		let r = e.substring(n, t);
-		!this.suppressValidationErr && _Y(r, { xmlVersion: this.xmlVersion }), t = hY(e, t);
+		!this.suppressValidationErr && tX(r, { xmlVersion: this.xmlVersion }), t = EY(e, t);
 		let i = e.substring(t, t + 6).toUpperCase();
 		if (!this.suppressValidationErr && i !== "SYSTEM" && i !== "PUBLIC") throw Error(`Expected SYSTEM or PUBLIC, found "${i}"`);
-		t += i.length, t = hY(e, t);
+		t += i.length, t = EY(e, t);
 		let a = null, o = null;
-		if (i === "PUBLIC") [t, a] = this.readIdentifierVal(e, t, "publicIdentifier"), t = hY(e, t), (e[t] === "\"" || e[t] === "'") && ([t, o] = this.readIdentifierVal(e, t, "systemIdentifier"));
+		if (i === "PUBLIC") [t, a] = this.readIdentifierVal(e, t, "publicIdentifier"), t = EY(e, t), (e[t] === "\"" || e[t] === "'") && ([t, o] = this.readIdentifierVal(e, t, "systemIdentifier"));
 		else if (i === "SYSTEM" && ([t, o] = this.readIdentifierVal(e, t, "systemIdentifier"), !this.suppressValidationErr && !o)) throw Error("Missing mandatory system identifier for SYSTEM notation");
 		return {
 			notationName: r,
@@ -38613,15 +38622,15 @@ var dY = function(e) {
 		return t++, [t, r];
 	}
 	readElementExp(e, t) {
-		t = hY(e, t);
+		t = EY(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]);) t++;
 		let r = e.substring(n, t);
-		if (!this.suppressValidationErr && !E8(r, { xmlVersion: this.xmlVersion })) throw Error(`Invalid element name: "${r}"`);
-		t = hY(e, t);
+		if (!this.suppressValidationErr && !wY(r, { xmlVersion: this.xmlVersion })) throw Error(`Invalid element name: "${r}"`);
+		t = EY(e, t);
 		let i = "";
-		if (e[t] === "E" && gY(e, "MPTY", t)) t += 4;
-		else if (e[t] === "A" && gY(e, "NY", t)) t += 2;
+		if (e[t] === "E" && eX(e, "MPTY", t)) t += 4;
+		else if (e[t] === "A" && eX(e, "NY", t)) t += 2;
 		else if (e[t] === "(") {
 			t++;
 			let n = t;
@@ -38635,25 +38644,25 @@ var dY = function(e) {
 		};
 	}
 	readAttlistExp(e, t) {
-		t = hY(e, t);
+		t = EY(e, t);
 		let n = t;
 		for (; t < e.length && !/\s/.test(e[t]);) t++;
 		let r = e.substring(n, t);
-		for (_Y(r, { xmlVersion: this.xmlVersion }), n = t = hY(e, t); t < e.length && !/\s/.test(e[t]);) t++;
+		for (tX(r, { xmlVersion: this.xmlVersion }), n = t = EY(e, t); t < e.length && !/\s/.test(e[t]);) t++;
 		let i = e.substring(n, t);
-		if (!_Y(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid attribute name: "${i}"`);
-		t = hY(e, t);
+		if (!tX(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid attribute name: "${i}"`);
+		t = EY(e, t);
 		let a = "";
 		if (e.substring(t, t + 8).toUpperCase() === "NOTATION") {
-			if (a = "NOTATION", t += 8, t = hY(e, t), e[t] !== "(") throw Error(`Expected '(', found "${e[t]}"`);
+			if (a = "NOTATION", t += 8, t = EY(e, t), e[t] !== "(") throw Error(`Expected '(', found "${e[t]}"`);
 			t++;
 			let n = [];
 			for (; t < e.length && e[t] !== ")";) {
 				let r = t;
 				for (; t < e.length && e[t] !== "|" && e[t] !== ")";) t++;
 				let i = e.substring(r, t);
-				if (i = i.trim(), !_Y(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid notation name: "${i}"`);
-				n.push(i), e[t] === "|" && (t++, t = hY(e, t));
+				if (i = i.trim(), !tX(i, { xmlVersion: this.xmlVersion })) throw Error(`Invalid notation name: "${i}"`);
+				n.push(i), e[t] === "|" && (t++, t = EY(e, t));
 			}
 			if (e[t] !== ")") throw Error("Unterminated list of notations");
 			t++, a += " (" + n.join("|") + ")";
@@ -38671,7 +38680,7 @@ var dY = function(e) {
 				"NMTOKENS"
 			].includes(a.toUpperCase())) throw Error(`Invalid attribute type: "${a}"`);
 		}
-		t = hY(e, t);
+		t = EY(e, t);
 		let o = "";
 		return e.substring(t, t + 8).toUpperCase() === "#REQUIRED" ? (o = "#REQUIRED", t += 8) : e.substring(t, t + 7).toUpperCase() === "#IMPLIED" ? (o = "#IMPLIED", t += 7) : [t, o] = this.readIdentifierVal(e, t, "ATTLIST"), {
 			elementName: r,
@@ -38681,19 +38690,19 @@ var dY = function(e) {
 			index: t
 		};
 	}
-}, hY = (e, t) => {
+}, EY = (e, t) => {
 	for (; t < e.length && /\s/.test(e[t]);) t++;
 	return t;
 };
-function gY(e, t, n) {
+function eX(e, t, n) {
 	for (let r = 0; r < t.length; r++) if (t[r] !== e[n + r + 1]) return !1;
 	return !0;
 }
-function _Y(e, t) {
-	if (E8(e, { xmlVersion: t })) return e;
+function tX(e, t) {
+	if (wY(e, { xmlVersion: t })) return e;
 	throw Error(`Invalid entity name ${e}`);
 }
-var vY = /^[-+]?0x[a-fA-F0-9]+$/, yY = /^0b[01]+$/, bY = /^0o[0-7]+$/, xY = /^([\-\+])?(0*)([0-9]*(\.[0-9]*)?)$/, SY = {
+var nX = /^[-+]?0x[a-fA-F0-9]+$/, rX = /^0b[01]+$/, iX = /^0o[0-7]+$/, aX = /^([\-\+])?(0*)([0-9]*(\.[0-9]*)?)$/, oX = {
 	hex: !0,
 	binary: !1,
 	octal: !1,
@@ -38703,14 +38712,14 @@ var vY = /^[-+]?0x[a-fA-F0-9]+$/, yY = /^0b[01]+$/, bY = /^0o[0-7]+$/, xY = /^([
 	infinity: "original",
 	unicode: !1
 };
-function CY(e, t = {}) {
-	if (t = Object.assign({}, SY, t), !e || typeof e != "string") return e;
+function sX(e, t = {}) {
+	if (t = Object.assign({}, oX, t), !e || typeof e != "string") return e;
 	let n = e.trim();
 	if (n.length === 0 || t.skipLike !== void 0 && t.skipLike.test(n)) return e;
 	if (n === "0" || t.unicode && (n = fx(n)) === "0") return 0;
-	if (t.hex && vY.test(n)) return TY(n, 16);
-	if (t.binary && yY.test(n)) return TY(n, 2);
-	if (t.octal && bY.test(n)) return TY(n, 8);
+	if (t.hex && nX.test(n)) return lX(n, 16);
+	if (t.binary && rX.test(n)) return lX(n, 2);
+	if (t.octal && iX.test(n)) return lX(n, 8);
 	if (!isFinite(n)) {
 		let r = Number(n);
 		return Number.isNaN(r) ? e : function(e, t, n) {
@@ -38725,7 +38734,7 @@ function CY(e, t = {}) {
 	}
 	if (n.includes("e") || n.includes("E")) return function(e, t, n) {
 		if (!n.eNotation) return e;
-		let r = t.match(wY);
+		let r = t.match(cX);
 		if (r) {
 			let i = r[1] || "", a = r[3].indexOf("e") === -1 ? "E" : "e", o = r[2], s = i ? t[o.length + 1] === a : t[o.length] === a;
 			return o.length > 1 && s ? e : o.length === 1 && (r[3].startsWith(`.${a}`) || r[3][0] === a) ? Number(t) : o.length > 0 ? n.leadingZeros && !s ? Number(t) : e : Number(t);
@@ -38733,7 +38742,7 @@ function CY(e, t = {}) {
 		return e;
 	}(e, n, t);
 	{
-		let r = xY.exec(n);
+		let r = aX.exec(n);
 		if (r) {
 			let i = r[1] || "", a = r[2], o = function(e) {
 				if (e && e.indexOf(".") !== -1) {
@@ -38756,15 +38765,15 @@ function CY(e, t = {}) {
 		return e;
 	}
 }
-var wY = /^([-+])?(0*)(\d*(\.\d*)?[eE][-\+]?\d+)$/;
-function TY(e, t) {
+var cX = /^([-+])?(0*)(\d*(\.\d*)?[eE][-\+]?\d+)$/;
+function lX(e, t) {
 	let n = e.trim();
 	if ((t === 2 || t === 8) && (e = n.substring(2)), parseInt) return parseInt(e, t);
 	if (Number.parseInt) return Number.parseInt(e, t);
 	if (window && window.parseInt) return window.parseInt(e, t);
 	throw Error("parseInt, Number.parseInt, window.parseInt are not supported");
 }
-var EY = [
+var uX = [
 	{
 		id: "html-script-open",
 		description: "<script opening tag",
@@ -38803,7 +38812,7 @@ var EY = [
 	{
 		id: "html-inline-event-handler",
 		description: "Inline event handler attributes: onclick=, onerror=, onload=, etc.",
-		pattern: /\bon\w{1,30}\s*=/i
+		pattern: /(?:^|[\s"'/<]|&(?:quot|apos|sol);?)on\w{1,30}\s*=/i
 	},
 	{
 		id: "html-entity-obfuscated-script",
@@ -38850,7 +38859,7 @@ var EY = [
 		description: "<form tag — can be used for phishing / credential harvesting injection",
 		pattern: /<form[\s>/]/i
 	}
-], eX = [
+], dX = [
 	{
 		id: "xml-cdata-injection",
 		description: "CDATA section injection: <![CDATA[ breaks out of text node context",
@@ -38911,7 +38920,7 @@ var EY = [
 		description: "?> closes an enclosing processing instruction",
 		pattern: /\?>/
 	}
-], tX = [
+], fX = [
 	{
 		id: "svg-script-element",
 		description: "<script element inside SVG executes JavaScript",
@@ -38955,12 +38964,12 @@ var EY = [
 	{
 		id: "svg-event-handler",
 		description: "SVG-specific event handler attributes: onload=, onerror=, onactivate=, etc.",
-		pattern: /\bon(?:load|error|activate|begin|end|repeat|focus|blur|click|mouse\w{1,20}|key\w{1,20})\s*=/i
+		pattern: /(?:^|[\s"'/<]|&(?:quot|apos|sol);?)on(?:load|error|activate|begin|end|repeat|focus|blur|click|mouse\w{1,20}|key\w{1,20})\s*=/i
 	},
 	{
 		id: "svg-handler-generic",
 		description: "Generic on* handler catch-all for SVG attributes",
-		pattern: /\bon\w{1,30}\s*=/i
+		pattern: /(?:^|[\s"'/<]|&(?:quot|apos|sol);?)on\w{1,30}\s*=/i
 	},
 	{
 		id: "svg-filter-feimage",
@@ -38977,7 +38986,7 @@ var EY = [
 		description: "style= attribute containing javascript: (e.g. background:url(javascript:...))",
 		pattern: /style\s*=[\s\S]{0,60}javascript\s*:/i
 	}
-], nX = [
+], pX = [
 	{
 		id: "sql-block-comment-open",
 		description: "SQL block comment open: /* ... */ — unusual in legitimate user text",
@@ -39053,7 +39062,7 @@ var EY = [
 		description: "INFORMATION_SCHEMA — reconnaissance query for table/column enumeration",
 		pattern: /\bINFORMATION_SCHEMA\b/i
 	}
-], rX = [
+], mX = [
 	{
 		id: "shell-path-traversal-unix",
 		description: "Unix path traversal: ../  — climbing the directory tree",
@@ -39144,7 +39153,7 @@ var EY = [
 		description: "curl/wget with URL or flags — can exfiltrate data or download payloads",
 		pattern: /\b(?:curl|wget)\s+(?:https?:\/\/|ftp:\/\/|-)/i
 	}
-], iX = [
+], hX = [
 	{
 		id: "redos-nested-quantifier-plus",
 		description: "Nested + quantifier inside a group with outer quantifier: (a+)+, (.+b)*, etc.",
@@ -39185,71 +39194,71 @@ var EY = [
 		description: "Long alternation with many similar branches — polynomial backtracking risk",
 		pattern: /\([^)]{0,200}(?:\|[^|)]{0,50}){9,}\)/
 	}
-], aX = "[\"'\\s]*:", oX = [
+], gX = "[\"'\\s]*:", _X = [
 	{
 		id: "nosql-where-operator",
 		description: "$where — executes arbitrary JavaScript server-side in MongoDB",
-		pattern: RegExp(`\\$where${aX}`, "i")
+		pattern: RegExp(`\\$where${gX}`, "i")
 	},
 	{
 		id: "nosql-ne-operator",
 		description: "$ne — \"not equal\" operator used to bypass equality checks",
-		pattern: RegExp(`\\$ne${aX}`, "i")
+		pattern: RegExp(`\\$ne${gX}`, "i")
 	},
 	{
 		id: "nosql-gt-operator",
 		description: "$gt — \"greater than\" used to bypass password/value checks",
-		pattern: RegExp(`\\$gte?${aX}`, "i")
+		pattern: RegExp(`\\$gte?${gX}`, "i")
 	},
 	{
 		id: "nosql-lt-operator",
 		description: "$lt / $lte — \"less than\" bypass variants",
-		pattern: RegExp(`\\$lte?${aX}`, "i")
+		pattern: RegExp(`\\$lte?${gX}`, "i")
 	},
 	{
 		id: "nosql-regex-operator",
 		description: "$regex — can be used to extract data character by character (blind injection)",
-		pattern: RegExp(`\\$regex${aX}`, "i")
+		pattern: RegExp(`\\$regex${gX}`, "i")
 	},
 	{
 		id: "nosql-or-operator",
 		description: "$or — logical OR; used to create always-true conditions",
-		pattern: RegExp(`\\$or${aX}\\s*\\[`, "i")
+		pattern: RegExp(`\\$or${gX}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-and-operator",
 		description: "$and — logical AND operator injection",
-		pattern: RegExp(`\\$and${aX}\\s*\\[`, "i")
+		pattern: RegExp(`\\$and${gX}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-nor-operator",
 		description: "$nor — logical NOR operator injection",
-		pattern: RegExp(`\\$nor${aX}\\s*\\[`, "i")
+		pattern: RegExp(`\\$nor${gX}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-exists-operator",
 		description: "$exists — can enumerate fields to determine schema",
-		pattern: RegExp(`\\$exists${aX}`, "i")
+		pattern: RegExp(`\\$exists${gX}`, "i")
 	},
 	{
 		id: "nosql-in-operator",
 		description: "$in — matches any value in a list; can enumerate values",
-		pattern: RegExp(`\\$in${aX}\\s*\\[`, "i")
+		pattern: RegExp(`\\$in${gX}\\s*\\[`, "i")
 	},
 	{
 		id: "nosql-expr-operator",
 		description: "$expr — allows aggregation expressions in queries (MongoDB 3.6+)",
-		pattern: RegExp(`\\$expr${aX}`, "i")
+		pattern: RegExp(`\\$expr${gX}`, "i")
 	},
 	{
 		id: "nosql-function-operator",
 		description: "$function — executes arbitrary JavaScript in MongoDB 4.4+",
-		pattern: RegExp(`\\$function${aX}`, "i")
+		pattern: RegExp(`\\$function${gX}`, "i")
 	},
 	{
 		id: "nosql-accumulator-operator",
 		description: "$accumulator — custom aggregation with arbitrary JS execution",
-		pattern: RegExp(`\\$accumulator${aX}`, "i")
+		pattern: RegExp(`\\$accumulator${gX}`, "i")
 	},
 	{
 		id: "nosql-proto-pollution",
@@ -39266,7 +39275,7 @@ var EY = [
 		description: "[\"__proto__\"] — bracket-notation prototype pollution",
 		pattern: /\[["']__proto__["']\]/
 	}
-], sX = [
+], vX = [
 	{
 		id: "log-crlf-injection",
 		description: "CRLF injection: literal \\r or \\n embeds fake log lines",
@@ -39327,7 +39336,7 @@ var EY = [
 		description: "ANSI escape sequence: ESC[ — can manipulate terminal output when logs are tailed",
 		pattern: /\x1b\[/
 	}
-], cX = [
+], yX = [
 	{
 		id: "sql-line-comment",
 		description: "SQL line comment: -- followed by whitespace or end of string",
@@ -39343,27 +39352,27 @@ var EY = [
 		description: "Hex-encoded string injection: 0x41414141 style (MySQL)",
 		pattern: /\b0x[0-9a-f]{4,}/i
 	}
-], lX = [...nX, ...cX], uX = Object.freeze({
+], bX = [...pX, ...yX], xX = Object.freeze({
 	colon: ":",
 	Tab: "	",
 	NewLine: "\n"
-}), dX = /&(?:#[xX]0*([0-9a-fA-F]{1,6});?|#0*([0-9]{1,7});?|([a-zA-Z][a-zA-Z0-9]{1,15});)/g;
-EY.label = "HTML", eX.label = "XML", tX.label = "SVG", EY.decodeEntities = !0, eX.decodeEntities = !0, tX.decodeEntities = !0, nX.label = "SQL", lX.label = "SQL-STRICT", rX.label = "SHELL", iX.label = "REDOS", oX.label = "NOSQL", sX.label = "LOG", Object.freeze({
-	HTML: EY,
-	XML: eX,
-	SVG: tX,
-	SQL: nX,
-	"SQL-STRICT": lX,
-	SHELL: rX,
-	REDOS: iX,
-	NOSQL: oX,
-	LOG: sX
+}), SX = /&(?:#[xX]0*([0-9a-fA-F]{1,6});?|#0*([0-9]{1,7});?|([a-zA-Z][a-zA-Z0-9]{1,15});)/g;
+uX.label = "HTML", dX.label = "XML", fX.label = "SVG", uX.decodeEntities = !0, dX.decodeEntities = !0, fX.decodeEntities = !0, pX.label = "SQL", bX.label = "SQL-STRICT", mX.label = "SHELL", hX.label = "REDOS", _X.label = "NOSQL", vX.label = "LOG", Object.freeze({
+	HTML: uX,
+	XML: dX,
+	SVG: fX,
+	SQL: pX,
+	"SQL-STRICT": bX,
+	SHELL: mX,
+	REDOS: hX,
+	NOSQL: _X,
+	LOG: vX
 });
-function fX(e, t) {
+function CX(e, t) {
 	let n = t.label ?? "CUSTOM", r = function(e, t) {
 		if (!t.decodeEntities) return null;
-		let n = e.indexOf("&") === -1 ? e : e.replace(dX, (e, t, n, r) => {
-			if (r !== void 0) return Object.prototype.hasOwnProperty.call(uX, r) ? uX[r] : e;
+		let n = e.indexOf("&") === -1 ? e : e.replace(SX, (e, t, n, r) => {
+			if (r !== void 0) return Object.prototype.hasOwnProperty.call(xX, r) ? xX[r] : e;
 			let i = t === void 0 ? parseInt(n, 10) : parseInt(t, 16);
 			return !Number.isFinite(i) || i > 1114111 ? e : String.fromCodePoint(i);
 		});
@@ -39377,7 +39386,7 @@ function fX(e, t) {
 	};
 	return null;
 }
-function pX(e, t) {
+function wX(e, t) {
 	if (!e) return {};
 	let n = t.attributesGroupName ? e[t.attributesGroupName] : e;
 	if (!n) return {};
@@ -39388,7 +39397,7 @@ function pX(e, t) {
 	} else r[e] = n[e];
 	return r;
 }
-function mX(e) {
+function TX(e) {
 	if (!e || typeof e != "string") return;
 	let t = e.indexOf(":");
 	if (t !== -1 && t > 0) {
@@ -39396,9 +39405,9 @@ function mX(e) {
 		if (n !== "xmlns") return n;
 	}
 }
-var hX = class {
+var EX = class {
 	constructor(e, t) {
-		this.options = e, this.currentNode = null, this.tagsNodeStack = [], this.parseXml = xX, this.parseTextData = gX, this.resolveNameSpace = _X, this.buildAttributesMap = bX, this.isItStopNode = EX, this.replaceEntitiesValue = wX, this.readStopNodeData = iZ, this.saveTextToParentTag = TX, this.addChild = CX, this.ignoreAttributesFn = function(e) {
+		this.options = e, this.currentNode = null, this.tagsNodeStack = [], this.parseXml = aZ, this.parseTextData = eZ, this.resolveNameSpace = tZ, this.buildAttributesMap = iZ, this.isItStopNode = uZ, this.replaceEntitiesValue = cZ, this.readStopNodeData = hZ, this.saveTextToParentTag = lZ, this.addChild = sZ, this.ignoreAttributesFn = function(e) {
 			return typeof e == "function" ? e : Array.isArray(e) ? (t) => {
 				for (let n of e) if (typeof n == "string" && t === n || n instanceof RegExp && n.test(t)) return !0;
 			} : () => !1;
@@ -39442,9 +39451,9 @@ var hX = class {
 					regex: null
 				};
 				if (r) return r.test(e);
-				for (let t of n) if (fX(e, t) !== null) return !0;
+				for (let t of n) if (CX(e, t) !== null) return !0;
 				return !1;
-			}(t, [EY, eX]) ? e8.BLOCK : e8.ALLOW
+			}(t, [uX, dX]) ? e8.BLOCK : e8.ALLOW
 		})), this.matcher = new wx(), this.readonlyMatcher = this.matcher.readOnly(), this.isCurrentNodeStopNode = !1, this.stopNodeExpressionsSet = new Sx();
 		let r = this.options.stopNodes;
 		if (r && r.length > 0) {
@@ -39456,15 +39465,15 @@ var hX = class {
 		}
 	}
 };
-function gX(e, t, n, r, i, a, o) {
+function eZ(e, t, n, r, i, a, o) {
 	let s = this.options;
 	if (e !== void 0 && (s.trimValues && !r && (e = e.trim()), e.length > 0)) {
 		o || (e = this.replaceEntitiesValue(e, t, n));
 		let r = s.jPath ? n.toString() : n, c = s.tagValueProcessor(t, e, r, i, a);
-		return c == null ? e : typeof c != typeof e || c !== e ? c : s.trimValues || e.trim() === e ? aZ(e, s.parseTagValue, s.numberParseOptions) : e;
+		return c == null ? e : typeof c != typeof e || c !== e ? c : s.trimValues || e.trim() === e ? gZ(e, s.parseTagValue, s.numberParseOptions) : e;
 	}
 }
-function _X(e) {
+function tZ(e) {
 	if (this.options.removeNSPrefix) {
 		let t = e.split(":"), n = e.charAt(0) === "/" ? "/" : "";
 		if (t[0] === "xmlns") return "";
@@ -39472,11 +39481,11 @@ function _X(e) {
 	}
 	return e;
 }
-var vX = /([^\s=]+)\s*(=\s*(?:"([^"]*)"|'([^']*)'))?/gm;
-function yX(e) {
+var nZ = /([^\s=]+)\s*(=\s*(?:"([^"]*)"|'([^']*)'))?/gm;
+function rZ(e) {
 	return e[3] === void 0 ? e[4] : e[3];
 }
-function bX(e, t, n, r = !1) {
+function iZ(e, t, n, r = !1) {
 	let i = this.options;
 	if (r === !0 || i.ignoreAttributes !== !0 && typeof e == "string") {
 		let r = function(e, t) {
@@ -39489,9 +39498,9 @@ function bX(e, t, n, r = !1) {
 				n.push(i), r = t.exec(e);
 			}
 			return n;
-		}(e, vX), a = r.length, o = {}, s = Array(a), c = !1, l = {};
+		}(e, nZ), a = r.length, o = {}, s = Array(a), c = !1, l = {};
 		for (let e = 0; e < a; e++) {
-			let t = this.resolveNameSpace(r[e][1]), a = yX(r[e]);
+			let t = this.resolveNameSpace(r[e][1]), a = rZ(r[e]);
 			if (t.length && a !== void 0) {
 				let r = a;
 				i.trimValues && (r = r.trim()), r = this.replaceEntitiesValue(r, n, this.readonlyMatcher), s[e] = r, l[t] = r, c = !0;
@@ -39504,9 +39513,9 @@ function bX(e, t, n, r = !1) {
 			if (this.ignoreAttributesFn(t, u)) continue;
 			let n = i.attributeNamePrefix + t;
 			if (t.length) {
-				if (i.transformAttributeName && (n = i.transformAttributeName(n)), n = sZ(n, i), yX(r[e]) !== void 0) {
+				if (i.transformAttributeName && (n = i.transformAttributeName(n)), n = vZ(n, i), rZ(r[e]) !== void 0) {
 					let r = s[e], a = i.attributeValueProcessor(t, r, u);
-					a == null ? o[n] = r : typeof a != typeof r || a !== r ? o[n] = a : o[n] = aZ(r, i.parseAttributeValue, i.numberParseOptions), d = !0;
+					a == null ? o[n] = r : typeof a != typeof r || a !== r ? o[n] = a : o[n] = gZ(r, i.parseAttributeValue, i.numberParseOptions), d = !0;
 				} else i.allowBooleanAttributes && (o[n] = !0, d = !0);
 			}
 		}
@@ -39518,26 +39527,26 @@ function bX(e, t, n, r = !1) {
 		return o;
 	}
 }
-var xX = function(e) {
+var aZ = function(e) {
 	let t = this.options, n = t.captureMetaData ? [] : void 0;
 	e = e.replace(/\r\n?/g, t.captureMetaData ? (e, t) => (e.length === 2 && n.push(t - n.length), "\n") : "\n");
 	let r = new pY("!xml"), i = r, a = "";
 	this.matcher.reset(), this.entityDecoder.reset(), this.entityExpansionCount = 0, this.currentExpandedLength = 0, this.doctypefound = !1;
-	let o = new mY(t.processEntities), s = e.length;
+	let o = new TY(t.processEntities), s = e.length;
 	for (let c = 0; c < s; c++) if (e[c] === "<") {
 		let l = e.charCodeAt(c + 1);
 		if (l === 47) {
-			let o = tZ(e, ">", c, "Closing Tag is not closed."), s = e.substring(c + 2, o).trim();
+			let o = fZ(e, ">", c, "Closing Tag is not closed."), s = e.substring(c + 2, o).trim();
 			if (t.removeNSPrefix) {
 				let e = s.indexOf(":");
 				e !== -1 && (s = s.substr(e + 1));
 			}
-			s = oZ(t.transformTagName, s, "", t).tagName, i && (a = this.saveTextToParentTag(a, i, this.readonlyMatcher));
+			s = _Z(t.transformTagName, s, "", t).tagName, i && (a = this.saveTextToParentTag(a, i, this.readonlyMatcher));
 			let l = this.matcher.getCurrentTag();
 			if (s && t.unpairedTagsSet.has(s)) throw Error(`Unpaired tag can not be used as closing tag: </${s}>`);
-			l && t.unpairedTagsSet.has(l) && (this.matcher.pop(), this.tagsNodeStack.pop()), this.matcher.pop(), this.isCurrentNodeStopNode = !1, i = this.tagsNodeStack.pop() || r, t.captureMetaData && i && i.addEndIndex(SX(o + 1, n)), a = "", c = o;
+			l && t.unpairedTagsSet.has(l) && (this.matcher.pop(), this.tagsNodeStack.pop()), this.matcher.pop(), this.isCurrentNodeStopNode = !1, i = this.tagsNodeStack.pop() || r, t.captureMetaData && i && i.addEndIndex(oZ(o + 1, n)), a = "", c = o;
 		} else if (l === 63) {
-			let r = rZ(e, c, !1, "?>");
+			let r = mZ(e, c, !1, "?>");
 			if (!r) throw Error("Pi Tag is not closed.");
 			a = this.saveTextToParentTag(a, i, this.readonlyMatcher);
 			let s = this.buildAttributesMap(r.tagExp, this.matcher, r.tagName, !0);
@@ -39548,12 +39557,12 @@ var xX = function(e) {
 			if (!(t.ignoreDeclaration && r.tagName === "?xml" || t.ignorePiTags)) {
 				let e = new pY(r.tagName);
 				e.add(t.textNodeName, ""), r.tagName !== r.tagExp && r.attrExpPresent && t.ignoreAttributes !== !0 && (e[":@"] = s);
-				let a = t.captureMetaData ? SX(c, n) : c;
-				this.addChild(i, e, this.readonlyMatcher, a), t.captureMetaData && i.addEndIndex(SX(r.closeIndex + 2, n));
+				let a = t.captureMetaData ? oZ(c, n) : c;
+				this.addChild(i, e, this.readonlyMatcher, a), t.captureMetaData && i.addEndIndex(oZ(r.closeIndex + 2, n));
 			}
 			c = r.closeIndex + 1;
 		} else if (l === 33 && e.charCodeAt(c + 2) === 45 && e.charCodeAt(c + 3) === 45) {
-			let n = tZ(e, "-->", c + 4, "Comment is not closed.");
+			let n = fZ(e, "-->", c + 4, "Comment is not closed.");
 			if (t.commentPropName) {
 				let r = e.substring(c + 4, n - 2);
 				a = this.saveTextToParentTag(a, i, this.readonlyMatcher), i.add(t.commentPropName, [{ [t.textNodeName]: r }]);
@@ -39565,26 +39574,26 @@ var xX = function(e) {
 			let t = o.readDocType(e, c);
 			this.entityDecoder.addInputEntities(t.entities), c = t.i;
 		} else if (l === 33 && e.charCodeAt(c + 2) === 91) {
-			let n = tZ(e, "]]>", c, "CDATA is not closed.") - 2, r = e.substring(c + 9, n);
+			let n = fZ(e, "]]>", c, "CDATA is not closed.") - 2, r = e.substring(c + 9, n);
 			a = this.saveTextToParentTag(a, i, this.readonlyMatcher);
 			let o = this.parseTextData(r, i.tagname, this.readonlyMatcher, !0, !1, !0, !0);
 			o ??= "", t.cdataPropName ? i.add(t.cdataPropName, [{ [t.textNodeName]: r }]) : i.add(t.textNodeName, o), c = n + 2;
 		} else {
-			let o = rZ(e, c, t.removeNSPrefix);
+			let o = mZ(e, c, t.removeNSPrefix);
 			if (!o) {
 				let t = e.substring(Math.max(0, c - 50), Math.min(s, c + 50));
 				throw Error(`readTagExp returned undefined at position ${c}. Context: "${t}"`);
 			}
 			let l = o.tagName, u = o.rawTagName, d = o.tagExp, f = o.attrExpPresent, p = o.closeIndex;
-			if ({tagName: l, tagExp: d} = oZ(t.transformTagName, l, d, t), t.strictReservedNames && (l === t.commentPropName || l === t.cdataPropName || l === t.textNodeName || l === t.attributesGroupName)) throw Error(`Invalid tag name: ${l}`);
+			if ({tagName: l, tagExp: d} = _Z(t.transformTagName, l, d, t), t.strictReservedNames && (l === t.commentPropName || l === t.cdataPropName || l === t.textNodeName || l === t.attributesGroupName)) throw Error(`Invalid tag name: ${l}`);
 			i && a && i.tagname !== "!xml" && (a = this.saveTextToParentTag(a, i, this.readonlyMatcher, !1));
 			let m = i;
 			m && t.unpairedTagsSet.has(m.tagname) && (i = this.tagsNodeStack.pop(), this.matcher.pop());
 			let h = !1;
 			d.length > 0 && d.lastIndexOf("/") === d.length - 1 && (h = !0, l[l.length - 1] === "/" ? (l = l.substr(0, l.length - 1), d = l) : d = d.substr(0, d.length - 1), f = l !== d);
 			let g = null, _;
-			_ = mX(u), l !== r.tagname && this.matcher.push(l, {}, _), l !== d && f && (g = this.buildAttributesMap(d, this.matcher, l)) && pX(g, t), l !== r.tagname && (this.isCurrentNodeStopNode = this.isItStopNode());
-			let v = t.captureMetaData ? SX(c, n) : c;
+			_ = TX(u), l !== r.tagname && this.matcher.push(l, {}, _), l !== d && f && (g = this.buildAttributesMap(d, this.matcher, l)) && wX(g, t), l !== r.tagname && (this.isCurrentNodeStopNode = this.isItStopNode());
+			let v = t.captureMetaData ? oZ(c, n) : c;
 			if (this.isCurrentNodeStopNode) {
 				let r = "";
 				if (h) c = o.closeIndex;
@@ -39595,15 +39604,15 @@ var xX = function(e) {
 					c = t.i, r = t.tagContent;
 				}
 				let a = new pY(l);
-				g && (a[":@"] = g), a.add(t.textNodeName, r), this.matcher.pop(), this.isCurrentNodeStopNode = !1, this.addChild(i, a, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(SX(c + 1, n));
+				g && (a[":@"] = g), a.add(t.textNodeName, r), this.matcher.pop(), this.isCurrentNodeStopNode = !1, this.addChild(i, a, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(oZ(c + 1, n));
 			} else {
 				if (h) {
-					({tagName: l, tagExp: d} = oZ(t.transformTagName, l, d, t));
+					({tagName: l, tagExp: d} = _Z(t.transformTagName, l, d, t));
 					let e = new pY(l);
-					g && (e[":@"] = g), this.addChild(i, e, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(SX(p + 1, n)), this.matcher.pop(), this.isCurrentNodeStopNode = !1;
+					g && (e[":@"] = g), this.addChild(i, e, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(oZ(p + 1, n)), this.matcher.pop(), this.isCurrentNodeStopNode = !1;
 				} else if (t.unpairedTagsSet.has(l)) {
 					let e = new pY(l);
-					g && (e[":@"] = g), this.addChild(i, e, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(SX(o.closeIndex + 1, n)), this.matcher.pop(), this.isCurrentNodeStopNode = !1, c = o.closeIndex;
+					g && (e[":@"] = g), this.addChild(i, e, this.readonlyMatcher, v), t.captureMetaData && i.addEndIndex(oZ(o.closeIndex + 1, n)), this.matcher.pop(), this.isCurrentNodeStopNode = !1, c = o.closeIndex;
 					continue;
 				} else {
 					let e = new pY(l);
@@ -39616,7 +39625,7 @@ var xX = function(e) {
 	} else a += e[c];
 	return r.child;
 };
-function SX(e, t) {
+function oZ(e, t) {
 	let n = 0, r = t.length;
 	for (; n < r;) {
 		let i = Math.floor((n + r) / 2);
@@ -39624,12 +39633,12 @@ function SX(e, t) {
 	}
 	return e + n;
 }
-function CX(e, t, n, r) {
+function sZ(e, t, n, r) {
 	this.options.captureMetaData || (r = void 0);
 	let i = this.options.jPath ? n.toString() : n, a = this.options.updateTag(t.tagname, i, t[":@"]);
 	a === !1 || (typeof a == "string" && (t.tagname = a), e.addChild(t, r));
 }
-function wX(e, t, n) {
+function cZ(e, t, n) {
 	let r = this.options.processEntities;
 	if (!r || !r.enabled) return e;
 	if (r.allowedTags) {
@@ -39642,13 +39651,13 @@ function wX(e, t, n) {
 	}
 	return this.entityDecoder.decode(e);
 }
-function TX(e, t, n, r) {
+function lZ(e, t, n, r) {
 	return e &&= (r === void 0 && (r = t.child.length === 0), (e = this.parseTextData(e, t.tagname, n, !1, t[":@"] ? Object.keys(t[":@"]).length !== 0 : !1, r)) !== void 0 && e !== "" && t.add(this.options.textNodeName, e), "");
 }
-function EX() {
+function uZ() {
 	return this.stopNodeExpressionsSet.size !== 0 && this.matcher.matchesAny(this.stopNodeExpressionsSet);
 }
-function eZ(e, t, n = ">") {
+function dZ(e, t, n = ">") {
 	let r = e.length, i = n.charCodeAt(0), a = n.length > 1 ? n.charCodeAt(1) : -1, o = "", s = t;
 	for (let n = t; n < r; n++) {
 		let t = e.charCodeAt(n);
@@ -39667,18 +39676,18 @@ function eZ(e, t, n = ">") {
 		} else t === 9 && (o += e.substring(s, n) + " ", s = n + 1);
 	}
 }
-function tZ(e, t, n, r) {
+function fZ(e, t, n, r) {
 	let i = e.indexOf(t, n);
 	if (i === -1) throw Error(r);
 	return i + t.length - 1;
 }
-function nZ(e, t, n, r) {
+function pZ(e, t, n, r) {
 	let i = e.indexOf(t, n);
 	if (i === -1) throw Error(r);
 	return i;
 }
-function rZ(e, t, n, r = ">") {
-	let i = eZ(e, t + 1, r);
+function mZ(e, t, n, r = ">") {
+	let i = dZ(e, t + 1, r);
 	if (!i) return;
 	let a = i.data, o = i.index, s = a.search(/\s/), c = a, l = !0;
 	s !== -1 && (c = a.substring(0, s), a = a.substring(s + 1).trimStart());
@@ -39695,22 +39704,22 @@ function rZ(e, t, n, r = ">") {
 		rawTagName: u
 	};
 }
-function iZ(e, t, n) {
+function hZ(e, t, n) {
 	let r = n, i = 1, a = !1, o = -1, s = e.length;
 	for (; n < s; n++) if (e[n] === "<") {
 		let s = e.charCodeAt(n + 1);
 		if (s === 47) {
-			let a = nZ(e, ">", n, `${t} is not closed`);
+			let a = pZ(e, ">", n, `${t} is not closed`);
 			if (e.substring(n + 2, a).trim() === t && --i === 0) return {
 				tagContent: e.substring(r, n),
 				i: a
 			};
 			n = a;
-		} else if (s === 63) n = tZ(e, "?>", n + 1, "StopNode is not closed.");
-		else if (s === 33 && e.charCodeAt(n + 2) === 45 && e.charCodeAt(n + 3) === 45) n = tZ(e, "-->", n + 3, "StopNode is not closed.");
-		else if (s === 33 && e.charCodeAt(n + 2) === 91) n = tZ(e, "]]>", n, "StopNode is not closed.") - 2;
+		} else if (s === 63) n = fZ(e, "?>", n + 1, "StopNode is not closed.");
+		else if (s === 33 && e.charCodeAt(n + 2) === 45 && e.charCodeAt(n + 3) === 45) n = fZ(e, "-->", n + 3, "StopNode is not closed.");
+		else if (s === 33 && e.charCodeAt(n + 2) === 91) n = fZ(e, "]]>", n, "StopNode is not closed.") - 2;
 		else {
-			let r = a ? void 0 : rZ(e, n, !1);
+			let r = a ? void 0 : mZ(e, n, !1);
 			if (r) r.tagName === t && r.tagExp[r.tagExp.length - 1] !== "/" && i++, n = r.closeIndex;
 			else {
 				if (a = !0, o < n && (o = e.indexOf(">", n)) === -1) return;
@@ -39723,29 +39732,29 @@ function iZ(e, t, n) {
 		}
 	}
 }
-function aZ(e, t, n) {
+function gZ(e, t, n) {
 	if (t && typeof e == "string") {
 		let t = e.trim();
-		return t === "true" || t !== "false" && CY(e, n);
+		return t === "true" || t !== "false" && sX(e, n);
 	}
 	return e === void 0 ? "" : e;
 }
-function oZ(e, t, n, r) {
+function _Z(e, t, n, r) {
 	if (e) {
 		let r = e(t);
 		n === t && (n = r), t = r;
 	}
-	return t = sZ(t, r), {
+	return t = vZ(t, r), {
 		tagName: t,
 		tagExp: n
 	};
 }
-function sZ(e, t) {
+function vZ(e, t) {
 	if (yJ.includes(e)) throw Error(`[SECURITY] Invalid name: "${e}" is a reserved JavaScript keyword that could cause prototype pollution`);
 	return vJ.includes(e) ? t.onDangerousProperty(e) : e;
 }
-var cZ = pY.getMetaDataSymbol();
-function lZ(e, t) {
+var yZ = pY.getMetaDataSymbol();
+function bZ(e, t) {
 	if (!e || typeof e != "object") return {};
 	if (!t) return e;
 	let n = {};
@@ -39755,18 +39764,18 @@ function lZ(e, t) {
 	} else n[r] = e[r];
 	return n;
 }
-function uZ(e, t, n, r) {
+function xZ(e, t, n, r) {
 	let i, a = {};
 	for (let o = 0; o < e.length; o++) {
-		let s = e[o], c = dZ(s);
+		let s = e[o], c = SZ(s);
 		if (c !== void 0 && c !== t.textNodeName) {
-			let e = lZ(s[":@"] || {}, t.attributeNamePrefix);
+			let e = bZ(s[":@"] || {}, t.attributeNamePrefix);
 			n.push(c, e);
 		}
 		if (c === t.textNodeName) i === void 0 ? i = s[c] : i += "" + s[c];
 		else if (c !== void 0 && s[c]) {
-			let e = uZ(s[c], t, n, r), i = pZ(e, t);
-			if (Object.keys(e).length === 0 && t.alwaysCreateTextNode && (e[t.textNodeName] = ""), s[":@"] ? fZ(e, s[":@"], r, t) : Object.keys(e).length === 1 && e[t.textNodeName] !== void 0 && !t.alwaysCreateTextNode ? e = e[t.textNodeName] : Object.keys(e).length === 0 && (t.alwaysCreateTextNode ? e[t.textNodeName] = "" : e = ""), s[cZ] !== void 0 && typeof e == "object" && e && (e[cZ] = s[cZ]), a[c] !== void 0 && Object.prototype.hasOwnProperty.call(a, c)) Array.isArray(a[c]) || (a[c] = [a[c]]), a[c].push(e);
+			let e = xZ(s[c], t, n, r), i = wZ(e, t);
+			if (Object.keys(e).length === 0 && t.alwaysCreateTextNode && (e[t.textNodeName] = ""), s[":@"] ? CZ(e, s[":@"], r, t) : Object.keys(e).length === 1 && e[t.textNodeName] !== void 0 && !t.alwaysCreateTextNode ? e = e[t.textNodeName] : Object.keys(e).length === 0 && (t.alwaysCreateTextNode ? e[t.textNodeName] = "" : e = ""), s[yZ] !== void 0 && typeof e == "object" && e && (e[yZ] = s[yZ]), a[c] !== void 0 && Object.prototype.hasOwnProperty.call(a, c)) Array.isArray(a[c]) || (a[c] = [a[c]]), a[c].push(e);
 			else {
 				let n = t.jPath ? r.toString() : r;
 				a[c] = t.isArray(c, n, i) ? [e] : e;
@@ -39776,14 +39785,14 @@ function uZ(e, t, n, r) {
 	}
 	return typeof i == "string" ? i.length > 0 && (a[t.textNodeName] = i) : i !== void 0 && (a[t.textNodeName] = i), a;
 }
-function dZ(e) {
+function SZ(e) {
 	let t = Object.keys(e);
 	for (let e = 0; e < t.length; e++) {
 		let n = t[e];
 		if (n !== ":@") return n;
 	}
 }
-function fZ(e, t, n, r) {
+function CZ(e, t, n, r) {
 	if (t) {
 		let i = Object.keys(t), a = i.length;
 		for (let o = 0; o < a; o++) {
@@ -39792,11 +39801,11 @@ function fZ(e, t, n, r) {
 		}
 	}
 }
-function pZ(e, t) {
+function wZ(e, t) {
 	let { textNodeName: n } = t, r = Object.keys(e).length;
 	return !!(r === 0 || r === 1 && (e[n] || typeof e[n] == "boolean" || e[n] === 0));
 }
-var mZ = class {
+var TZ = class {
 	constructor(e) {
 		this.externalEntities = {}, this.options = dY(e);
 	}
@@ -39882,9 +39891,9 @@ var mZ = class {
 			}(e, t);
 			if (n !== !0) throw Error(`${n.err.msg}:${n.err.line}:${n.err.col}`);
 		}
-		let n = new hX(this.options, this.externalEntities), r = n.parseXml(e);
+		let n = new EX(this.options, this.externalEntities), r = n.parseXml(e);
 		return this.options.preserveOrder || r === void 0 ? r : function(e, t, n, r) {
-			return uZ(e, t, n, r);
+			return xZ(e, t, n, r);
 		}(r, this.options, n.matcher, n.readonlyMatcher);
 	}
 	addEntity(e, t) {
@@ -39896,26 +39905,26 @@ var mZ = class {
 	static getMetaDataSymbol() {
 		return pY.getMetaDataSymbol();
 	}
-}, hZ = async () => gZ(await _Z()), gZ = async (e) => {
-	let t = new mZ().parse(e).metadata.versioning;
+}, EZ = async () => eQ(await tQ()), eQ = async (e) => {
+	let t = new TZ().parse(e).metadata.versioning;
 	return {
 		latest: t.release,
 		availableVersions: t.versions.version
 	};
-}, _Z = async () => {
+}, tQ = async () => {
 	let e = Eq;
-	return z(`Using metadata endpoint: ${e}`), await vZ(e);
-}, vZ = async (e) => {
+	return z(`Using metadata endpoint: ${e}`), await nQ(e);
+}, nQ = async (e) => {
 	let t = await new ea(Cq).get(e);
 	if (t.message.statusCode !== 200) throw Error(`Failed to fetch versions from URL. Status code: ${t.message.statusCode}`);
 	let n = t.message.headers["content-type"];
-	if (!yZ(n)) throw Error(`Unexpected content type: ${n}`);
+	if (!rQ(n)) throw Error(`Unexpected content type: ${n}`);
 	return await t.readBody();
-}, yZ = (e) => {
+}, rQ = (e) => {
 	let t = e?.split(";")[0];
 	return t === "application/xml" || t === "text/plain";
-}, bZ = async (e, t, n) => {
-	let r = TZ(e, t, n), o = process.env.RUNNER_TEMP;
+}, iQ = async (e, t, n) => {
+	let r = lQ(e, t, n), o = process.env.RUNNER_TEMP;
 	if (!o) throw Error("Expected RUNNER_TEMP to be defined");
 	return {
 		downloadUrl: r,
@@ -39947,16 +39956,16 @@ var mZ = class {
 					}(e, t || "", n, r);
 				}), (e) => !(e instanceof xc && e.httpStatusCode && e.httpStatusCode < 500 && e.httpStatusCode !== 408 && e.httpStatusCode !== 429));
 			});
-		}(r, h.join(o, `${i.randomUUID()}.${xZ(t)}`))
+		}(r, h.join(o, `${i.randomUUID()}.${aQ(t)}`))
 	};
-}, xZ = (e) => e === "windows" ? "zip" : "tar.gz", SZ = (e, t, n) => e == "latest" ? n : Eu.maxSatisfying(t, e), CZ = async (e, t) => {
+}, aQ = (e) => e === "windows" ? "zip" : "tar.gz", oQ = (e, t, n) => e == "latest" ? n : Eu.maxSatisfying(t, e), sQ = async (e, t) => {
 	switch (t || (t = e.endsWith(".tar.gz") ? "tar.gz" : h.extname(e)).startsWith(".") && (t = t.substring(1)), t) {
 		case "tar.gz":
 		case "tar": return await Tc(e);
 		case "zip": return await Ec(e);
 		default: return await wc(e);
 	}
-}, wZ = async (e, t = process.platform) => {
+}, cQ = async (e, t = process.platform) => {
 	if (t === "win32") return;
 	let n = h.join(e, "flyway");
 	try {
@@ -39965,10 +39974,10 @@ var mZ = class {
 	} catch (e) {
 		So(`Failed to make ${n} executable: ${e instanceof Error ? e.message : String(e)}`);
 	}
-}, TZ = (e, t, n) => {
-	let r = xZ(t), i = Tq;
+}, lQ = (e, t, n) => {
+	let r = aQ(t), i = Tq;
 	return n == iJ.JAVA ? `${i}/${e}/flyway-commandline-${e}.${r}` : `${i}/${e}/flyway-commandline-${e}-${t}-${n}.${r}`;
-}, EZ = async (e) => {
+}, uQ = async (e) => {
 	let t = "", n = await fo("flyway", ["--version"], {
 		silent: !0,
 		ignoreReturnCode: !0,
@@ -39983,7 +39992,7 @@ var mZ = class {
 	}
 	let i = r ? r[1].toLowerCase() : "community";
 	if (i !== e) throw Error(`Edition mismatch: expected '${e}' but Flyway reported '${i}'`);
-}, eQ = async (e, t, n, r) => {
+}, dQ = async (e, t, n, r) => {
 	ho(t);
 	let i = [
 		"auth",
@@ -39999,7 +40008,7 @@ var mZ = class {
 		if (e >= r) throw t;
 		Co(`Auth attempt ${e} failed: ${n}. Retrying...`);
 	}
-}, tQ = async (e, t) => {
+}, fQ = async (e, t) => {
 	if (process.env.RUNNER_ENVIRONMENT === "github-hosted") return;
 	let n = tl(Sq, t).filter((t) => Eu.lt(t, e));
 	if (n.length !== 0) {
@@ -40016,10 +40025,10 @@ var mZ = class {
 			}
 		}
 	}
-}, nQ = async (e, t, n) => {
+}, pQ = async (e, t, n) => {
 	let r = el(Sq, e, n);
 	if (r || await nJ(e, t, n) && (r = el(Sq, e, n)), !r) {
-		let i = await bZ(e, t, n), o = i.downloadUrl.endsWith(".zip") ? "zip" : "tar.gz", s = await CZ(i.pathToArchive, o);
+		let i = await iQ(e, t, n), o = i.downloadUrl.endsWith(".zip") ? "zip" : "tar.gz", s = await sQ(i.pathToArchive, o);
 		r = await function(e, t, n, r) {
 			return bc(this, void 0, void 0, function* () {
 				if (n = _c.clean(n) || n, r ||= c.arch(), z(`Caching tool ${t} ${n} ${r}`), z(`source dir: ${e}`), !a.statSync(e).isDirectory()) throw Error("sourceDir is not a directory");
@@ -40045,16 +40054,16 @@ process.argv[1].endsWith("index.js") && await (async () => {
 	try {
 		let e = sJ(), { versionSpec: t, architecture: n, platform: r } = e;
 		wo(`Installing ${Sq}`);
-		let i = await hZ();
+		let i = await EZ();
 		Co(`Latest version: ${i.latest}`), z(`Available versions: ${i.availableVersions.join(", ")}`);
-		let a = SZ(t, i.availableVersions, i.latest);
+		let a = oQ(t, i.availableVersions, i.latest);
 		if (a == null) {
 			yo(`Version specification ${t} is not available`);
 			return;
 		}
-		Co(`Resolved ${t} to version: ${a}`), e.cleanOldCachedVersions && await tQ(a, n);
-		let o = await nQ(a, r, n);
-		await wZ(o), vo(bq, a), vo(xq, o), mo(`FLYWAY_HOME_${a}`, o), go(o), To(), e.email && e.token && (wo("Authenticating Flyway"), await eQ(e.email, e.token, e.agreeToEula, e.maxAuthAttempts), To()), wo("Verifying Flyway edition"), await EZ(e.edition), To();
+		Co(`Resolved ${t} to version: ${a}`), e.cleanOldCachedVersions && await fQ(a, n);
+		let o = await pQ(a, r, n);
+		await cQ(o), vo(bq, a), vo(xq, o), mo(`FLYWAY_HOME_${a}`, o), go(o), To(), e.email && e.token && (wo("Authenticating Flyway"), await dQ(e.email, e.token, e.agreeToEula, e.maxAuthAttempts), To()), wo("Verifying Flyway edition"), await uQ(e.edition), To();
 	} catch (e) {
 		yo(e instanceof Error ? e.message : String(e));
 	}
